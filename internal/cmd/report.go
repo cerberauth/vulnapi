@@ -102,7 +102,7 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, set
 		default:
 			outputMessage = "Warning: There are some issues. It's advised to take action."
 		}
-		fmt.Fprintln(os.Stderr, outputMessage)
+		cmd.PrintErrln(outputMessage)
 	}
 
 	sinks, cleanup, err := cobrareportx.SinksFromFlags(cmd)

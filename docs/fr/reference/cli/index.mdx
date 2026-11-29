@@ -63,7 +63,7 @@ Toutes les commandes `scan` et `discover` partagent ces options. Les options du 
 | `--report-file <path>` | `` | Chemin du fichier où écrire le rapport |
 | `--report-url <url>` | `` | URL vers laquelle envoyer le rapport (avec `--report-transport http`) |
 | `--no-progress` | `false` | Désactiver la barre de progression |
-| `--severity-threshold <score>` | `1.0` | Seuil CVSS au-dessus duquel la sortie est aussi écrite sur stderr |
+| `--severity-threshold <score>` | `1.0` | Score CVSS à partir duquel la commande renvoie le code 1 |
 | `--only-scans-above-threshold` | `false` | N'exécute que les contrôles pouvant atteindre `--severity-threshold` ; échoue sur n'importe quel résultat puisque tous peuvent l'atteindre |
 | `--allow-unsafe-methods` | `false` | Autorise les contrôles à envoyer des méthodes HTTP non sûres (`POST`, `PUT`, `PATCH`, `DELETE`) avec des identifiants valides |
 
@@ -89,6 +89,6 @@ Toutes les commandes `scan` et `discover` partagent ces options. Les options du 
 
 ## Comportement de sortie
 
-Lorsqu'au moins un résultat a un score CVSS supérieur à `--severity-threshold`, VulnAPI écrit la sortie sur **stderr** en plus de stdout. Cela déclenche automatiquement les patterns `|| exit 1` et les contrôles d'échec en CI/CD. Le seuil par défaut est `1.0`, ce qui signifie que tout résultat avec un CVSS > 1.0 déclenche une sortie sur stderr.
+Lorsqu'un résultat actif atteint ou dépasse `--severity-threshold`, VulnAPI renvoie le code 1. Cette option contrôle le code de sortie, pas le flux de sortie. Le rapport est écrit sur stdout ou vers sa destination configurée ; la bannière d'état lisible par une personne est écrite sur stderr uniquement avec le format `terminal`. Les formats JSON, YAML et SARIF n'ajoutent pas de bannière.
 
 Ajoutez `--only-scans-above-threshold` pour ignorer avant l'analyse tout contrôle qui ne pourrait pas atteindre ce seuil. Puisque tous les contrôles exécutés peuvent alors l'atteindre, VulnAPI échoue sur n'importe quel résultat.

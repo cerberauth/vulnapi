@@ -38,7 +38,7 @@ func AddCommonArgs(cmd *cobra.Command) {
 	cobrareportx.RegisterTransportFlags(cmd)
 
 	cmd.Flags().BoolVarP(&noProgress, "no-progress", "", false, "Disable progress output")
-	cmd.Flags().Float64VarP(&severityThreshold, "severity-threshold", "", 1, "Threshold to trigger stderr output if at least one vulnerability CVSS is higher")
+	cmd.Flags().Float64VarP(&severityThreshold, "severity-threshold", "", 1, "CVSS score at or above which the command exits with status 1")
 	cmd.Flags().BoolVarP(&onlyScansAboveThreshold, "only-scans-above-threshold", "", false, "Only run checks that could reach --severity-threshold; exits on any finding since all of them do")
 	RegisterAllowUnsafeMethodsFlag(cmd, &allowUnsafeMethods)
 }

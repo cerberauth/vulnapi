@@ -1,11 +1,13 @@
 package cmd_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/cerberauth/reportx"
@@ -105,9 +107,62 @@ func captureStdout(t *testing.T, fn func()) string {
 func TestWriteReport_StdoutIsOnlyTheReport(t *testing.T) {
 	c := newReportCmd(t, "--format", "json")
 
-	stdout := captureStdout(t, func() {
-		require.NoError(t, cmd.WriteReport(context.Background(), c, newReport(t), nil))
-	})
+	stdout, stderr := captureReport(t, c, newReport(t))
 
+	assert.True(t, strings.HasPrefix(strings.TrimSpace(stdout), "{"), "stdout must start with the JSON report, got: %q", stdout)
 	assert.True(t, json.Valid([]byte(stdout)), "stdout must be a single JSON document, got: %q", stdout)
+	assert.Empty(t, stderr, "machine-readable formats must not print a status banner")
+}
+
+func TestWriteReport_TerminalStatusBannerUsesStderr(t *testing.T) {
+	tests := []struct {
+		name   string
+		score  float64
+		status reportx.Status
+		want   string
+	}{
+		{name: "inactive findings do not affect the banner", score: 9.0, status: reportx.StatusAcceptedRisk, want: "Success: No issue detected!"},
+		{name: "warning below 7.0", score: 6.9, want: "Warning: There are some issues. It's advised to take action."},
+		{name: "error at 7.0", score: 7.0, want: "Error: There are some high-risk issues. It's advised to take immediate action."},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := newReportCmd(t, "--format", "terminal")
+			r := newReport(t)
+			r.Findings[0].CVSS40Score = tt.score
+			r.Findings[0].Status = tt.status
+
+			stdout, stderr := captureReport(t, c, r)
+
+			assert.NotContains(t, stdout, tt.want, "the status banner must not contaminate the report")
+			assert.Equal(t, tt.want+"\n", stderr)
+		})
+	}
+}
+
+func TestWriteReport_MachineFormatsDoNotPrintStatusBanner(t *testing.T) {
+	for _, format := range []string{"json", "yaml", "sarif"} {
+		t.Run(format, func(t *testing.T) {
+			c := newReportCmd(t, "--format", format)
+			r := newReport(t)
+			r.Findings[0].CVSS40Score = 9.0
+
+			stdout, stderr := captureReport(t, c, r)
+
+			assert.NotEmpty(t, stdout, "the report must still be written to stdout")
+			assert.Empty(t, stderr, "machine-readable formats must not print a status banner")
+			assert.NotContains(t, stdout, "Error: There are some high-risk issues.")
+		})
+	}
+}
+
+func captureReport(t *testing.T, c *cobra.Command, r *reportx.Report) (string, string) {
+	t.Helper()
+	var stderr bytes.Buffer
+	c.SetErr(&stderr)
+	stdout := captureStdout(t, func() {
+		require.NoError(t, cmd.WriteReport(context.Background(), c, r, nil))
+	})
+	return stdout, stderr.String()
 }
