@@ -109,8 +109,15 @@ func TestWriteReport_StdoutIsOnlyTheReport(t *testing.T) {
 
 	stdout, stderr := captureReport(t, c, newReport(t))
 
-	assert.True(t, strings.HasPrefix(strings.TrimSpace(stdout), "{"), "stdout must start with the JSON report, got: %q", stdout)
-	assert.True(t, json.Valid([]byte(stdout)), "stdout must be a single JSON document, got: %q", stdout)
+	require.True(t, strings.HasPrefix(stdout, "{"), "stdout must start with the JSON report, got: %q", stdout)
+	var report struct {
+		Findings []struct {
+			Title string `json:"title"`
+		} `json:"findings"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(stdout), &report), "stdout must be a single JSON document, got: %q", stdout)
+	require.Len(t, report.Findings, 1)
+	assert.Equal(t, "JWT Algorithm None", report.Findings[0].Title)
 	assert.Empty(t, stderr, "machine-readable formats must not print a status banner")
 }
 
@@ -126,34 +133,55 @@ func TestWriteReport_TerminalStatusBannerUsesStderr(t *testing.T) {
 		{name: "error at 7.0", score: 7.0, want: "Error: There are some high-risk issues. It's advised to take immediate action."},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			c := newReportCmd(t, "--format", "terminal")
-			r := newReport(t)
-			r.Findings[0].CVSS40Score = tt.score
-			r.Findings[0].Status = tt.status
+	for _, formatName := range []string{"terminal", "text", "plain"} {
+		for _, tt := range tests {
+			t.Run(formatName+"/"+tt.name, func(t *testing.T) {
+				c := newReportCmd(t, "--format", formatName)
+				r := newReport(t)
+				r.Findings[0].CVSS40Score = tt.score
+				r.Findings[0].Status = tt.status
 
-			stdout, stderr := captureReport(t, c, r)
+				stdout, stderr := captureReport(t, c, r)
 
-			assert.NotContains(t, stdout, tt.want, "the status banner must not contaminate the report")
-			assert.Equal(t, tt.want+"\n", stderr)
-		})
+				assert.NotContains(t, stdout, tt.want, "the status banner must not contaminate the report")
+				assert.Equal(t, tt.want+"\n", stderr)
+			})
+		}
 	}
 }
 
 func TestWriteReport_MachineFormatsDoNotPrintStatusBanner(t *testing.T) {
+	banners := []string{
+		"Success: No issue detected!",
+		"Warning: There are some issues.",
+		"Error: There are some high-risk issues.",
+	}
+	scenarios := []struct {
+		name   string
+		score  float64
+		status reportx.Status
+	}{
+		{name: "no active findings", score: 9.0, status: reportx.StatusAcceptedRisk},
+		{name: "high-risk finding", score: 7.0, status: reportx.StatusActive},
+	}
+
 	for _, format := range []string{"json", "yaml", "sarif"} {
-		t.Run(format, func(t *testing.T) {
-			c := newReportCmd(t, "--format", format)
-			r := newReport(t)
-			r.Findings[0].CVSS40Score = 9.0
+		for _, sc := range scenarios {
+			t.Run(format+"/"+sc.name, func(t *testing.T) {
+				c := newReportCmd(t, "--format", format)
+				r := newReport(t)
+				r.Findings[0].CVSS40Score = sc.score
+				r.Findings[0].Status = sc.status
 
-			stdout, stderr := captureReport(t, c, r)
+				stdout, stderr := captureReport(t, c, r)
 
-			assert.NotEmpty(t, stdout, "the report must still be written to stdout")
-			assert.Empty(t, stderr, "machine-readable formats must not print a status banner")
-			assert.NotContains(t, stdout, "Error: There are some high-risk issues.")
-		})
+				assert.NotEmpty(t, stdout, "the report must still be written to stdout")
+				assert.Empty(t, stderr, "machine-readable formats must not print a status banner")
+				for _, banner := range banners {
+					assert.NotContains(t, stdout, banner)
+				}
+			})
+		}
 	}
 }
 
