@@ -56,4 +56,4 @@ vulnapi scan curl https://api.example.com/endpoint \
 | `0` | Scan terminé avec succès |
 | `1` | Erreur fatale (URL invalide, échec réseau, etc.) |
 
-Quand un résultat dépasse `--severity-threshold`, une sortie supplémentaire est écrite sur stderr. Voir [comportement de sortie](./#exit-behaviour).
+Un résultat actif dont le score CVSS atteint ou dépasse `--severity-threshold` fait terminer la commande avec le code 1. La bannière d'état est écrite sur stderr uniquement avec le format `terminal`. Voir [comportement de sortie](./#exit-behaviour).

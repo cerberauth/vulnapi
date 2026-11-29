@@ -67,16 +67,15 @@ The YAML format contains the same data as the JSON format in YAML syntax.
 
 ## Severity Threshold and CI/CD Integration
 
-The `--severity-threshold` flag (default `1.0`) controls when VulnAPI writes findings to **stderr**. If any finding has a CVSS score strictly above the threshold, the output is also written to stderr.
+The `--severity-threshold` flag (default `1.0`) controls the command's exit status: an active finding with a CVSS score at or above the threshold makes the command exit with status 1. It does not change where the report is written. The human-readable status banner is written to stderr only when `--format` is `terminal`; JSON, YAML, and SARIF output do not include a banner.
 
 This enables CI/CD pipeline failure detection without a wrapper script:
 
 ```bash
-# Fail the pipeline if any finding has CVSS > 5.0
+# Fail the pipeline if any active finding has CVSS >= 5.0
 vulnapi scan curl https://api.example.com/endpoint \
   -H "Authorization: Bearer <token>" \
-  --severity-threshold 5.0 \
-  2>/dev/null || exit 1
+  --severity-threshold 5.0
 ```
 
 ```yaml
@@ -87,10 +86,10 @@ vulnapi scan curl https://api.example.com/endpoint \
       --severity-threshold 7.0 \
       --report-format json \
       --report-file vulnapi-report.json
-  # The step will fail automatically if CVSS > 7.0 is found (stderr output)
+  # The step exits with status 1 when an active finding has CVSS >= 7.0.
 ```
 
-Set `--severity-threshold 0` to always write to stderr regardless of CVSS score.
+Set `--severity-threshold 0` to fail on any active finding.
 
 ## Only Running Checks That Could Reach the Threshold
 
