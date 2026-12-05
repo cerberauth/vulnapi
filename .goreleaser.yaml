@@ -149,6 +149,17 @@ scoops:
       branch: *main
     commit_author: *commit_author
 
+nix:
+  - name: vulnapi
+    description: *description
+    homepage: *homepage
+    license: mit
+    repository:
+      owner: *owner
+      name: nur-packages
+      branch: *main
+    commit_author: *commit_author
+
 nfpms:
   - file_name_template: "{{ .ConventionalFileName }}"
     package_name: vulnapi
