@@ -11,7 +11,7 @@ Requires Docker, `curl` and `jq`. The targets in `compose.yaml` are started with
 | Variable | Effect |
 |---|---|
 | `BENCHMARK_TARGETS` | Comma-separated target directories to run, e.g. `vampi,dvga` |
-| `BENCHMARK_DOCS=true` | Also regenerate `docs/*/benchmark.mdx` |
+| `BENCHMARK_DOCS=true` | Also write `results/<lang>/benchmark.mdx` for the documentation |
 | `BENCHMARK_COMPOSE=false` | Use targets already running |
 | `BENCHMARK_KEEP=true` | Leave the targets running after the run |
 | `VULNAPI_BIN` | Scan with this binary instead of building the repository |
