@@ -2,7 +2,7 @@ name: vulnapi-benchmark
 
 services:
   vampi:
-    image: erev0s/vampi@sha256:0a5a224b6e14ae7da6a6ea265178ff71286ff903aec74adee98f660bb0e4ca12
+    image: erev0s/vampi@sha256:d3d562f8fc1660767228018cc9f48a26782321a3f142f319b13592061284bd71
     environment:
       vulnerable: "1"
       tokentimetolive: "3600"
