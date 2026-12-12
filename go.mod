@@ -3,27 +3,27 @@ module github.com/cerberauth/vulnapi
 go 1.27.3
 
 require (
-	github.com/brianvoe/gofakeit/v7 v7.18.11
+	github.com/brianvoe/gofakeit/v7 v7.18.12
 	github.com/cerberauth/cobracurl v0.5.0
 	github.com/cerberauth/harnessx v0.6.0
 	github.com/cerberauth/jwtop v0.10.1
 	github.com/cerberauth/proxyaudit v0.4.0
 	github.com/cerberauth/reportx v0.5.0
 	github.com/cerberauth/x v0.0.0-20261115155959-c025fc3e303d
-	github.com/getargvio/argvio-go v0.6.0
-	github.com/getkin/kin-openapi v0.153.0
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/getargvio/argvio-go v0.7.0
+	github.com/getkin/kin-openapi v0.154.0
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
-	github.com/jarcoal/httpmock v1.3.1
-	github.com/projectdiscovery/wappalyzergo v0.3.11
+	github.com/jarcoal/httpmock v1.4.2
+	github.com/projectdiscovery/wappalyzergo v0.3.13
 	github.com/schollz/progressbar/v3 v3.19.1
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
-	github.com/std-uritemplate/std-uritemplate/go/v2 v2.0.13
+	github.com/std-uritemplate/std-uritemplate/go/v2 v2.1.0
 	github.com/stretchr/testify v1.12.1
-	go.opentelemetry.io/otel v1.47.0
+	go.opentelemetry.io/otel v1.48.0
 	golang.org/x/oauth2 v0.38.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 	golang.org/x/time v0.16.0
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -52,12 +52,12 @@ require (
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
 	go.opentelemetry.io/otel/sdk/log v1.47.0 // indirect
 	go.opentelemetry.io/otel/sdk/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
