@@ -9,6 +9,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/scan"
@@ -17,7 +18,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("http_method_override", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("http_method_override", checkYAML)
 
 // safeHTTPMethods are sent on the wire by default. A server that ignores the
 // override header executes the wire method, so unsafe methods are only sent

@@ -1,0 +1,9 @@
+id: "http-method-allow-override"
+name: "HTTP Method Override Enabled"
+description: "HTTP Method Override is a feature that allows clients to override the default HTTP method used in a request. This feature can be exploited by attackers to bypass security controls and perform unauthorized actions on the server."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-287-improper-authentication/http-method-allow-override/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.8
+cwe_id: "CWE-287"
+owasp: "API8:2023"
+tags: ["http-methods", "access-control"]

@@ -5,11 +5,11 @@ go 1.27.3
 require (
 	github.com/brianvoe/gofakeit/v7 v7.18.11
 	github.com/cerberauth/cobracurl v0.5.0
-	github.com/cerberauth/harnessx v0.6.0
-	github.com/cerberauth/jwtop v0.10.1
-	github.com/cerberauth/proxyaudit v0.4.0
+	github.com/cerberauth/harnessx v0.6.1-0.20261214121353-870f2a41a275
+	github.com/cerberauth/jwtop v0.10.2-0.20261214121159-ad6b13658724
+	github.com/cerberauth/proxyaudit v0.4.1-0.20261214122419-b67059fcf835
 	github.com/cerberauth/reportx v0.5.0
-	github.com/cerberauth/x v0.0.0-20261115155959-c025fc3e303d
+	github.com/cerberauth/x v0.0.0-20261214121506-ab3f03cf8d5d
 	github.com/getargvio/argvio-go v0.6.0
 	github.com/getkin/kin-openapi v0.153.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
@@ -31,6 +31,7 @@ require (
 require (
 	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
+	github.com/cerberauth/cache-detective v0.3.1-0.20261214122034-6d9f167495a2 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect

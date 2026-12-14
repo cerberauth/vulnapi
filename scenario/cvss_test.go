@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	discoverablegraphql "github.com/cerberauth/vulnapi/scan/discover/discoverable_graphql"
@@ -23,36 +23,43 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func allCheckDefs(t *testing.T) map[harnessx.CheckID]checkdef.CheckDef {
+func allChecks(t *testing.T) map[harnessx.CheckID]harnessx.Check {
 	t.Helper()
 	op := operation.MustNewOperation(http.MethodGet, "http://localhost:8080/", nil, nil)
 	s, err := scan.NewScan(harnessx.New(), operation.Operations{op}, &scan.ScanOptions{})
 	require.NoError(t, err)
-	defs := WithAllCommonScans(s).CheckDefs()
-	for _, def := range []checkdef.CheckDef{
-		discoverableopenapi.Def, discoverablegraphql.Def, exposedfiles.Def, wellknown.Def, healthcheck.Def,
-		introspectionenabled.Def,
+	checks := WithAllCommonScans(s).Checks()
+	for _, c := range []harnessx.Check{
+		discoverableopenapi.Check, discoverablegraphql.Check, exposedfiles.Check, wellknown.Check, healthcheck.Check,
+		introspectionenabled.Check,
 	} {
-		defs[harnessx.CheckID(def.ID)] = def
+		checks[c.ID] = c
 	}
-	return defs
+	return checks
 }
 
-func TestCheckDefs_CVSSScoresMatchVectors(t *testing.T) {
-	defs := allCheckDefs(t)
-	require.NotEmpty(t, defs)
-	for id, def := range defs {
-		assert.NoError(t, def.ValidateCVSS(), id)
+func TestFindings_CatalogIsValid(t *testing.T) {
+	require.NoError(t, findings.Catalog.Validate())
+	for _, def := range findings.Catalog.All() {
+		assert.NoError(t, def.ValidateCVSS(), def.ID)
 	}
+}
+
+func checkScore(c harnessx.Check) float64 {
+	highest := 0.0
+	for _, f := range c.Findings {
+		highest = max(highest, f.CVSSScore)
+	}
+	return highest
 }
 
 var scanIDRowRe = regexp.MustCompile("^\\| `([^`]+)` \\|")
 
-func expectedCVSSCell(defs map[harnessx.CheckID]checkdef.CheckDef, scanID string) (string, bool) {
+func expectedCVSSCell(checks map[harnessx.CheckID]harnessx.Check, scanID string) (string, bool) {
 	var scores []float64
-	for id, def := range defs {
+	for id, c := range checks {
 		if string(id) == scanID || strings.HasPrefix(string(id), scanID+"_") || slices.Contains(scan.LegacyCheckIDAliases(string(id)), scanID) {
-			scores = append(scores, def.CVSSScore)
+			scores = append(scores, checkScore(c))
 		}
 	}
 	if len(scores) == 0 {
@@ -65,8 +72,8 @@ func expectedCVSSCell(defs map[harnessx.CheckID]checkdef.CheckDef, scanID string
 	return fmt.Sprintf("%.1f–%.1f", lo, hi), true
 }
 
-func TestScanIDsDocs_CVSSColumnMatchesCheckDefs(t *testing.T) {
-	defs := allCheckDefs(t)
+func TestScanIDsDocs_CVSSColumnMatchesFindings(t *testing.T) {
+	checks := allChecks(t)
 	for _, lang := range []string{"en", "fr"} {
 		path := "../docs/" + lang + "/reference/scan-ids.mdx"
 		content, err := os.ReadFile(path)
@@ -89,7 +96,7 @@ func TestScanIDsDocs_CVSSColumnMatchesCheckDefs(t *testing.T) {
 			if cvssColumn < 0 || m == nil {
 				continue
 			}
-			want, ok := expectedCVSSCell(defs, m[1])
+			want, ok := expectedCVSSCell(checks, m[1])
 			if assert.True(t, ok, "%s: no check definition for %s", path, m[1]) {
 				assert.Equal(t, want, strings.TrimSpace(cells[cvssColumn]), "%s: %s", path, m[1])
 			}

@@ -8,8 +8,9 @@ import (
 	"slices"
 	"strings"
 
+	"cmp"
+
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/harnessx/checkdef"
 	"github.com/cerberauth/harnessx/reporters"
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/internal/operation"
@@ -23,11 +24,17 @@ type ScanOptions struct {
 	IncludeScans []string
 	ExcludeScans []string
 
-	// MinSeverity, when set, restricts the scan to checks whose static
-	// CVSS score (from their CheckDef) is >= *MinSeverity — checks that
-	// can never reach the severity threshold don't run at all. A
-	// dependency of a kept check still runs regardless of its own score.
+	// MinSeverity, when set, restricts the scan to checks with a finding
+	// whose CVSS score is >= *MinSeverity — checks that can never reach the
+	// severity threshold don't run at all. A dependency of a kept check
+	// still runs regardless of its own score.
 	MinSeverity *float64
+
+	// ShortCircuit skips checks whose findings are already covered (see
+	// harnessx.WithShortCircuit). Budget caps the requests of the scan (see
+	// harnessx.WithBudget); 0 means no budget.
+	ShortCircuit harnessx.ShortCircuitMode
+	Budget       int
 
 	// AllowUnsafeMethods lets checks send unsafe HTTP methods (POST, PUT,
 	// PATCH, DELETE) the operation does not declare, with valid credentials.
@@ -59,7 +66,7 @@ type Scan struct {
 	UnknownScans []string
 
 	harnessxChecks []harnessx.Check
-	checkDefs      map[harnessx.CheckID]checkdef.CheckDef
+	checks         map[harnessx.CheckID]harnessx.Check
 }
 
 const otelName = "github.com/cerberauth/vulnapi/scan"
@@ -103,7 +110,7 @@ func NewScan(engine *harnessx.Engine, operations operation.Operations, opts *Sca
 		Operations:      operations,
 		OperationsScans: []OperationScan{},
 		harnessxChecks:  []harnessx.Check{},
-		checkDefs:       map[harnessx.CheckID]checkdef.CheckDef{},
+		checks:          map[harnessx.CheckID]harnessx.Check{},
 	}, nil
 }
 
@@ -137,7 +144,7 @@ func (s *Scan) GetOperationsScans() []OperationScan {
 // they wouldn't otherwise match the filter (see runOptions). OperationsScans
 // — used for progress reporting — still only counts checks that match, plus
 // internal (data-provider) checks, which are never user-selectable.
-func (s *Scan) AddCheck(check harnessx.Check, def *checkdef.CheckDef) *Scan {
+func (s *Scan) AddCheck(check harnessx.Check) *Scan {
 	if !check.Internal && (isInternalCheckID(string(check.ID)) || s.shouldAddScan(string(check.ID))) {
 		if check.RunResource != nil {
 			for _, op := range s.Operations {
@@ -155,21 +162,18 @@ func (s *Scan) AddCheck(check harnessx.Check, def *checkdef.CheckDef) *Scan {
 			})
 		}
 	}
-	if def != nil {
-		s.checkDefs[check.ID] = *def
-		check.CVSSVector = def.CVSSVector
-		check.CVSSScore = def.CVSSScore
-		check.CWEID = def.CWEID
-		check.CAPECID = def.CAPECID
-		check.OWASP = def.OWASP
+	check = withObservations(check)
+	if len(check.Findings) > 0 {
+		s.checks[check.ID] = check
 	}
 	check.DependsOn = append([]harnessx.CheckID{OperationsLoaderCheckID}, check.DependsOn...)
 	s.harnessxChecks = append(s.harnessxChecks, check)
 	return s
 }
 
-func (s *Scan) CheckDefs() map[harnessx.CheckID]checkdef.CheckDef {
-	return maps.Clone(s.checkDefs)
+// Checks returns the checks that report findings, keyed by ID.
+func (s *Scan) Checks() map[harnessx.CheckID]harnessx.Check {
+	return maps.Clone(s.checks)
 }
 
 func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *OperationScan)) (*reportx.Report, []error, error) {
@@ -180,7 +184,7 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 	adapter := &harnessxReporter{
 		title:       s.Title,
 		toolVersion: s.ToolVersion,
-		checkDefs:   s.checkDefs,
+		checks:      s.checks,
 		callback:    scanCallback,
 	}
 
@@ -202,8 +206,8 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 		reporters.WithPrefix("vulnapi.scan"),
 	)
 	metricsReporter := scanmetrics.New(ctx, scanmetrics.Config{
-		CheckDefs: s.checkDefs,
-		Findings:  countFindings,
+		Checks:        slices.Collect(maps.Values(s.checks)),
+		CountFindings: countFindings,
 	})
 
 	target := harnessx.Target{
@@ -214,7 +218,10 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 		Checks:    checks,
 		Reporters: []harnessx.Reporter{otelReporter, adapter, metricsReporter, newCheckMetricsReporter(ctx)},
 	}
-	summary, err := s.Engine.RunScenario(ctx, target, scenario)
+	summary, err := s.Engine.RunScenario(ctx, target, scenario,
+		harnessx.WithShortCircuit(cmp.Or(s.ShortCircuit, harnessx.ShortCircuitOff)),
+		harnessx.WithBudget(s.Budget),
+	)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -327,8 +334,7 @@ func (s *Scan) matchesIncludeScans(scanID string) bool {
 // checks passed to Engine.RunScenario. Unlike harnessx.Engine.Run,
 // RunScenario runs scenario.Checks as-is with no built-in filtering, so
 // Scan applies --scans/--exclude-scans (via shouldAddScan) and MinSeverity
-// (checks carry their static CVSSScore directly — mirrored from def in
-// AddCheck — so no lookup into checkDefs is needed here) itself, keeping
+// (on the CVSS scores of the findings each check carries) itself, keeping
 // internal (data-provider) checks unconditionally and pulling in the
 // transitive DependsOn closure of whatever's kept — otherwise a kept check
 // could depend on one that got filtered out and fail with
@@ -354,7 +360,7 @@ func (s *Scan) filterChecks(checks []harnessx.Check) []harnessx.Check {
 		if hasScanFilter && !s.shouldAddScan(string(c.ID)) {
 			return false
 		}
-		if hasSeverityFilter && c.CVSSScore < *s.MinSeverity {
+		if hasSeverityFilter && maxCVSSScore(c) < *s.MinSeverity {
 			return false
 		}
 		return true
@@ -461,4 +467,12 @@ func (s *Scan) checkIncludeScansMatch() error {
 		return fmt.Errorf("no scan matches %s", strings.Join(unknown, ", "))
 	}
 	return nil
+}
+
+func maxCVSSScore(c harnessx.Check) float64 {
+	highest := 0.0
+	for _, f := range c.Findings {
+		highest = max(highest, f.CVSSScore)
+	}
+	return highest
 }

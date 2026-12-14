@@ -5,6 +5,6 @@ import (
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 )
 
-var Def = checkbase.WithLink(issuernotvalidated.Def, "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/broken-authentication/jwt-cross-service-relay-attack?utm_source=vulnapi-report")
+var Def = issuernotvalidated.Def
 
 var Check = checkbase.Check(issuernotvalidated.Check.ID)
