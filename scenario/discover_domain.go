@@ -165,9 +165,9 @@ func NewDiscoverDomainsScan(engine *harnessx.Engine, rootDomain string, client *
 				return nil, err
 			}
 
-			domainScan.AddCheck(fingerprint.Check, &fingerprint.Def)
-			domainScan.AddCheck(discoverableopenapi.Check, &discoverableopenapi.Def)
-			domainScan.AddCheck(discoverablegraphql.Check, &discoverablegraphql.Def)
+			domainScan.AddCheck(fingerprint.Check)
+			domainScan.AddCheck(discoverableopenapi.Check)
+			domainScan.AddCheck(discoverablegraphql.Check)
 			domainsScan = append(domainsScan, domainScan)
 		}
 	}

@@ -47,11 +47,18 @@ func NewAPICmd() (apiCmd *cobra.Command) {
 			client = client.WithHeader(headers).WithCookies(cookies)
 
 			engine := harnessx.New()
+			shortCircuit, budget, err := internalCmd.ResolveShortCircuit(cmd)
+			if err != nil {
+				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scan"))
+			}
+
 			s, err := scenario.NewDiscoverAPIScan(engine, http.MethodGet, parsedUrl, client, &scan.ScanOptions{
 				ToolVersion:        internalCmd.Version(cmd),
 				AllowUnsafeMethods: internalCmd.GetAllowUnsafeMethods(),
 				IncludeScans:       internalCmd.GetIncludeScans(),
 				ExcludeScans:       internalCmd.GetExcludeScans(),
+				ShortCircuit:       shortCircuit,
+				Budget:             budget,
 			})
 			if err != nil {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scan"))

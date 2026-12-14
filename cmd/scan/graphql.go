@@ -69,6 +69,7 @@ func NewGraphQLScanCmd() (scanCmd *cobra.Command) {
 	scanCmd.Flags().Float64("severity-threshold", 1, "Threshold to trigger stderr output if at least one vulnerability CVSS is higher")
 	scanCmd.Flags().Bool("only-scans-above-threshold", false, "Only run checks that could reach --severity-threshold; exits on any finding since all of them do")
 	internalCmd.RegisterAllowUnsafeMethodsFlag(scanCmd, &allowUnsafeMethods)
+	internalCmd.RegisterShortCircuitFlags(scanCmd)
 
 	return scanCmd
 }

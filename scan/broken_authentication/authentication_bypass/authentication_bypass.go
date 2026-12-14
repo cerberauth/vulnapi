@@ -7,6 +7,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/internal/finding"
@@ -16,7 +17,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("authentication_bypass", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("authentication_bypass", checkYAML)
 
 var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harnessx.Target, resource harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 	op, ok := checkutil.Operation(resource)

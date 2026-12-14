@@ -1,0 +1,9 @@
+id: "unauthenticated-operation"
+name: "Operation Accepts Unauthenticated Requests"
+description: "The operation declares no authentication requirement, or an optional one, so anyone can call it. This is expected for public operations only."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-287-improper-authentication/authentication-bypass/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 0.0
+cwe_id: "CWE-306"
+owasp: "API8:2023"
+tags: ["access-control", "authentication"]

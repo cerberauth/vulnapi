@@ -1,0 +1,9 @@
+id: "discoverable-openapi"
+name: "Discoverable OpenAPI Definition"
+description: "The API publishes its OpenAPI (Swagger) definition at a well-known path that anyone can fetch."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/discoverable-openapi/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 0.0
+cwe_id: "CWE-200"
+owasp: "API7:2023"
+tags: ["openapi", "information-disclosure"]

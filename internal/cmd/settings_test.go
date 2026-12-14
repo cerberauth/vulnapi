@@ -136,3 +136,14 @@ func TestResolveScanSettings_EnvWithoutFile(t *testing.T) {
 	_, err := cmd.ResolveScanSettings(newSettingsCmd(t, "--env", "production"))
 	assert.ErrorContains(t, err, "--env requires a configuration file")
 }
+
+func TestResolveScanSettings_ShortCircuitAndBudget(t *testing.T) {
+	t.Chdir(t.TempDir())
+	settings, err := cmd.ResolveScanSettings(newSettingsCmd(t, "--short-circuit", "shadow", "--budget", "50"))
+	require.NoError(t, err)
+	assert.Equal(t, "shadow", string(settings.ScanOptions().ShortCircuit))
+	assert.Equal(t, 50, settings.ScanOptions().Budget)
+
+	_, err = cmd.ResolveScanSettings(newSettingsCmd(t, "--short-circuit", "always"))
+	assert.ErrorContains(t, err, "--short-circuit must be one of")
+}

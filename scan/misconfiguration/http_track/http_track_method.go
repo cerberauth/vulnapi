@@ -8,6 +8,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/internal/operation"
 )
@@ -15,7 +16,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("http_track", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("http_track", checkYAML)
 
 const TrackMethod = "TRACK"
 

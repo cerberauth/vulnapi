@@ -7,7 +7,7 @@ import (
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 )
 
-var Def = checkbase.WithLink(algnone.Def, "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-345-insufficient-verification-of-data-authenticity/jwt-alg-none/?utm_source=vulnapi-report")
+var Def = algnone.Def
 
 var Check = checkbase.Check(algnone.Check.ID)
 

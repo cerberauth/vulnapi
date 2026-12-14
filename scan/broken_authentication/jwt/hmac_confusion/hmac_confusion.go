@@ -8,7 +8,7 @@ import (
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 )
 
-var Def = checkbase.WithLink(hmacconfusion.Def, "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-345-insufficient-verification-of-data-authenticity/jwt-algorithm-confusion/?utm_source=vulnapi-report")
+var Def = hmacconfusion.Def
 
 var Check = checkbase.Check(hmacconfusion.Check.ID)
 

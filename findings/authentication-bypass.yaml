@@ -1,0 +1,9 @@
+id: "authentication-bypass"
+name: "Authentication Bypass"
+description: "A vulnerability where an endpoint that requires authentication accepts requests with no credentials, allowing unauthenticated access."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-287-improper-authentication/authentication-bypass/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 9.3
+cwe_id: "CWE-306"
+owasp: "API2:2023"
+tags: ["access-control", "authentication"]
