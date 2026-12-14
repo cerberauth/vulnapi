@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/harnessx/checkdef"
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/reportx/enrich"
 	"github.com/cerberauth/reportx/evidence"
@@ -71,7 +70,7 @@ func TestScanGetOperationsScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	operationsScans := s.GetOperationsScans()
 
@@ -100,7 +99,7 @@ func TestScanExecuteWithHandler(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -122,7 +121,7 @@ func TestScanExecuteWithIncludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -144,7 +143,7 @@ func TestScanExecuteWithEmptyStringIncludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -166,7 +165,7 @@ func TestScanExecuteWithMatchStringIncludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -188,7 +187,7 @@ func TestScanExecuteWithWrongMatchStringIncludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, _, err := s.Execute(context.TODO(), nil)
 
@@ -208,7 +207,7 @@ func TestScanExecuteWithExcludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -229,7 +228,7 @@ func TestScanExecuteWithMatchStringExcludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -250,7 +249,7 @@ func TestScanExecuteWithWrongMatchStringExcludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -274,7 +273,7 @@ func TestScanExecuteWithLegacyAliasExcludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -297,7 +296,7 @@ func TestScanExecuteWithLegacyAliasIncludeScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -322,14 +321,14 @@ func TestScanExecuteWithIncludeScansKeepsDependency(t *testing.T) {
 		Run: func(_ context.Context, _ harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{}, nil
 		},
-	}, nil)
+	})
 	s.AddCheck(harnessx.Check{
 		ID:        "dependent-handler",
 		DependsOn: []harnessx.CheckID{"dependency-handler"},
 		Run: func(_ context.Context, _ harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -355,14 +354,16 @@ func TestScanExecuteWithMinSeverityFiltersLowSeverityChecks(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "low-finding"}}, nil
 		},
-	}, &checkdef.CheckDef{ID: "low-severity-handler", CVSSScore: 2.0})
+		Findings: []harnessx.Finding{{ID: "low-severity-handler", CVSSScore: 2.0}},
+	})
 	s.AddCheck(harnessx.Check{
 		ID:    "high-severity-handler",
 		Scope: harnessx.ScopePerResource,
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "high-finding"}}, nil
 		},
-	}, &checkdef.CheckDef{ID: "high-severity-handler", CVSSScore: 7.0})
+		Findings: []harnessx.Finding{{ID: "high-severity-handler", CVSSScore: 7.0}},
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -387,21 +388,29 @@ func TestScanExecuteWithMinSeverityKeepsLowSeverityDependency(t *testing.T) {
 		Run: func(_ context.Context, _ harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{}, nil
 		},
-	}, &checkdef.CheckDef{ID: "low-severity-dependency", CVSSScore: 2.0})
+		Findings: []harnessx.Finding{{ID: "low-severity-dependency", CVSSScore: 2.0}},
+	})
 	s.AddCheck(harnessx.Check{
 		ID:        "high-severity-dependent",
 		DependsOn: []harnessx.CheckID{"low-severity-dependency"},
 		Run: func(_ context.Context, _ harnessx.Target, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "high-finding"}}, nil
 		},
-	}, &checkdef.CheckDef{ID: "high-severity-dependent", CVSSScore: 7.0})
+		Findings: []harnessx.Finding{{ID: "high-severity-dependent", CVSSScore: 7.0}},
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
 	require.NoError(t, err)
 	assert.Empty(t, errs)
-	require.Equal(t, 1, len(report.Findings))
-	assert.Equal(t, "high-finding", report.Findings[0].Parameter)
+	var active []reportx.Finding
+	for _, f := range report.Findings {
+		if f.Status == reportx.StatusActive {
+			active = append(active, f)
+		}
+	}
+	require.Len(t, active, 1)
+	assert.Equal(t, "high-finding", active[0].Parameter)
 }
 
 // TestScanExecuteWithIncludeScansMatchingNothingFails guards the other side:
@@ -419,7 +428,7 @@ func TestScanExecuteWithIncludeScansMatchingNothingFails(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, _, err := s.Execute(context.TODO(), nil)
 
@@ -462,7 +471,7 @@ func TestScanExecuteScanPatternsAreAnchored(t *testing.T) {
 					RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 						return harnessx.Result{Data: &finding.Finding{Parameter: id}}, nil
 					},
-				}, nil)
+				})
 			}
 
 			report, _, err := s.Execute(context.TODO(), nil)
@@ -487,14 +496,14 @@ func TestScanExecuteReportsCheckErrorsAndCoverage(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{}, errors.New("request timed out")
 		},
-	}, nil)
+	})
 	s.AddCheck(harnessx.Check{
 		ID:    "test-handler",
 		Scope: harnessx.ScopePerResource,
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{}, nil
 		},
-	}, nil)
+	})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -518,7 +527,8 @@ func TestScanExecuteSetsCheckLinkAsReference(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, &checkdef.CheckDef{ID: "test-handler", Link: "https://vulnapi.cerberauth.com/docs/test-handler"})
+		Findings: []harnessx.Finding{{ID: "test-handler", Link: "https://vulnapi.cerberauth.com/docs/test-handler"}},
+	})
 
 	report, _, err := s.Execute(context.TODO(), nil)
 
@@ -546,7 +556,7 @@ func TestScanExecuteRedactsAPIKeyHeaderFromEvidence(t *testing.T) {
 				Attempt:   &finding.Attempt{ID: "attempt", Request: req},
 			}}, nil
 		},
-	}, nil)
+	})
 
 	report, _, err := s.Execute(context.TODO(), nil)
 
@@ -583,7 +593,7 @@ func TestScanExecute_SkipUnknownScans(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, nil)
+	})
 
 	report, _, err := s.Execute(context.TODO(), nil)
 

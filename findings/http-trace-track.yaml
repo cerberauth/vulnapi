@@ -1,0 +1,9 @@
+id: "http-trace-track"
+name: "HTTP TRACE and TRACK Methods Enabled"
+description: "HTTP TRACE and TRACK methods echo back the incoming request, potentially exposing authorization headers to attackers."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/http-trace-track/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 0.0
+cwe_id: "CWE-489"
+owasp: "API8:2023"
+tags: ["http-methods", "information-disclosure"]

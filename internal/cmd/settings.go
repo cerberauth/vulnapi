@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/config"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/spf13/cobra"
@@ -27,6 +28,8 @@ type ScanSettings struct {
 	OnlyScansAboveThreshold bool
 	NoProgress              bool
 	Operations              *scan.OperationFilter
+	ShortCircuit            harnessx.ShortCircuitMode
+	Budget                  int
 }
 
 func stringArrayFlag(cmd *cobra.Command, name string) []string {
@@ -47,6 +50,14 @@ func ResolveScanSettings(cmd *cobra.Command) (*ScanSettings, error) {
 	s.SeverityThreshold, _ = flags.GetFloat64("severity-threshold")
 	s.OnlyScansAboveThreshold, _ = flags.GetBool("only-scans-above-threshold")
 	s.NoProgress, _ = flags.GetBool("no-progress")
+	if mode, err := flags.GetString("short-circuit"); err == nil {
+		switch s.ShortCircuit = harnessx.ShortCircuitMode(mode); s.ShortCircuit {
+		case harnessx.ShortCircuitOff, harnessx.ShortCircuitShadow, harnessx.ShortCircuitOn:
+		default:
+			return nil, fmt.Errorf("--short-circuit must be one of: off, shadow, on")
+		}
+	}
+	s.Budget, _ = flags.GetInt("budget")
 
 	if cfg != nil {
 		if err := s.applyConfig(cmd, cfg); err != nil {
@@ -116,6 +127,8 @@ func (s *ScanSettings) ScanOptions() *scan.ScanOptions {
 		MinSeverity:        s.MinSeverity(),
 		Operations:         s.Operations,
 		SkipUnknownScans:   s.ScansFromConfig,
+		ShortCircuit:       s.ShortCircuit,
+		Budget:             s.Budget,
 	}
 }
 

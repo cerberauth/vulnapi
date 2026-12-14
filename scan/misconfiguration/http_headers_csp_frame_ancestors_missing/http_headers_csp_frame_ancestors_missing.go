@@ -8,6 +8,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
@@ -16,7 +17,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("http_headers_csp_frame_ancestors_missing", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("http_headers_csp_frame_ancestors_missing", checkYAML)
 
 // CheckCSPFrameAncestors reports whether cspHeader restricts who can frame
 // the response with a frame-ancestors directive: 'none', 'self' or explicit

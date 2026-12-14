@@ -5,6 +5,6 @@ import (
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 )
 
-var Def = checkbase.WithLink(longlifetime.Def, "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/broken-authentication/jwt-expired?utm_source=vulnapi-report")
+var Def = longlifetime.Def
 
 var Check = checkbase.Check(longlifetime.Check.ID)
