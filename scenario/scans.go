@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/scan"
 	authenticationbypass "github.com/cerberauth/vulnapi/scan/broken_authentication/authentication_bypass"
 	jwtalgnone "github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/alg_none"
@@ -60,69 +61,77 @@ import (
 	tlsrobot "github.com/cerberauth/vulnapi/scan/tls/robot"
 )
 
+// CommonChecks returns the checks every API scan runs.
+func CommonChecks() []harnessx.Check {
+	return []harnessx.Check{
+		fingerprint.Check,
+
+		acceptunauthenticated.Check,
+		authenticationbypass.Check,
+
+		tlsfetch.Check,
+		tlshttpaccepted.Check,
+		tlscertificateuntrusted.Check,
+		tlscertificateexpired.Check,
+		tlscertificatehostnamemismatch.Check,
+		tlsprotocoldeprecated.Check,
+		tlscipherweak.Check,
+		tlsforwardsecrecymissing.Check,
+		tlsheartbleed.Check,
+		tlsdrown.Check,
+		tlsrobot.Check,
+		jwtcheckbase.ProbeCtxCheck,
+		jwtcheckbase.BaselineCheck,
+		jwtnoverification.Check,
+		jwtalgnone.Check,
+		jwtblanksecret.Check,
+		jwtnullsignature.Check,
+		jwthmacconfusion.Check,
+		jwtpsychicsignature.Check,
+		jwtkidsqlinjection.Check,
+		jwtkidpathtraversal.Check,
+		jwtjwkinjection.Check,
+		jwtjkuinjection.Check,
+		jwtx5cinjection.Check,
+		jwtx5uinjection.Check,
+		jwtweaksecret.Check,
+		jwttimestamptampering.Check,
+		jwtfuzz.Check,
+		jwtmissingexpiry.Check,
+		jwtlonglifetime.Check,
+		jwtexpiredaccepted.Check,
+		jwtaudiencenotvalidated.Check,
+		jwtissuernotvalidated.Check,
+		jwtclaimremoval.Check,
+		jwtscopenotvalidated.Check,
+
+		httpcookiesfetch.Check,
+		httpcookiesnothttponly.Check,
+		httpcookiesnotsecure.Check,
+		httpcookiessamesitenone.Check,
+		httpcookieswithoutsamesite.Check,
+		httpcookieswithoutexpires.Check,
+
+		httpheadersfetch.Check,
+		httpheaderscontentoptionsmissing.Check,
+		httpheaderscorsmissing.Check,
+		httpheaderscorswildcard.Check,
+		httpheaderscorsoriginreflection.Check,
+		httpheaderscspframeancestorsmissing.Check,
+		httpheaderscspmissing.Check,
+		httpheadersframeoptionsmissing.Check,
+		httpheadershstsmissing.Check,
+
+		httpmethodoverride.Check,
+		httpmethodoverrideauthbypass.Check,
+		httptrace.Check,
+		httptrack.Check,
+	}
+}
+
 func WithAllCommonScans(s *scan.Scan) *scan.Scan {
-	s.AddCheck(fingerprint.Check)
-
-	s.AddCheck(acceptunauthenticated.Check)
-	s.AddCheck(authenticationbypass.Check)
-
-	s.AddCheck(tlsfetch.Check)
-	s.AddCheck(tlshttpaccepted.Check)
-	s.AddCheck(tlscertificateuntrusted.Check)
-	s.AddCheck(tlscertificateexpired.Check)
-	s.AddCheck(tlscertificatehostnamemismatch.Check)
-	s.AddCheck(tlsprotocoldeprecated.Check)
-	s.AddCheck(tlscipherweak.Check)
-	s.AddCheck(tlsforwardsecrecymissing.Check)
-	s.AddCheck(tlsheartbleed.Check)
-	s.AddCheck(tlsdrown.Check)
-	s.AddCheck(tlsrobot.Check)
-	s.AddCheck(jwtcheckbase.ProbeCtxCheck)
-	s.AddCheck(jwtcheckbase.BaselineCheck)
-	s.AddCheck(jwtnoverification.Check)
-	s.AddCheck(jwtalgnone.Check)
-	s.AddCheck(jwtblanksecret.Check)
-	s.AddCheck(jwtnullsignature.Check)
-	s.AddCheck(jwthmacconfusion.Check)
-	s.AddCheck(jwtpsychicsignature.Check)
-	s.AddCheck(jwtkidsqlinjection.Check)
-	s.AddCheck(jwtkidpathtraversal.Check)
-	s.AddCheck(jwtjwkinjection.Check)
-	s.AddCheck(jwtjkuinjection.Check)
-	s.AddCheck(jwtx5cinjection.Check)
-	s.AddCheck(jwtx5uinjection.Check)
-	s.AddCheck(jwtweaksecret.Check)
-	s.AddCheck(jwttimestamptampering.Check)
-	s.AddCheck(jwtfuzz.Check)
-	s.AddCheck(jwtmissingexpiry.Check)
-	s.AddCheck(jwtlonglifetime.Check)
-	s.AddCheck(jwtexpiredaccepted.Check)
-	s.AddCheck(jwtaudiencenotvalidated.Check)
-	s.AddCheck(jwtissuernotvalidated.Check)
-	s.AddCheck(jwtclaimremoval.Check)
-	s.AddCheck(jwtscopenotvalidated.Check)
-
-	s.AddCheck(httpcookiesfetch.Check)
-	s.AddCheck(httpcookiesnothttponly.Check)
-	s.AddCheck(httpcookiesnotsecure.Check)
-	s.AddCheck(httpcookiessamesitenone.Check)
-	s.AddCheck(httpcookieswithoutsamesite.Check)
-	s.AddCheck(httpcookieswithoutexpires.Check)
-
-	s.AddCheck(httpheadersfetch.Check)
-	s.AddCheck(httpheaderscontentoptionsmissing.Check)
-	s.AddCheck(httpheaderscorsmissing.Check)
-	s.AddCheck(httpheaderscorswildcard.Check)
-	s.AddCheck(httpheaderscorsoriginreflection.Check)
-	s.AddCheck(httpheaderscspframeancestorsmissing.Check)
-	s.AddCheck(httpheaderscspmissing.Check)
-	s.AddCheck(httpheadersframeoptionsmissing.Check)
-	s.AddCheck(httpheadershstsmissing.Check)
-
-	s.AddCheck(httpmethodoverride.Check)
-	s.AddCheck(httpmethodoverrideauthbypass.Check)
-	s.AddCheck(httptrace.Check)
-	s.AddCheck(httptrack.Check)
-
+	for _, check := range CommonChecks() {
+		s.AddCheck(check)
+	}
 	return s
 }

@@ -141,6 +141,15 @@ In this example, each line represents a detected vulnerability, severity level (
 
 All the vulnerabilities detected by the project are listed at this URL: [API Vulnerabilities Detected](https://www.cerberauth.com/docs/vulnapi/vulnerabilities?utm_source=github&utm_medium=readme).
 
+They are also available offline with the `catalog` command: the checks and the findings they report, with severity, CVSS 4.0 vector, CWE, CAPEC, OWASP, implications and dependencies. On a terminal it opens an interactive browser (`tab` switches tabs, `/` filters, `1`-`9` follow links, `b` goes back).
+
+```bash
+vulnapi catalog
+vulnapi catalog findings --cwe CWE-345
+vulnapi catalog checks --severity critical --json
+vulnapi catalog show jwt-alg-none
+```
+
 > More vulnerabilities and best practices will be added in future releases. If you have any suggestions or requests for additional vulnerabilities or best practices to be included, please feel free to open an issue or submit a pull request.
 
 ## Proxy Support
@@ -174,6 +183,7 @@ Usage:
   vulnapi [command]
 
 Available Commands:
+  catalog     Browse the checks and findings of vulnapi offline
   completion  Generate the autocompletion script for the specified shell
   help        Help about any command
   jwt         Generate JWT tokens
