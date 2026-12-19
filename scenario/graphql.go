@@ -14,6 +14,11 @@ import (
 	introspectionenabled "github.com/cerberauth/vulnapi/scan/graphql/introspection_enabled"
 )
 
+// GraphQLChecks returns the checks a GraphQL scan runs on top of CommonChecks.
+func GraphQLChecks() []harnessx.Check {
+	return []harnessx.Check{introspectionenabled.Check}
+}
+
 func NewGraphQLScan(engine *harnessx.Engine, u *url.URL, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
 	if u == nil {
 		return nil, errors.New("url is required")
@@ -64,7 +69,9 @@ func NewGraphQLScan(engine *harnessx.Engine, u *url.URL, client *request.Client,
 	}
 
 	WithAllCommonScans(graphqlScan)
-	graphqlScan.AddCheck(introspectionenabled.Check)
+	for _, check := range GraphQLChecks() {
+		graphqlScan.AddCheck(check)
+	}
 
 	return graphqlScan, nil
 }

@@ -16,6 +16,18 @@ import (
 	wellknown "github.com/cerberauth/vulnapi/scan/discover/well-known"
 )
 
+// DiscoverAPIChecks returns the checks an API discovery scan runs.
+func DiscoverAPIChecks() []harnessx.Check {
+	return []harnessx.Check{
+		fingerprint.Check,
+		discoverableopenapi.Check,
+		discoverablegraphql.Check,
+		exposedfiles.Check,
+		wellknown.Check,
+		healthcheck.Check,
+	}
+}
+
 func NewDiscoverAPIScan(engine *harnessx.Engine, method string, u *url.URL, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
 	if u == nil {
 		return nil, errors.New("url is required")
@@ -44,12 +56,9 @@ func NewDiscoverAPIScan(engine *harnessx.Engine, method string, u *url.URL, clie
 		return nil, err
 	}
 
-	urlScan.AddCheck(fingerprint.Check)
-	urlScan.AddCheck(discoverableopenapi.Check)
-	urlScan.AddCheck(discoverablegraphql.Check)
-	urlScan.AddCheck(exposedfiles.Check)
-	urlScan.AddCheck(wellknown.Check)
-	urlScan.AddCheck(healthcheck.Check)
+	for _, check := range DiscoverAPIChecks() {
+		urlScan.AddCheck(check)
+	}
 
 	return urlScan, nil
 }
