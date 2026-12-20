@@ -239,7 +239,10 @@ func TestBenchmark(t *testing.T) {
 
 	if os.Getenv("BENCHMARK_DOCS") == "true" {
 		for lang, frontmatter := range docsFrontmatter {
-			path := filepath.Join(repoRoot, "docs", lang, "benchmark.mdx")
+			path := filepath.Join(filepath.Dir(summary), lang, "benchmark.mdx")
+			if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+				t.Fatal(err)
+			}
 			if err := os.WriteFile(path, []byte(frontmatter+run.Markdown(lang)), 0o600); err != nil {
 				t.Fatal(err)
 			}

@@ -18,6 +18,8 @@ By using this tool, you can detect and mitigate security vulnerabilities in your
 
 ![Demo](demo.gif)
 
+📖 Documentation: [www.cerberauth.com/docs/security-testing/vulnapi/](https://www.cerberauth.com/docs/security-testing/vulnapi/)
+
 ## Installation
 
 Before making your first scan with VulnAPI, you have to download and install it. Please follow the instructions on the [Installation documentation](https://www.cerberauth.com/docs/vulnapi/installation/) page.

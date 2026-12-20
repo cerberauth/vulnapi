@@ -1,12 +1,7 @@
 package scenario
 
 import (
-	"fmt"
 	"net/http"
-	"os"
-	"regexp"
-	"slices"
-	"strings"
 	"testing"
 
 	"github.com/cerberauth/harnessx"
@@ -43,56 +38,5 @@ func TestCheckDefs_CVSSScoresMatchVectors(t *testing.T) {
 	require.NotEmpty(t, defs)
 	for id, def := range defs {
 		assert.NoError(t, def.ValidateCVSS(), id)
-	}
-}
-
-var scanIDRowRe = regexp.MustCompile("^\\| `([^`]+)` \\|")
-
-func expectedCVSSCell(defs map[harnessx.CheckID]checkdef.CheckDef, scanID string) (string, bool) {
-	var scores []float64
-	for id, def := range defs {
-		if string(id) == scanID || strings.HasPrefix(string(id), scanID+"_") || slices.Contains(scan.LegacyCheckIDAliases(string(id)), scanID) {
-			scores = append(scores, def.CVSSScore)
-		}
-	}
-	if len(scores) == 0 {
-		return "", false
-	}
-	lo, hi := slices.Min(scores), slices.Max(scores)
-	if lo == hi {
-		return fmt.Sprintf("%.1f", lo), true
-	}
-	return fmt.Sprintf("%.1f–%.1f", lo, hi), true
-}
-
-func TestScanIDsDocs_CVSSColumnMatchesCheckDefs(t *testing.T) {
-	defs := allCheckDefs(t)
-	for _, lang := range []string{"en", "fr"} {
-		path := "../docs/" + lang + "/reference/scan-ids.mdx"
-		content, err := os.ReadFile(path)
-		require.NoError(t, err)
-		cvssColumn := -1
-		for _, line := range strings.Split(string(content), "\n") {
-			cells := strings.Split(strings.Trim(line, "|"), "|")
-			if !strings.HasPrefix(line, "|") {
-				cvssColumn = -1
-				continue
-			}
-			if cvssColumn == -1 {
-				cvssColumn = slices.IndexFunc(cells, func(c string) bool { return strings.TrimSpace(c) == "CVSS" })
-				if cvssColumn == -1 {
-					cvssColumn = -2
-				}
-				continue
-			}
-			m := scanIDRowRe.FindStringSubmatch(line)
-			if cvssColumn < 0 || m == nil {
-				continue
-			}
-			want, ok := expectedCVSSCell(defs, m[1])
-			if assert.True(t, ok, "%s: no check definition for %s", path, m[1]) {
-				assert.Equal(t, want, strings.TrimSpace(cells[cvssColumn]), "%s: %s", path, m[1])
-			}
-		}
 	}
 }
