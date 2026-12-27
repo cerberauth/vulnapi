@@ -8,7 +8,7 @@ import (
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 )
 
-var Def = checkbase.WithLink(x5cinjection.Def, "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/broken-authentication/jwt-x5c-injection?utm_source=vulnapi-report")
+var Def = checkbase.WithLink(x5cinjection.Def, "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/jwt-x5c-injection/?utm_source=vulnapi-report")
 
 var Check = checkbase.Check(x5cinjection.Check.ID)
 

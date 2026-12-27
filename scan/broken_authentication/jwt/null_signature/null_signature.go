@@ -8,7 +8,7 @@ import (
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 )
 
-var Def = checkbase.WithLink(nullsignature.Def, "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/broken-authentication/jwt-null-signature?utm_source=vulnapi-report")
+var Def = checkbase.WithLink(nullsignature.Def, "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/jwt-null-signature/?utm_source=vulnapi-report")
 
 var Check = checkbase.Check(nullsignature.Check.ID)
 

@@ -1,7 +1,7 @@
 id: "graphql.introspection_enabled"
 name: "GraphQL Introspection enabled"
 description: ""
-link: "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/security-misconfiguration/graphql-introspection?utm_source=vulnapi-report"
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/graphql-introspection/?utm_source=vulnapi-report"
 tags: []
 depends_on: []
 cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
