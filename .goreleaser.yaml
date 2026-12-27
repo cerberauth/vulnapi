@@ -124,6 +124,8 @@ milestones:
 
 release:
   name_template: "v{{ .Version }}"
+  header: |
+    <p align="center"><img src="https://www.cerberauth.com/logos/vulnapi.png" alt="vulnapi logo" height="150"></p>
 
 homebrew_casks:
   - name: vulnapi
@@ -180,6 +182,10 @@ nfpms:
 snapcrafts:
   - name_template: "{{ .ProjectName }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
     title: VulnAPI
+    icon: meta/gui/icon.png
+    extra_files:
+      - source: icon.png
+        destination: meta/gui/icon.png
     publish: true
     summary: *description
     description: "Scan your APIs for common security vulnerabilities and weaknesses, including OWASP top 10."
@@ -232,7 +238,7 @@ chocolateys:
     authors: CerberAuth
     description: *description
     project_url: *homepage
-    icon_url: "https://www.cerberauth.com/icons/vulnapi.png"
+    icon_url: https://www.cerberauth.com/icons/vulnapi.png
     license_url: https://github.com/cerberauth/vulnapi/blob/main/LICENSE
     copyright: CerberAuth
     tags: "security vulnerability api openapi developer"

@@ -1,5 +1,5 @@
 <p align="center">
-    <img src=".github/assets/logo-ascii-text-art.png" height="150" alt="vulnapi logo">
+    <img src="https://www.cerberauth.com/logos/vulnapi.png" height="150" alt="vulnapi logo">
 </p>
 
 ---
