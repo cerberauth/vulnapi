@@ -1,7 +1,7 @@
 id: "misconfiguration.http_method_override"
 name: "Possible HTTP Method Override detected"
 description: ""
-link: "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/security-misconfiguration/http-method-allow-override?utm_source=vulnapi-report"
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-287-improper-authentication/http-method-allow-override/?utm_source=vulnapi-report"
 tags: []
 depends_on: []
 cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"

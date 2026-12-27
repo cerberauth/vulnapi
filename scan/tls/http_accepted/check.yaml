@@ -1,7 +1,7 @@
 id: "tls.http_accepted"
 name: "HTTP Accepted Without TLS"
 description: "The API answers plain HTTP requests instead of redirecting them to HTTPS, so credentials and data can be sent unencrypted."
-link: "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/security-misconfiguration/tls?utm_source=vulnapi-report"
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-310-cryptographic-issues/tls/?utm_source=vulnapi-report"
 tags:
   - tls
 depends_on: ["tls.fetch"]

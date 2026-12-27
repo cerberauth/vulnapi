@@ -518,14 +518,14 @@ func TestScanExecuteSetsCheckLinkAsReference(t *testing.T) {
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	}, &checkdef.CheckDef{ID: "test-handler", Link: "https://vulnapi.cerberauth.com/docs/test-handler"})
+	}, &checkdef.CheckDef{ID: "test-handler", Link: "https://www.cerberauth.com/docs/test-handler"})
 
 	report, _, err := s.Execute(context.TODO(), nil)
 
 	require.NoError(t, err)
 	require.Equal(t, 1, len(report.Findings))
 	assert.Equal(t, "http://localhost:8080/", report.Findings[0].URL)
-	assert.Equal(t, []string{"https://vulnapi.cerberauth.com/docs/test-handler"}, report.Findings[0].References)
+	assert.Equal(t, []string{"https://www.cerberauth.com/docs/test-handler"}, report.Findings[0].References)
 }
 
 func TestScanExecuteRedactsAPIKeyHeaderFromEvidence(t *testing.T) {

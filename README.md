@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="https://vulnapi.cerberauth.com/logo-ascii-text-art.png" height="150" alt="vulnapi logo">
+    <img src=".github/assets/logo-ascii-text-art.png" height="150" alt="vulnapi logo">
 </p>
 
 ---
@@ -18,7 +18,7 @@ By using this tool, you can detect and mitigate security vulnerabilities in your
 
 ![Demo](demo.gif)
 
-📖 Documentation: [www.cerberauth.com/docs/security-testing/vulnapi/](https://www.cerberauth.com/docs/security-testing/vulnapi/)
+📖 Documentation: [www.cerberauth.com/docs/vulnapi/](https://www.cerberauth.com/docs/vulnapi/)
 
 ## Installation
 

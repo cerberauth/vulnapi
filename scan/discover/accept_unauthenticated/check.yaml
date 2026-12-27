@@ -1,7 +1,7 @@
 id: "discover.accept_unauthenticated"
 name: "Operation May Accepts Unauthenticated Requests"
 description: "The operation declares no authentication requirement, or an optional one, so it can be called without credentials."
-link: "https://www.cerberauth.com/docs/vulnapi/vulnerabilities/broken-authentication/authentication-bypass?utm_source=vulnapi-report"
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-287-improper-authentication/authentication-bypass/?utm_source=vulnapi-report"
 tags: []
 depends_on: []
 cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
