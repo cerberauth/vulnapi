@@ -182,7 +182,6 @@ nfpms:
 snapcrafts:
   - name_template: "{{ .ProjectName }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
     title: VulnAPI
-    icon: meta/gui/icon.png
     extra_files:
       - source: icon.png
         destination: meta/gui/icon.png
