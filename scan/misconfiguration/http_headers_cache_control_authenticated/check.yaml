@@ -1,0 +1,9 @@
+id: "misconfiguration.http_headers_cache_control_authenticated"
+name: "Authenticated response is cacheable"
+description: "The response to an authenticated request does not forbid shared caches from storing it."
+tags: []
+depends_on: ["misconfiguration.http_headers_fetch"]
+findings: ["cacheable-authenticated-response"]
+cost:
+  requests: 0
+  weight: light

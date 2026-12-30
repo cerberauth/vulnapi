@@ -16,6 +16,9 @@ const (
 	CORSOriginHTTPHeader          = "Access-Control-Allow-Origin"
 	XContentTypeOptionsHTTPHeader = "X-Content-Type-Options"
 	XFrameOptionsHTTPHeader       = "X-Frame-Options"
+	PermissionsPolicyHTTPHeader   = "Permissions-Policy"
+	ReferrerPolicyHTTPHeader      = "Referrer-Policy"
+	CacheControlHTTPHeader        = "Cache-Control"
 )
 
 const (

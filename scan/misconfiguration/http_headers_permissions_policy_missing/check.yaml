@@ -1,0 +1,9 @@
+id: "misconfiguration.http_headers_permissions_policy_missing"
+name: "Permissions-Policy Header is not set"
+description: "The response does not restrict browser features with a Permissions-Policy."
+tags: []
+depends_on: ["proxy.headers.permissions_policy", "misconfiguration.http_headers_fetch"]
+findings: ["missing-permissions-policy"]
+cost:
+  requests: 0
+  weight: light

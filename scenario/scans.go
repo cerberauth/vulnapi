@@ -35,19 +35,25 @@ import (
 	httpcookiessamesitenone "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_same_site_none"
 	httpcookieswithoutexpires "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_without_expires"
 	httpcookieswithoutsamesite "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_without_same_site"
+	httpheaderscachecontrolauthenticated "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cache_control_authenticated"
 	httpheaderscontentoptionsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_content_options_missing"
 	httpheaderscorsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_missing"
 	httpheaderscorsoriginreflection "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_origin_reflection"
 	httpheaderscorswildcard "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_wildcard"
 	httpheaderscspframeancestorsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_csp_frame_ancestors_missing"
 	httpheaderscspmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_csp_missing"
+	httpheaderscspunsafeinline "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_csp_unsafe_inline"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
 	httpheadersframeoptionsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_frame_options_missing"
+	httpheadershstsmaxagetooshort "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_hsts_max_age_too_short"
 	httpheadershstsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_hsts_missing"
+	httpheaderspermissionspolicymissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_permissions_policy_missing"
+	httpheadersreferrerpolicy "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_referrer_policy"
 	httpmethodoverride "github.com/cerberauth/vulnapi/scan/misconfiguration/http_method_override"
 	httpmethodoverrideauthbypass "github.com/cerberauth/vulnapi/scan/misconfiguration/http_method_override_auth_bypass"
 	httptrace "github.com/cerberauth/vulnapi/scan/misconfiguration/http_trace"
 	httptrack "github.com/cerberauth/vulnapi/scan/misconfiguration/http_track"
+	proxyheaders "github.com/cerberauth/vulnapi/scan/misconfiguration/proxy_headers"
 	tlscertificateexpired "github.com/cerberauth/vulnapi/scan/tls/certificate_expired"
 	tlscertificatehostnamemismatch "github.com/cerberauth/vulnapi/scan/tls/certificate_hostname_mismatch"
 	tlscertificateuntrusted "github.com/cerberauth/vulnapi/scan/tls/certificate_untrusted"
@@ -63,7 +69,7 @@ import (
 
 // CommonChecks returns the checks every API scan runs.
 func CommonChecks() []harnessx.Check {
-	return []harnessx.Check{
+	return append([]harnessx.Check{
 		fingerprint.Check,
 
 		acceptunauthenticated.Check,
@@ -121,12 +127,17 @@ func CommonChecks() []harnessx.Check {
 		httpheaderscspmissing.Check,
 		httpheadersframeoptionsmissing.Check,
 		httpheadershstsmissing.Check,
+		httpheadershstsmaxagetooshort.Check,
+		httpheaderscspunsafeinline.Check,
+		httpheaderspermissionspolicymissing.Check,
+		httpheadersreferrerpolicy.Check,
+		httpheaderscachecontrolauthenticated.Check,
 
 		httpmethodoverride.Check,
 		httpmethodoverrideauthbypass.Check,
 		httptrace.Check,
 		httptrack.Check,
-	}
+	}, proxyheaders.Checks()...)
 }
 
 func WithAllCommonScans(s *scan.Scan) *scan.Scan {

@@ -36,4 +36,8 @@ type Finding struct {
 	// reports its own finding and feeds a typed payload to a dependent
 	// check.
 	Data any
+
+	// Informational reports the finding with a score of 0, for a gap that
+	// does not matter on this response (e.g. a browser-only header on JSON).
+	Informational bool
 }

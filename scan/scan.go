@@ -356,6 +356,10 @@ func (s *Scan) filterChecks(checks []harnessx.Check) []harnessx.Check {
 		if isInternalCheckID(string(c.ID)) {
 			return true
 		}
+		// plumbing checks only run as dependencies of a kept check
+		if c.Internal {
+			return false
+		}
 		if hasScanFilter && !s.shouldAddScan(string(c.ID)) {
 			return false
 		}

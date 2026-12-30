@@ -1,0 +1,9 @@
+id: "misconfiguration.http_headers_csp_unsafe_inline"
+name: "CSP allows unsafe-inline"
+description: "The Content-Security-Policy lets inline scripts or styles run, so it does not stop injected markup."
+tags: []
+depends_on: ["proxy.headers.csp", "misconfiguration.http_headers_fetch"]
+findings: ["unsafe-content-security-policy"]
+cost:
+  requests: 0
+  weight: light

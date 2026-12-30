@@ -114,6 +114,13 @@ services:
     ports:
       - "127.0.0.1:8114:8080"
 
+  http-weak-security-headers:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/http-weak-security-headers/Dockerfile
+    ports:
+      - "127.0.0.1:8125:8080"
+
   auth-unauthenticated-endpoint:
     build:
       context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
