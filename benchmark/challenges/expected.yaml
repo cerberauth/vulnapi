@@ -438,3 +438,67 @@ scans:
       - id: bfla
         title: A user lists all users
         check: broken_authorization.function_replay
+  - name: open-redirect /login
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8131/
+    args: [scan, curl, "http://127.0.0.1:8131/login?redirect_uri=/", --allow-intrusive]
+    issues:
+      - id: open-redirect
+        title: Open redirect
+        check: injection.open_redirect
+  - name: injection-sql-error-based /users
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8132/
+    args: [scan, curl, "http://127.0.0.1:8132/users?name=alice", --allow-intrusive]
+    issues:
+      - id: sql-injection
+        title: SQL injection in a query parameter
+        check: injection.sql
+  - name: injection-command-reflected /ping
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8133/
+    args: [scan, curl, "http://127.0.0.1:8133/ping?host=example.com", --allow-intrusive]
+    issues:
+      - id: command-injection
+        title: Command injection
+        check: injection.command
+  - name: injection-xxe /contact
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8134/
+    args: [scan, curl, "http://127.0.0.1:8134/contact", "-X", "POST", "-H", "Content-Type: application/xml", "-d", "<contact><name>bob</name><message>hi</message></contact>", "--allow-unsafe-methods", --allow-intrusive]
+    issues:
+      - id: xxe
+        title: XML external entity
+        check: injection.xxe
+  - name: injection-crlf-response-splitting /locale
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8135/
+    args: [scan, curl, "http://127.0.0.1:8135/locale?lang=fr", --allow-intrusive]
+    issues:
+      - id: crlf
+        title: CRLF response splitting
+        check: injection.crlf
+  - name: injection-ldap-xpath-header /ldap/users
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8136/
+    args: [scan, curl, "http://127.0.0.1:8136/ldap/users?uid=alice", --allow-intrusive]
+    issues:
+      - id: ldap-injection
+        title: LDAP injection
+        check: injection.ldap
+  - name: injection-ldap-xpath-header /xpath/users
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8136/
+    args: [scan, curl, "http://127.0.0.1:8136/xpath/users?name=alice", --allow-intrusive]
+    issues:
+      - id: xpath-injection
+        title: XPath injection
+        check: injection.xpath
+  - name: injection-ldap-xpath-header /track
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8136/
+    args: [scan, curl, "http://127.0.0.1:8136/track", "-H", "X-Request-Id: a", --allow-intrusive]
+    issues:
+      - id: header-injection
+        title: Header injection
+        check: injection.crlf

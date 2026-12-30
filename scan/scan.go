@@ -52,6 +52,12 @@ type ScanOptions struct {
 	PrimaryIdentity Identity
 	Identities      []Identity
 	ObjectIDs       map[string]string
+	// AllowIntrusive runs the checks sending crafted input into parameters,
+	// within IntrusiveBudget requests for the scan and IntrusiveOperationBudget
+	// per operation (0 = default).
+	AllowIntrusive           bool
+	IntrusiveBudget          int
+	IntrusiveOperationBudget int
 
 	// Operations restricts the scan to the operations it matches.
 	Operations *OperationFilter
@@ -146,6 +152,8 @@ type TargetOptions struct {
 	PrimaryIdentity    Identity
 	Identities         []Identity
 	ObjectIDs          map[string]string
+	AllowIntrusive     bool
+	IntrusiveBudget    *RequestBudget
 }
 
 // GetTargetOptions returns the TargetOptions of a target built by Execute,
@@ -247,6 +255,8 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 			PrimaryIdentity:    s.PrimaryIdentity,
 			Identities:         s.Identities,
 			ObjectIDs:          s.ObjectIDs,
+			AllowIntrusive:     s.AllowIntrusive,
+			IntrusiveBudget:    NewRequestBudget(s.IntrusiveBudget, s.IntrusiveOperationBudget),
 		},
 		Identities: s.targetIdentities(),
 	}

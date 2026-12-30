@@ -1,0 +1,9 @@
+id: "crlf-injection"
+name: "CRLF Injection"
+description: "Line breaks of a value end up in the response headers."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-74-injection/crlf-injection/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N"
+cvss_score: 5.3
+cwe_id: "CWE-113"
+owasp: "API8:2023"
+tags: ["injection"]

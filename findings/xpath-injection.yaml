@@ -1,0 +1,9 @@
+id: "xpath-injection"
+name: "XPath Injection"
+description: "A value of the request is part of the XPath expression."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-74-injection/xpath-injection/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.7
+cwe_id: "CWE-643"
+owasp: "API8:2023"
+tags: ["injection"]

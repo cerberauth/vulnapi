@@ -1,0 +1,10 @@
+id: "injection.xxe"
+name: "XML External Entity"
+description: "The XML parser resolves external entities declared by the request, returning the content of local files."
+tags: ["injection"]
+depends_on: []
+findings: ["xxe"]
+intrusive: true
+cost:
+  requests: 1
+  weight: medium

@@ -33,6 +33,7 @@ func targetArg(cmd *cobra.Command, args []string, fromConfig func(settings *inte
 
 func executeScan(cmd *cobra.Command, s *scan.Scan, settings *internalCmd.ScanSettings) {
 	ctx := cmd.Context()
+	internalCmd.ApplyIntrusiveFlags(cmd, s.ScanOptions)
 
 	closeCallback, err := internalCmd.StartCallback(ctx, cmd, s.ScanOptions)
 	if err != nil {

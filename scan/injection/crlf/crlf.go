@@ -1,0 +1,41 @@
+// Package crlf checks whether line breaks of a value end up in the response
+// headers.
+package crlf
+
+import (
+	"context"
+	_ "embed"
+
+	"github.com/cerberauth/vulnapi/findings"
+	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/scan/injection"
+)
+
+//go:embed check.yaml
+var checkYAML []byte
+
+var Def = findings.Catalog.MustParseCheckDefYAML("crlf", checkYAML)
+
+const injectedHeader = "X-Vulnapi-Crlf"
+
+const (
+	payload = "\r\n" + injectedHeader + ": 1"
+	// header and cookie values cannot hold a line break: it is sent encoded,
+	// for servers decoding them
+	encodedPayload = "%0d%0a" + injectedHeader + ":%201"
+)
+
+var Check = injection.NewCheck(Def, injection.Technique{Locations: injection.Parameters, Probe: probe})
+
+func probe(ctx context.Context, session *injection.Session, point openapi.InjectionPoint) (*finding.Attempt, string, error) {
+	value := point.Value + payload
+	if point.In == openapi.HeaderLocation || point.In == openapi.CookieLocation {
+		value = point.Value + encodedPayload
+	}
+	attempt, err := session.Send(ctx, point, value)
+	if err != nil || attempt.Response.GetHeader().Get(injectedHeader) == "" {
+		return nil, "", err
+	}
+	return attempt, value, nil
+}

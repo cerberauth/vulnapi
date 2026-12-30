@@ -1,0 +1,9 @@
+id: "xxe"
+name: "XML External Entity Injection"
+description: "External entities of the request are resolved."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-74-injection/xxe/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:L/SC:N/SI:N/SA:N"
+cvss_score: 8.8
+cwe_id: "CWE-611"
+owasp: "API8:2023"
+tags: ["injection"]

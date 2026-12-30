@@ -1,0 +1,10 @@
+id: "injection.command"
+name: "Command Injection"
+description: "A value is run by a shell and the output of the command comes back in the response."
+tags: ["injection"]
+depends_on: []
+findings: ["command-injection"]
+intrusive: true
+cost:
+  requests: 3
+  weight: medium

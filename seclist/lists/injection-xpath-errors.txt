@@ -1,0 +1,9 @@
+(?i)xpath (syntax )?(error|exception)
+XPathException
+XPathEvalError
+javax\.xml\.xpath
+System\.Xml\.XPath
+xmlXPath(Eval|CompOpEval)
+(?i)invalid xpath
+(?i)expression must evaluate to a node-set
+SimpleXMLElement::xpath\(\)
