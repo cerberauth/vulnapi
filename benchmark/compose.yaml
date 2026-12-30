@@ -97,6 +97,8 @@ services:
     build:
       context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
       dockerfile: challenges/jwt-x5c-x5u-header-injection/Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8112:8080"
 
@@ -141,6 +143,15 @@ services:
       dockerfile: challenges/exposed-files-base-path/Dockerfile
     ports:
       - "127.0.0.1:8128:8080"
+
+  jwt-jku-header-injection:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/jwt-jku-header-injection/Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8129:8080"
 
   auth-unauthenticated-endpoint:
     build:

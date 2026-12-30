@@ -154,6 +154,17 @@ vulnapi catalog show jwt-alg-none
 
 > More vulnerabilities and best practices will be added in future releases. If you have any suggestions or requests for additional vulnerabilities or best practices to be included, please feel free to open an issue or submit a pull request.
 
+## Out-of-Band Checks
+
+`jwt.jku_injection` and `jwt.x5u_injection` are confirmed when the target requests a URL placed in the token header. They are skipped unless a callback endpoint is configured:
+
+- built-in listener, when the target can reach the scanner (same network, tunnel or CI service address): `--callback-listen 0.0.0.0:8089 --callback-url http://scanner.example:8089`
+- your own collector: `--callback-url https://collector.example --callback-poll-url https://collector.example/hits`
+
+With your own collector, `<callback-url>/<id>` must record every request whose path starts with `/<id>`, and `GET <poll-url>?id=<id>` must answer a JSON array of `{"time", "remote_addr", "method", "path"}`, empty when nothing was received.
+
+`--callback-wait` sets how long to wait for the request (5s by default). The listener is reachable by anyone who can reach its address while the scan runs. Only use these checks on systems you are authorised to test.
+
 ## Proxy Support
 
 The scanner supports proxy configurations for scanning APIs behind a proxy server. To use a proxy, set the `HTTP_PROXY` or `HTTPS_PROXY` environment variables with the proxy URL.

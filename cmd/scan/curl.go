@@ -82,6 +82,7 @@ func NewCURLScanCmd() (scanCmd *cobra.Command) {
 	scanCmd.Flags().StringArray("scans", nil, "Include specific scans")
 	scanCmd.Flags().StringArray("exclude-scans", nil, "Exclude specific scans")
 	internalCmd.AddJWTFlags(scanCmd)
+	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
 	cobrareportx.RegisterFormatFlags(scanCmd)
 	cobrareportx.RegisterTransportFlags(scanCmd)

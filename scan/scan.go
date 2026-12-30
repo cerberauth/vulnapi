@@ -8,8 +8,10 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/cerberauth/harnessx"
+	"github.com/cerberauth/harnessx/callback"
 	"github.com/cerberauth/harnessx/reporters"
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/internal/operation"
@@ -38,6 +40,12 @@ type ScanOptions struct {
 	// AllowUnsafeMethods lets checks send unsafe HTTP methods (POST, PUT,
 	// PATCH, DELETE) the operation does not declare, with valid credentials.
 	AllowUnsafeMethods bool
+
+	// Callback confirms the requests the target sends out of band, and
+	// CallbackWait is how long to wait for one. Checks needing them are
+	// skipped when Callback is nil.
+	Callback     callback.Collector
+	CallbackWait time.Duration
 
 	// Operations restricts the scan to the operations it matches.
 	Operations *OperationFilter
@@ -117,6 +125,8 @@ func NewScan(engine *harnessx.Engine, operations operation.Operations, opts *Sca
 // harnessx.Target data.
 type TargetOptions struct {
 	AllowUnsafeMethods bool
+	Callback           callback.Collector
+	CallbackWait       time.Duration
 }
 
 // GetTargetOptions returns the TargetOptions of a target built by Execute,
@@ -210,8 +220,12 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 	})
 
 	target := harnessx.Target{
-		URL:  s.Operations[0].URL.String(),
-		Data: &TargetOptions{AllowUnsafeMethods: s.AllowUnsafeMethods},
+		URL: s.Operations[0].URL.String(),
+		Data: &TargetOptions{
+			AllowUnsafeMethods: s.AllowUnsafeMethods,
+			Callback:           s.Callback,
+			CallbackWait:       s.CallbackWait,
+		},
 	}
 	scenario := harnessx.Scenario{
 		Checks:    checks,

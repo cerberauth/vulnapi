@@ -34,6 +34,12 @@ func targetArg(cmd *cobra.Command, args []string, fromConfig func(settings *inte
 func executeScan(cmd *cobra.Command, s *scan.Scan, settings *internalCmd.ScanSettings) {
 	ctx := cmd.Context()
 
+	closeCallback, err := internalCmd.StartCallback(ctx, cmd, s.ScanOptions)
+	if err != nil {
+		telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-callback"))
+	}
+	defer closeCallback()
+
 	var bar *progressbar.ProgressBar
 	if !settings.NoProgress {
 		bar = internalCmd.NewProgressBar(len(s.GetOperationsScans()))
