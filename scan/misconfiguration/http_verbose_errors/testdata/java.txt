@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-01T10:00:00.000+00:00","status":500,"error":"Internal Server Error","trace":"java.lang.NumberFormatException: For input string: \"abc\"\n\tat java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)\n\tat com.example.UserController.get(UserController.java:31)","path":"/users/abc"}

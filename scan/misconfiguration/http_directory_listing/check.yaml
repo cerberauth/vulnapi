@@ -1,0 +1,9 @@
+id: "misconfiguration.http_directory_listing"
+name: "Directory listing is enabled"
+description: "An index page lists the files of a directory under the root, the base path or one of its parents."
+tags: []
+depends_on: []
+findings: ["directory-listing"]
+cost:
+  requests: 24
+  weight: medium
