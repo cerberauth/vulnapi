@@ -1,0 +1,9 @@
+id: "hsts-max-age-too-short"
+name: "Strict-Transport-Security max-age Too Short"
+description: "The HSTS max-age is below 180 days, so browsers soon forget to require HTTPS."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/missing-hsts/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 0.0
+cwe_id: "CWE-16"
+owasp: "API8:2023"
+tags: ["headers"]

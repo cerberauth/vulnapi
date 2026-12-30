@@ -1,0 +1,9 @@
+id: "cacheable-authenticated-response"
+name: "Authenticated Response Can Be Cached"
+description: "A response to an authenticated request has no Cache-Control header, or one that lets shared caches store it."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-200-exposure-of-sensitive-information/authenticated-response-cacheable/"
+cvss_vector: "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 6.3
+cwe_id: "CWE-525"
+owasp: "API8:2023"
+tags: ["headers", "cache"]

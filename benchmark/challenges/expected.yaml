@@ -287,3 +287,43 @@ scans:
       - id: cookie-no-expiration
         title: Cookie without expiration
         check: misconfiguration.http_cookies_without_expires
+  - name: http-weak-security-headers /csp-unsafe-inline.html
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8125/
+    args: [scan, curl, "http://127.0.0.1:8125/csp-unsafe-inline.html"]
+    issues:
+      - id: csp-unsafe-inline
+        title: CSP allows unsafe-inline
+        check: misconfiguration.http_headers_csp_unsafe_inline
+  - name: http-weak-security-headers /hsts-short-max-age
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8125/
+    args: [scan, curl, "http://127.0.0.1:8125/hsts-short-max-age"]
+    issues:
+      - id: hsts-short-max-age
+        title: HSTS max-age below six months
+        check: misconfiguration.http_headers_hsts_max_age_too_short
+  - name: http-weak-security-headers /permissions-policy-missing
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8125/
+    args: [scan, curl, "http://127.0.0.1:8125/permissions-policy-missing"]
+    issues:
+      - id: permissions-policy
+        title: Permissions-Policy not set
+        check: misconfiguration.http_headers_permissions_policy_missing
+  - name: http-weak-security-headers /referrer-policy-unsafe-url
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8125/
+    args: [scan, curl, "http://127.0.0.1:8125/referrer-policy-unsafe-url"]
+    issues:
+      - id: referrer-policy
+        title: Referrer-Policy unsafe-url
+        check: misconfiguration.http_headers_referrer_policy
+  - name: http-weak-security-headers /cache-control-public
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8125/
+    args: [scan, curl, "http://127.0.0.1:8125/cache-control-public", -H, "Authorization: Bearer token"]
+    issues:
+      - id: cache-control-public
+        title: Authenticated response cacheable publicly
+        check: misconfiguration.http_headers_cache_control_authenticated

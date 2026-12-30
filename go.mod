@@ -4,6 +4,7 @@ go 1.27.5
 
 require (
 	github.com/brianvoe/gofakeit/v7 v7.20.8
+	github.com/cerberauth/cache-detective v0.3.1
 	github.com/cerberauth/cobracurl v0.5.0
 	github.com/cerberauth/harnessx v0.7.1
 	github.com/cerberauth/jwtop v0.11.0
@@ -36,7 +37,6 @@ require (
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/bits-and-blooms/bitset v1.30.3 // indirect
 	github.com/cenkalti/backoff/v7 v7.1.5 // indirect
-	github.com/cerberauth/cache-detective v0.3.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20261229074204-f495e02b24d4 // indirect

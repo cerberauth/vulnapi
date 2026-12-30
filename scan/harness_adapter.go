@@ -23,6 +23,9 @@ const OperationsLoaderCheckID harnessx.CheckID = "_operations"
 
 const defaultToolName = "vulnapi"
 
+// informationalVector is the vector of an informational finding.
+const informationalVector = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+
 func newOperationsLoaderCheck(ops operation.Operations) harnessx.Check {
 	return harnessx.Check{
 		ID:    OperationsLoaderCheckID,
@@ -32,7 +35,9 @@ func newOperationsLoaderCheck(ops operation.Operations) harnessx.Check {
 			resources := make([]harnessx.Resource, len(ops))
 			for i, op := range ops {
 				resources[i] = harnessx.Resource{
-					ID:     op.ID,
+					// embedded checks look results up by resource ID, so
+					// it cannot be empty
+					ID:     cmp.Or(op.ID, operation.GenerateOperationID(op.Method, op.URL.Path)),
 					URL:    op.URL.String(),
 					Method: op.Method,
 					Data:   op,
@@ -224,6 +229,10 @@ func reportedObservation(result harnessx.Result) *harnessx.Observation {
 
 func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op *operation.Operation, target string) reportx.Finding {
 	now := time.Now()
+
+	if f.Informational {
+		hf.CVSSScore, hf.CVSSVector = 0, informationalVector
+	}
 
 	rf := reportx.Finding{
 		ID:           string(check.ID),
