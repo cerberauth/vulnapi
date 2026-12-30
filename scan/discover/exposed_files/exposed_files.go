@@ -7,6 +7,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	configexposure "github.com/cerberauth/proxyaudit/proxy/checks/disclosure/config_exposure"
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/scan/discover"
@@ -30,7 +31,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	}
 	securityScheme := op.GetSecurityScheme()
 
-	f, err := discover.ScanSecList(ctx, "Exposed Files", discoverableFilesSeclist, op, securityScheme)
+	f, err := discover.ScanSecList(ctx, "Exposed Files", discoverableFilesSeclist, op, securityScheme, configexposure.Signatures...)
 	if err != nil {
 		return harnessx.Result{}, err
 	}

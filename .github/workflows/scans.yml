@@ -73,6 +73,64 @@ jobs:
         if: ${{ always() }}
         run: docker stop $(docker ps -q --filter ancestor=ghcr.io/cerberauth/api-vulns-challenges/discoverable:latest)
 
+  run-exposed-files-scans:
+    name: Exposed Files Discovery ${{ matrix.checkID }} (vulnerable=${{ matrix.vulnerable }})
+    runs-on: ubuntu-latest
+    needs: build
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - checkID: "discover.exposed_files"
+            vulnerable: true
+          - checkID: "discover.exposed_files"
+            vulnerable: false
+          - checkID: "discover.exposed_management_endpoints"
+            vulnerable: true
+          - checkID: "discover.exposed_management_endpoints"
+            vulnerable: false
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Server
+        run: docker run -d -p 8080:8080 ghcr.io/cerberauth/api-vulns-challenges/exposed-files-base-path:latest serve --vulnerable=${{ matrix.vulnerable }}
+
+      - name: Download binary
+        uses: actions/download-artifact@v8
+        with:
+          name: vulnapi
+
+      - name: VulnAPI
+        run: |
+          chmod +x vulnapi
+          ./vulnapi discover api http://localhost:8080/api/v1/ --scans "${{ matrix.checkID }}" --rate 500/s --report-format json --output report.json --no-progress --sqa-opt-out
+
+      # discover exits successfully whatever it finds, so read the report
+      - name: Check for vulnerabilities
+        run: |
+          found=$(jq '[.findings[]? | select(.id == "${{ matrix.checkID }}" and .status != "mitigated")] | length' report.json)
+          if [ "${{ matrix.vulnerable }}" = "true" ] && [ "$found" = "0" ]; then
+            echo "Expected vulnerability not found"
+            exit 1
+          fi
+          if [ "${{ matrix.vulnerable }}" = "false" ] && [ "$found" != "0" ]; then
+            echo "Unexpected vulnerability found on the fixed, non-vulnerable server"
+            exit 1
+          fi
+
+      - name: Stop Server
+        if: ${{ always() }}
+        run: docker stop $(docker ps -q --filter ancestor=ghcr.io/cerberauth/api-vulns-challenges/exposed-files-base-path:latest)
+
   run-unreachable-curl-scan:
     name: Unreachable API
     runs-on: ubuntu-latest

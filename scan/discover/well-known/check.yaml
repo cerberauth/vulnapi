@@ -5,5 +5,5 @@ tags: []
 depends_on: []
 findings: ["discoverable-well-known-path"]
 cost:
-  requests: 6
+  requests: 12
   weight: light

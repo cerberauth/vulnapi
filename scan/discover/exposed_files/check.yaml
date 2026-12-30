@@ -5,5 +5,5 @@ tags: []
 depends_on: []
 findings: ["config-file-exposure"]
 cost:
-  requests: 1067
+  requests: 2156
   weight: heavy

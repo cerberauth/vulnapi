@@ -2,15 +2,18 @@ package scenario
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/cerberauth/harnessx"
+	configexposure "github.com/cerberauth/proxyaudit/proxy/checks/disclosure/config_exposure"
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	discoverablegraphql "github.com/cerberauth/vulnapi/scan/discover/discoverable_graphql"
 	discoverableopenapi "github.com/cerberauth/vulnapi/scan/discover/discoverable_openapi"
 	exposedfiles "github.com/cerberauth/vulnapi/scan/discover/exposed_files"
+	exposedmanagementendpoints "github.com/cerberauth/vulnapi/scan/discover/exposed_management_endpoints"
 	healthcheck "github.com/cerberauth/vulnapi/scan/discover/healthcheck"
 	wellknown "github.com/cerberauth/vulnapi/scan/discover/well-known"
 	introspectionenabled "github.com/cerberauth/vulnapi/scan/graphql/introspection_enabled"
@@ -27,6 +30,7 @@ func allChecks(t *testing.T) map[harnessx.CheckID]harnessx.Check {
 	checks := WithAllCommonScans(s).Checks()
 	for _, c := range []harnessx.Check{
 		discoverableopenapi.Check, discoverablegraphql.Check, exposedfiles.Check, wellknown.Check, healthcheck.Check,
+		exposedmanagementendpoints.Check,
 		introspectionenabled.Check,
 	} {
 		checks[c.ID] = c
@@ -87,7 +91,8 @@ func TestChecks_ReportADefinedFinding(t *testing.T) {
 }
 
 // TestChecks_CostCoversSecList keeps --budget a real cap: a check probing a
-// list must declare one request per path.
+// list must declare one request per path, under the host root and the base
+// path.
 func TestChecks_CostCoversSecList(t *testing.T) {
 	for file, c := range map[string]harnessx.Check{
 		"exposed-paths.txt": exposedfiles.Check,
@@ -98,6 +103,15 @@ func TestChecks_CostCoversSecList(t *testing.T) {
 	} {
 		list, err := seclist.NewSecListFromEmbeddedFile(file, file)
 		require.NoError(t, err)
-		assert.Equal(t, len(list.Items), c.Cost.Requests, c.ID)
+		paths := map[string]bool{}
+		for _, item := range list.Items {
+			paths["/"+strings.TrimPrefix(item, "/")] = true
+		}
+		if c.ID == exposedfiles.Check.ID {
+			for _, signature := range configexposure.Signatures {
+				paths[signature.Path] = true
+			}
+		}
+		assert.GreaterOrEqual(t, c.Cost.Requests, 2*len(paths), c.ID)
 	}
 }
