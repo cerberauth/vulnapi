@@ -63,6 +63,7 @@ func NewGraphQLScanCmd() (scanCmd *cobra.Command) {
 	scanCmd.Flags().StringArray("exclude-scans", nil, "Exclude specific scans")
 	internalCmd.AddJWTFlags(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
+	internalCmd.AddIntrusiveFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
 	cobrareportx.RegisterFormatFlags(scanCmd)
 	cobrareportx.RegisterTransportFlags(scanCmd)

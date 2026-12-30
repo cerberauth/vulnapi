@@ -215,6 +215,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 	internalCmd.AddCommonArgs(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddIdentityFlags(scanCmd)
+	internalCmd.AddIntrusiveFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
 	scanCmd.Flags().StringToStringVarP(&securitySchemesValueArg, "security-schemes", "", nil, "Value for each security scheme: a token, an API key, or user:password for HTTP Basic")
 	scanCmd.Flags().BoolVar(&tokenStdin, "token-stdin", false, "Read the default security scheme token from stdin")

@@ -1,0 +1,10 @@
+id: "injection.xpath"
+name: "XPath Injection"
+description: "A value changes the XPath expression."
+tags: ["injection"]
+depends_on: []
+findings: ["xpath-injection"]
+intrusive: true
+cost:
+  requests: 2
+  weight: medium

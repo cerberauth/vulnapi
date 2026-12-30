@@ -1,0 +1,10 @@
+id: "injection.sql"
+name: "SQL Injection"
+description: "A value changes the SQL statement: the database reports a syntax error, or a condition changes the result."
+tags: ["injection"]
+depends_on: []
+findings: ["sql-injection"]
+intrusive: true
+cost:
+  requests: 7
+  weight: medium

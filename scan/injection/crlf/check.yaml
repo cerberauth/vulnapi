@@ -1,0 +1,10 @@
+id: "injection.crlf"
+name: "CRLF Injection"
+description: "A value is written into the response headers without removing line breaks, so headers can be added and the response split."
+tags: ["injection"]
+depends_on: []
+findings: ["crlf-injection"]
+intrusive: true
+cost:
+  requests: 1
+  weight: medium

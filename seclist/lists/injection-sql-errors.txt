@@ -1,0 +1,17 @@
+You have an error in your SQL syntax
+check the manual that corresponds to your (MySQL|MariaDB) server version
+SQLSTATE\[\w+\]
+SQL logic error
+unrecognized token:
+near \\?"[^"]*\\?": syntax error
+sqlite3\.OperationalError
+SQLite3::\w*Exception
+ERROR:\s+syntax error at or near
+unterminated quoted string at or near
+PG::SyntaxError
+pq: syntax error
+Unclosed quotation mark after the character string
+Incorrect syntax near
+ORA-\d{5}
+java\.sql\.SQL\w*Exception
+SQLSyntaxErrorException

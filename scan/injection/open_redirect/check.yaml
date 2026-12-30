@@ -1,0 +1,10 @@
+id: "injection.open_redirect"
+name: "Open Redirect"
+description: "A parameter sends the client to any host the caller chooses."
+tags: ["injection"]
+depends_on: []
+findings: ["open-redirect"]
+intrusive: true
+cost:
+  requests: 3
+  weight: medium

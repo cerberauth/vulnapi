@@ -194,8 +194,12 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 			header := http.Header{}
 			cookies := []*http.Cookie{}
 			query := operationUrl.Query()
+			var optional []operation.Parameter
 			for _, h := range params {
 				if !h.Value.Required {
+					if h.Value.In != "path" {
+						optional = append(optional, operation.Parameter{In: h.Value.In, Name: h.Value.Name, Value: getParameterValue(h.Value)})
+					}
 					continue
 				}
 
@@ -244,6 +248,7 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 			}
 			operation.WithOpenapiOperation(docPath, o)
 			operation.WithCookies(cookies).WithHeader(header)
+			operation.OptionalParameters = optional
 
 			securityRequirements := o.Security
 			if securityRequirements == nil && openapi.Doc.Security != nil {

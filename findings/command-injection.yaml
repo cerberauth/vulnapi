@@ -1,0 +1,9 @@
+id: "command-injection"
+name: "Command Injection"
+description: "A value of the request is run by a shell."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-74-injection/command-injection/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+cvss_score: 9.3
+cwe_id: "CWE-78"
+owasp: "API8:2023"
+tags: ["injection"]

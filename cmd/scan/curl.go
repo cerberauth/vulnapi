@@ -87,6 +87,7 @@ func NewCURLScanCmd() (scanCmd *cobra.Command) {
 	internalCmd.AddJWTFlags(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddIdentityFlags(scanCmd)
+	internalCmd.AddIntrusiveFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
 	cobrareportx.RegisterFormatFlags(scanCmd)
 	cobrareportx.RegisterTransportFlags(scanCmd)

@@ -1,0 +1,10 @@
+id: "injection.ldap"
+name: "LDAP Injection"
+description: "A value changes the LDAP search filter."
+tags: ["injection"]
+depends_on: []
+findings: ["ldap-injection"]
+intrusive: true
+cost:
+  requests: 1
+  weight: medium

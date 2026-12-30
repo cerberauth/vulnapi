@@ -160,6 +160,48 @@ services:
     ports:
       - "127.0.0.1:8130:8080"
 
+  open-redirect:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/open-redirect/Dockerfile
+    ports:
+      - "127.0.0.1:8131:8080"
+
+  injection-sql-error-based:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/injection-sql-error-based/Dockerfile
+    ports:
+      - "127.0.0.1:8132:8080"
+
+  injection-command-reflected:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/injection-command-reflected/Dockerfile
+    ports:
+      - "127.0.0.1:8133:8080"
+
+  injection-xxe:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/injection-xxe/Dockerfile
+    ports:
+      - "127.0.0.1:8134:8080"
+
+  injection-crlf-response-splitting:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/injection-crlf-response-splitting/Dockerfile
+    ports:
+      - "127.0.0.1:8135:8080"
+
+  injection-ldap-xpath-header:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/injection-ldap-xpath-header/Dockerfile
+    ports:
+      - "127.0.0.1:8136:8080"
+
   auth-unauthenticated-endpoint:
     build:
       context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}

@@ -1,0 +1,7 @@
+Bad search filter
+(?i)invalid (LDAP )?search filter
+javax\.naming\.directory\.InvalidSearchFilterException
+ldap_search(_ext)?\(\)
+LDAPException
+LDAP: error code \d+
+System\.DirectoryServices

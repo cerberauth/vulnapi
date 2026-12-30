@@ -192,6 +192,16 @@ Make the most privileged identity the `default` one: `function_replay` does not 
 
 Findings have tentative confidence, since both identities may legitimately get the same answer. Only an object named with `--object-id` gives firm confidence, as the scanner then knows who owns it. Only `GET`, `HEAD` and `OPTIONS` requests are replayed unless `--allow-unsafe-methods` is set.
 
+## Injection Checks
+
+The `injection.*` checks send crafted values in the path, query, header, cookie and body parameters: open redirect, CRLF, SQL (error and boolean based), command, XXE, LDAP and XPath injection. They are **off by default**: only run them on systems you are authorised to test.
+
+```bash
+vulnapi scan curl "http://localhost:8080/users?name=alice" --allow-intrusive
+```
+
+`POST`, `PUT`, `PATCH` and `DELETE` operations also need `--allow-unsafe-methods`. Their requests are really executed, many times and with unexpected values, so they can create, change or delete data: only allow them on a disposable environment. Requests are capped by `--intrusive-budget` (2000) and `--intrusive-operation-budget` (200); a check cut short is counted as skipped.
+
 ## Proxy Support
 
 The scanner supports proxy configurations for scanning APIs behind a proxy server. To use a proxy, set the `HTTP_PROXY` or `HTTPS_PROXY` environment variables with the proxy URL.

@@ -1,0 +1,9 @@
+id: "open-redirect"
+name: "Open Redirect"
+description: "The API redirects to a host chosen by the request."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-20-improper-input-validation/open-redirect/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N"
+cvss_score: 5.1
+cwe_id: "CWE-601"
+owasp: "API8:2023"
+tags: ["injection"]

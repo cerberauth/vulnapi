@@ -53,6 +53,17 @@ type Operation struct {
 	Cookies         []*http.Cookie         `json:"cookies,omitempty" yaml:"cookies,omitempty"`
 	Header          http.Header            `json:"header,omitempty" yaml:"header,omitempty"`
 	SecuritySchemes []*auth.SecurityScheme `json:"securitySchemes" yaml:"securitySchemes"`
+
+	// OptionalParameters are the parameters the contract declares that the
+	// operation does not send, for checks probing them.
+	OptionalParameters []Parameter `json:"-" yaml:"-"`
+}
+
+// Parameter is a query, header or cookie parameter with an example value.
+type Parameter struct {
+	In    string
+	Name  string
+	Value string
 }
 
 func getBody(body io.Reader) ([]byte, error) {
@@ -331,6 +342,8 @@ func (o *Operation) Clone() (*Operation, error) {
 		Cookies:         cookies,
 		Header:          o.Header.Clone(),
 		SecuritySchemes: slices.Clone(o.SecuritySchemes),
+
+		OptionalParameters: slices.Clone(o.OptionalParameters),
 
 		ID: o.ID,
 	}, nil

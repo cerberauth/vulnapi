@@ -33,6 +33,14 @@ import (
 	objectreplay "github.com/cerberauth/vulnapi/scan/broken_authorization/object_replay"
 	acceptunauthenticated "github.com/cerberauth/vulnapi/scan/discover/accept_unauthenticated"
 	fingerprint "github.com/cerberauth/vulnapi/scan/discover/fingerprint"
+	"github.com/cerberauth/vulnapi/scan/injection"
+	injectioncommand "github.com/cerberauth/vulnapi/scan/injection/command"
+	injectioncrlf "github.com/cerberauth/vulnapi/scan/injection/crlf"
+	injectionldap "github.com/cerberauth/vulnapi/scan/injection/ldap"
+	injectionopenredirect "github.com/cerberauth/vulnapi/scan/injection/open_redirect"
+	injectionsql "github.com/cerberauth/vulnapi/scan/injection/sql"
+	injectionxpath "github.com/cerberauth/vulnapi/scan/injection/xpath"
+	injectionxxe "github.com/cerberauth/vulnapi/scan/injection/xxe"
 	httpcookiesfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_fetch"
 	httpcookiesnothttponly "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_not_http_only"
 	httpcookiesnotsecure "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_not_secure"
@@ -158,6 +166,14 @@ func CommonChecks() []harnessx.Check {
 		httpheadersversiondisclosure.Check,
 		httpverboseerrors.Check,
 		httpdirectorylisting.Check,
+		injection.BaselineCheck,
+		injectioncommand.Check,
+		injectioncrlf.Check,
+		injectionldap.Check,
+		injectionopenredirect.Check,
+		injectionsql.Check,
+		injectionxpath.Check,
+		injectionxxe.Check,
 	}, slices.Concat(proxyheaders.Checks(), proxycors.Checks())...)
 }
 
