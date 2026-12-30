@@ -7,6 +7,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/scan/discover"
 )
@@ -14,7 +15,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("exposed_files", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("exposed_files", checkYAML)
 
 const discoverableFilesSeclist = "exposed-paths.txt"
 

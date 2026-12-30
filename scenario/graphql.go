@@ -64,7 +64,7 @@ func NewGraphQLScan(engine *harnessx.Engine, u *url.URL, client *request.Client,
 	}
 
 	WithAllCommonScans(graphqlScan)
-	graphqlScan.AddCheck(introspectionenabled.Check, &introspectionenabled.Def)
+	graphqlScan.AddCheck(introspectionenabled.Check)
 
 	return graphqlScan, nil
 }

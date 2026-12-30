@@ -2,11 +2,13 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
 	"time"
 
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/config"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/spf13/cobra"
@@ -27,6 +29,8 @@ type ScanSettings struct {
 	OnlyScansAboveThreshold bool
 	NoProgress              bool
 	Operations              *scan.OperationFilter
+	ShortCircuit            harnessx.ShortCircuitMode
+	Budget                  int
 }
 
 func stringArrayFlag(cmd *cobra.Command, name string) []string {
@@ -47,6 +51,9 @@ func ResolveScanSettings(cmd *cobra.Command) (*ScanSettings, error) {
 	s.SeverityThreshold, _ = flags.GetFloat64("severity-threshold")
 	s.OnlyScansAboveThreshold, _ = flags.GetBool("only-scans-above-threshold")
 	s.NoProgress, _ = flags.GetBool("no-progress")
+	if s.ShortCircuit, s.Budget, err = ResolveShortCircuit(cmd); err != nil {
+		return nil, err
+	}
 
 	if cfg != nil {
 		if err := s.applyConfig(cmd, cfg); err != nil {
@@ -99,6 +106,21 @@ func (s *ScanSettings) applyConfig(cmd *cobra.Command, cfg *config.Config) error
 	return nil
 }
 
+// ResolveShortCircuit reads the --short-circuit and --budget flags of cmd.
+func ResolveShortCircuit(cmd *cobra.Command) (harnessx.ShortCircuitMode, int, error) {
+	budget, _ := cmd.Flags().GetInt("budget")
+	value, err := cmd.Flags().GetString("short-circuit")
+	if err != nil {
+		return harnessx.ShortCircuitOff, budget, nil
+	}
+	switch mode := harnessx.ShortCircuitMode(value); mode {
+	case harnessx.ShortCircuitOff, harnessx.ShortCircuitShadow, harnessx.ShortCircuitOn:
+		return mode, budget, nil
+	default:
+		return "", 0, errors.New("--short-circuit must be one of: off, shadow, on")
+	}
+}
+
 func (s *ScanSettings) MinSeverity() *float64 {
 	if !s.OnlyScansAboveThreshold {
 		return nil
@@ -116,6 +138,8 @@ func (s *ScanSettings) ScanOptions() *scan.ScanOptions {
 		MinSeverity:        s.MinSeverity(),
 		Operations:         s.Operations,
 		SkipUnknownScans:   s.ScansFromConfig,
+		ShortCircuit:       s.ShortCircuit,
+		Budget:             s.Budget,
 	}
 }
 

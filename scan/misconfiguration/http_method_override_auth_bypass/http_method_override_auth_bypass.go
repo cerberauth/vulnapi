@@ -7,6 +7,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/internal/finding"
@@ -17,7 +18,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("http_method_override_auth_bypass", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("http_method_override_auth_bypass", checkYAML)
 
 func winningOperationOf(store harnessx.ResultStore, resourceID string) (*operation.Operation, bool) {
 	res, ok := store.GetForResource(httpmethodoverride.Check.ID, resourceID)

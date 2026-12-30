@@ -6,11 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/harnessx/checkdef"
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/reportx/enrich"
 	"github.com/cerberauth/reportx/score"
@@ -49,7 +49,7 @@ func newOperationsLoaderCheck(ops operation.Operations) harnessx.Check {
 type harnessxReporter struct {
 	title       string
 	toolVersion string
-	checkDefs   map[harnessx.CheckID]checkdef.CheckDef
+	checks      map[harnessx.CheckID]harnessx.Check
 
 	mu        sync.Mutex
 	target    string
@@ -80,7 +80,7 @@ func (a *harnessxReporter) OnCheckComplete(result harnessx.Result) {
 		}
 		a.mu.Unlock()
 	} else if findings := resultFindings(result); len(findings) > 0 {
-		def := a.checkDefs[result.CheckID]
+		check := a.check(result.CheckID)
 
 		a.mu.Lock()
 		for _, f := range findings {
@@ -88,15 +88,15 @@ func (a *harnessxReporter) OnCheckComplete(result harnessx.Result) {
 			if op == nil {
 				op = a.resources[result.ResourceID]
 			}
-			a.findings = append(a.findings, toFinding(def, f, op, a.target))
+			a.findings = append(a.findings, toFinding(check, findingOf(check, ""), f, op, a.target))
 		}
 		a.mu.Unlock()
-	} else if len(result.Observations) > 0 {
-		def := a.checkDefs[result.CheckID]
-		f := &finding.Finding{Parameter: result.Observations[0].Evidence}
+	} else if obs := reportedObservation(result); obs != nil {
+		check := a.check(result.CheckID)
+		f := &finding.Finding{Parameter: obs.Evidence}
 
 		a.mu.Lock()
-		a.findings = append(a.findings, toFinding(def, f, a.resources[result.ResourceID], a.target))
+		a.findings = append(a.findings, toFinding(check, findingOf(check, obs.FindingID), f, a.resources[result.ResourceID], a.target))
 		a.mu.Unlock()
 	}
 
@@ -123,6 +123,7 @@ func (a *harnessxReporter) OnScanComplete(summary harnessx.ScanSummary) {
 	if target == "" {
 		target = "(offline)"
 	}
+	findings = append(findings, cleanFindings(summary.Coverage, target)...)
 
 	report, err := reportx.NewBuilder().
 		Title(a.title).
@@ -192,30 +193,62 @@ func (a *harnessxReporter) Report() (*reportx.Report, error) {
 	return a.report, nil
 }
 
-func toFinding(def checkdef.CheckDef, f *finding.Finding, op *operation.Operation, target string) reportx.Finding {
+func (a *harnessxReporter) check(id harnessx.CheckID) harnessx.Check {
+	if c, ok := a.checks[id]; ok {
+		return c
+	}
+	return harnessx.Check{ID: id}
+}
+
+// findingOf returns the definition of id among the findings check declares,
+// or its only finding when id is empty.
+func findingOf(check harnessx.Check, id harnessx.FindingID) harnessx.Finding {
+	for _, f := range check.Findings {
+		if f.ID == id || (id == "" && len(check.Findings) == 1) {
+			return f
+		}
+	}
+	return harnessx.Finding{ID: id}
+}
+
+// reportedObservation returns the first observation of result that is not
+// informational, or nil.
+func reportedObservation(result harnessx.Result) *harnessx.Observation {
+	for i, o := range result.Observations {
+		if !o.Informational {
+			return &result.Observations[i]
+		}
+	}
+	return nil
+}
+
+func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op *operation.Operation, target string) reportx.Finding {
 	now := time.Now()
 
 	rf := reportx.Finding{
-		ID:           def.ID,
-		Title:        def.Name,
-		Severity:     score.Label(def.CVSSScore),
-		CVSS40Score:  def.CVSSScore,
-		CVSS40Vector: def.CVSSVector,
-		CWEID:        def.CWEID,
-		OwaspTop10:   def.OWASP,
-		CAPECID:      def.CAPECID,
+		ID:           string(check.ID),
+		Title:        check.Name,
+		Severity:     score.Label(hf.CVSSScore),
+		CVSS40Score:  hf.CVSSScore,
+		CVSS40Vector: hf.CVSSVector,
+		CWEID:        hf.CWEID,
+		OwaspTop10:   hf.OWASP,
+		CAPECID:      hf.CAPECID,
 		Parameter:    f.Parameter,
-		Description:  def.Description,
+		Description:  check.Description,
 		Status:       reportx.StatusActive,
 		FirstSeen:    now,
 		LastSeen:     now,
-		Tags:         def.Tags,
+		Tags:         hf.Tags,
 	}
-	if def.Link != "" {
-		rf.References = []string{def.Link}
+	if hf.Link != "" {
+		rf.References = []string{hf.Link}
 	}
 
 	extra := map[string]string{}
+	if hf.ID != "" {
+		extra["finding_id"] = string(hf.ID)
+	}
 	var redactHeaders []string
 	if op != nil {
 		redactHeaders = apiKeyHeaderNames(op)
@@ -254,4 +287,44 @@ func apiKeyHeaderNames(op *operation.Operation) []string {
 		}
 	}
 	return names
+}
+
+// cleanFindings lists, as mitigated findings, the finding types the scan
+// tested without observing them, so the report shows what was tested and
+// found nothing.
+func cleanFindings(coverage []harnessx.FindingCoverage, target string) []reportx.Finding {
+	var out []reportx.Finding
+	for _, c := range coverage {
+		if c.Status != harnessx.FindingClean {
+			continue
+		}
+		f := c.Finding
+		rf := reportx.Finding{
+			ID:           string(f.ID),
+			Title:        cmp.Or(f.Name, string(f.ID)),
+			Description:  f.Description,
+			URL:          target,
+			CVSS40Score:  f.CVSSScore,
+			CVSS40Vector: f.CVSSVector,
+			CWEID:        f.CWEID,
+			OwaspTop10:   f.OWASP,
+			CAPECID:      f.CAPECID,
+			Tags:         f.Tags,
+			Status:       reportx.StatusMitigated,
+			Extra:        map[string]string{"finding_id": string(f.ID)},
+		}
+		if f.CVSSScore > 0 {
+			rf.Severity = score.Label(f.CVSSScore)
+		}
+		if f.Link != "" {
+			rf.References = []string{f.Link}
+		}
+		checks := make([]string, len(c.Checks))
+		for i, id := range c.Checks {
+			checks[i] = string(id)
+		}
+		rf.Extra["checks"] = strings.Join(checks, ",")
+		out = append(out, rf)
+	}
+	return out
 }

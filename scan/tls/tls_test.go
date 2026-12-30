@@ -25,8 +25,8 @@ import (
 	tlscertificatehostnamemismatch "github.com/cerberauth/vulnapi/scan/tls/certificate_hostname_mismatch"
 	tlscertificateuntrusted "github.com/cerberauth/vulnapi/scan/tls/certificate_untrusted"
 	tlscipherweak "github.com/cerberauth/vulnapi/scan/tls/cipher_weak"
-	tlsfetch "github.com/cerberauth/vulnapi/scan/tls/fetch"
 	tlsdrown "github.com/cerberauth/vulnapi/scan/tls/drown"
+	tlsfetch "github.com/cerberauth/vulnapi/scan/tls/fetch"
 	tlsforwardsecrecymissing "github.com/cerberauth/vulnapi/scan/tls/forward_secrecy_missing"
 	tlsheartbleed "github.com/cerberauth/vulnapi/scan/tls/heartbleed"
 	tlshttpaccepted "github.com/cerberauth/vulnapi/scan/tls/http_accepted"
@@ -79,17 +79,17 @@ func runScan(t *testing.T, urls ...string) *reportx.Report {
 	}
 	s, err := scan.NewScan(harnessx.New(), operations, &scan.ScanOptions{})
 	require.NoError(t, err)
-	s.AddCheck(tlsfetch.Check, nil)
-	s.AddCheck(tlshttpaccepted.Check, &tlshttpaccepted.Def)
-	s.AddCheck(tlscertificateuntrusted.Check, &tlscertificateuntrusted.Def)
-	s.AddCheck(tlscertificateexpired.Check, &tlscertificateexpired.Def)
-	s.AddCheck(tlscertificatehostnamemismatch.Check, &tlscertificatehostnamemismatch.Def)
-	s.AddCheck(tlsprotocoldeprecated.Check, &tlsprotocoldeprecated.Def)
-	s.AddCheck(tlscipherweak.Check, &tlscipherweak.Def)
-	s.AddCheck(tlsforwardsecrecymissing.Check, &tlsforwardsecrecymissing.Def)
-	s.AddCheck(tlsheartbleed.Check, &tlsheartbleed.Def)
-	s.AddCheck(tlsdrown.Check, &tlsdrown.Def)
-	s.AddCheck(tlsrobot.Check, &tlsrobot.Def)
+	s.AddCheck(tlsfetch.Check)
+	s.AddCheck(tlshttpaccepted.Check)
+	s.AddCheck(tlscertificateuntrusted.Check)
+	s.AddCheck(tlscertificateexpired.Check)
+	s.AddCheck(tlscertificatehostnamemismatch.Check)
+	s.AddCheck(tlsprotocoldeprecated.Check)
+	s.AddCheck(tlscipherweak.Check)
+	s.AddCheck(tlsforwardsecrecymissing.Check)
+	s.AddCheck(tlsheartbleed.Check)
+	s.AddCheck(tlsdrown.Check)
+	s.AddCheck(tlsrobot.Check)
 
 	report, errs, err := s.Execute(context.Background(), nil)
 	require.NoError(t, err)

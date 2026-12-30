@@ -8,6 +8,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
@@ -16,7 +17,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("http_headers_cors_origin_reflection", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("http_headers_cors_origin_reflection", checkYAML)
 
 const (
 	OriginHTTPHeader               = "Origin"

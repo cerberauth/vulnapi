@@ -9,6 +9,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	wappalyzer "github.com/projectdiscovery/wappalyzergo"
@@ -17,7 +18,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("fingerprint", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("fingerprint", checkYAML)
 
 type FingerPrintApp struct {
 	Name    string  `json:"name" yaml:"name"`

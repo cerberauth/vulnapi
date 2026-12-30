@@ -11,6 +11,7 @@ import (
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
 	"github.com/cerberauth/harnessx/probe"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/internal/operation"
@@ -19,7 +20,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("introspection_enabled", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("introspection_enabled", checkYAML)
 
 const graphqlQuery = `query{__schema{queryType{name}}}`
 

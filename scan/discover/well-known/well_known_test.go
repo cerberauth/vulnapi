@@ -18,10 +18,14 @@ import (
 
 type resourceStore struct{ resources []harnessx.Resource }
 
-func (s *resourceStore) Get(_ harnessx.CheckID) (harnessx.Result, bool)                     { return harnessx.Result{}, false }
-func (s *resourceStore) GetForResource(_ harnessx.CheckID, _ string) (harnessx.Result, bool) { return harnessx.Result{}, false }
-func (s *resourceStore) Observations() []harnessx.Observation                               { return nil }
-func (s *resourceStore) Resources() []harnessx.Resource                                     { return s.resources }
+func (s *resourceStore) Get(_ harnessx.CheckID) (harnessx.Result, bool) {
+	return harnessx.Result{}, false
+}
+func (s *resourceStore) GetForResource(_ harnessx.CheckID, _ string) (harnessx.Result, bool) {
+	return harnessx.Result{}, false
+}
+func (s *resourceStore) Observations() []harnessx.Observation { return nil }
+func (s *resourceStore) Resources() []harnessx.Resource       { return s.resources }
 
 func runWellKnownCheck(op *operation.Operation) (harnessx.Result, error) {
 	resource := harnessx.Resource{ID: op.ID, URL: op.URL.String(), Method: op.Method, Data: op}

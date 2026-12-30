@@ -44,12 +44,12 @@ func NewDiscoverAPIScan(engine *harnessx.Engine, method string, u *url.URL, clie
 		return nil, err
 	}
 
-	urlScan.AddCheck(fingerprint.Check, &fingerprint.Def)
-	urlScan.AddCheck(discoverableopenapi.Check, &discoverableopenapi.Def)
-	urlScan.AddCheck(discoverablegraphql.Check, &discoverablegraphql.Def)
-	urlScan.AddCheck(exposedfiles.Check, &exposedfiles.Def)
-	urlScan.AddCheck(wellknown.Check, &wellknown.Def)
-	urlScan.AddCheck(healthcheck.Check, &healthcheck.Def)
+	urlScan.AddCheck(fingerprint.Check)
+	urlScan.AddCheck(discoverableopenapi.Check)
+	urlScan.AddCheck(discoverablegraphql.Check)
+	urlScan.AddCheck(exposedfiles.Check)
+	urlScan.AddCheck(wellknown.Check)
+	urlScan.AddCheck(healthcheck.Check)
 
 	return urlScan, nil
 }

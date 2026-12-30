@@ -41,6 +41,13 @@ func AddCommonArgs(cmd *cobra.Command) {
 	cmd.Flags().Float64VarP(&severityThreshold, "severity-threshold", "", 1, "Threshold to trigger stderr output if at least one vulnerability CVSS is higher")
 	cmd.Flags().BoolVarP(&onlyScansAboveThreshold, "only-scans-above-threshold", "", false, "Only run checks that could reach --severity-threshold; exits on any finding since all of them do")
 	RegisterAllowUnsafeMethodsFlag(cmd, &allowUnsafeMethods)
+	RegisterShortCircuitFlags(cmd)
+}
+
+// RegisterShortCircuitFlags registers --short-circuit and --budget on cmd.
+func RegisterShortCircuitFlags(cmd *cobra.Command) {
+	cmd.Flags().String("short-circuit", "off", "Skip checks whose findings are already found on the operation: off, shadow (run every check and record what would be skipped) or on")
+	cmd.Flags().Int("budget", 0, "Maximum number of requests the scan may send, cheapest and most useful checks first (0 = unlimited)")
 }
 
 func AddJWTFlags(cmd *cobra.Command) {

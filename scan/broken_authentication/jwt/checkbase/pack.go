@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/harnessx/checkdef"
 	"github.com/cerberauth/harnessx/embed"
 	"github.com/cerberauth/jwtop/jwt/crack"
 	jwtopcheckbase "github.com/cerberauth/jwtop/jwt/crack/checkbase"
@@ -72,10 +71,3 @@ var ProbeCtxCheck = Check(ProbeCtxCheckID)
 
 // BaselineCheck captures the baseline response of each JWT-bearing resource.
 var BaselineCheck = Check(jwtopcheckbase.CheckIDBaseline)
-
-// WithLink returns a copy of def with Link overridden, for the checks that
-// have a vulnapi-specific advisory page.
-func WithLink(def checkdef.CheckDef, link string) checkdef.CheckDef {
-	def.Link = link
-	return def
-}

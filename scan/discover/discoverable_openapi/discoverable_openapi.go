@@ -7,6 +7,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/scan/discover"
 )
@@ -14,7 +15,7 @@ import (
 //go:embed check.yaml
 var checkYAML []byte
 
-var Def = hxcheckdef.MustParseCheckDefYAML("discoverable_openapi", checkYAML)
+var Def = findings.Catalog.MustParseCheckDefYAML("discoverable_openapi", checkYAML)
 
 const openapiSeclist = "swagger.txt"
 

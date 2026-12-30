@@ -1,0 +1,8 @@
+id: "discoverable-healthcheck-endpoint"
+name: "Discoverable Healthcheck Endpoint"
+description: "A healthcheck endpoint answers at a well-known path such as /health."
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 0.0
+cwe_id: "CWE-200"
+owasp: "API7:2023"
+tags: ["information-disclosure"]
