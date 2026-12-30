@@ -1,6 +1,6 @@
 name: API Vulnerabilities Challenges
 url: https://github.com/cerberauth/api-vulns-challenges
-version: 42c408183088ebea9087af2237c7573750f48844
+version: 3c15eeee45f3f508dea2200374a6fbef05a68cb4
 scans:
   - name: jwt-alg-none-bypass
     setup:
@@ -84,7 +84,6 @@ scans:
       - id: kid-sql-injection
         title: JWT kid header SQL injection
         check: jwt.kid_injection
-        knownMiss: https://github.com/cerberauth/vulnapi/issues/405
   - name: jwt-kid-path-traversal
     setup:
       - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8110/
