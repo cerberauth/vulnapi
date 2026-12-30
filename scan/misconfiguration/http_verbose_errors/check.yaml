@@ -1,0 +1,9 @@
+id: "misconfiguration.http_verbose_errors"
+name: "Verbose errors disclose internal details"
+description: "A malformed request (invalid JSON body or wrongly typed parameter) is answered with a stack trace, a framework error page or a backend path."
+tags: []
+depends_on: []
+findings: ["verbose-error-pages"]
+cost:
+  requests: 2
+  weight: light

@@ -1,0 +1,9 @@
+id: "misconfiguration.http_headers_version_disclosure"
+name: "Server version is disclosed"
+description: "The Server or X-Powered-By header names the version of the software, which helps an attacker find known vulnerabilities."
+tags: []
+depends_on: ["misconfiguration.http_headers_fetch"]
+findings: ["server-banner-disclosure"]
+cost:
+  requests: 0
+  weight: light

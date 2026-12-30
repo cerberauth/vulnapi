@@ -37,6 +37,7 @@ import (
 	httpcookiessamesitenone "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_same_site_none"
 	httpcookieswithoutexpires "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_without_expires"
 	httpcookieswithoutsamesite "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_without_same_site"
+	httpdirectorylisting "github.com/cerberauth/vulnapi/scan/misconfiguration/http_directory_listing"
 	httpheaderscachecontrolauthenticated "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cache_control_authenticated"
 	httpheaderscontentoptionsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_content_options_missing"
 	httpheaderscorsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_missing"
@@ -54,10 +55,12 @@ import (
 	httpheadershstsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_hsts_missing"
 	httpheaderspermissionspolicymissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_permissions_policy_missing"
 	httpheadersreferrerpolicy "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_referrer_policy"
+	httpheadersversiondisclosure "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_version_disclosure"
 	httpmethodoverride "github.com/cerberauth/vulnapi/scan/misconfiguration/http_method_override"
 	httpmethodoverrideauthbypass "github.com/cerberauth/vulnapi/scan/misconfiguration/http_method_override_auth_bypass"
 	httptrace "github.com/cerberauth/vulnapi/scan/misconfiguration/http_trace"
 	httptrack "github.com/cerberauth/vulnapi/scan/misconfiguration/http_track"
+	httpverboseerrors "github.com/cerberauth/vulnapi/scan/misconfiguration/http_verbose_errors"
 	proxycors "github.com/cerberauth/vulnapi/scan/misconfiguration/proxy_cors"
 	proxyheaders "github.com/cerberauth/vulnapi/scan/misconfiguration/proxy_headers"
 	tlscertificateexpired "github.com/cerberauth/vulnapi/scan/tls/certificate_expired"
@@ -146,6 +149,10 @@ func CommonChecks() []harnessx.Check {
 		httpmethodoverrideauthbypass.Check,
 		httptrace.Check,
 		httptrack.Check,
+
+		httpheadersversiondisclosure.Check,
+		httpverboseerrors.Check,
+		httpdirectorylisting.Check,
 	}, slices.Concat(proxyheaders.Checks(), proxycors.Checks())...)
 }
 

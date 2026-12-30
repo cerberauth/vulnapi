@@ -127,6 +127,20 @@ services:
     ports:
       - "127.0.0.1:8126:8080"
 
+  verbose-errors-version-disclosure:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/verbose-errors-version-disclosure/Dockerfile
+    ports:
+      - "127.0.0.1:8127:8080"
+
+  exposed-files-base-path:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/exposed-files-base-path/Dockerfile
+    ports:
+      - "127.0.0.1:8128:8080"
+
   auth-unauthenticated-endpoint:
     build:
       context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}

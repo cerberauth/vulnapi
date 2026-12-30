@@ -375,3 +375,27 @@ scans:
       - id: cors-wildcard-credentials
         title: CORS wildcard with credentials
         check: misconfiguration.http_headers_cors_wildcard_credentials
+  - name: verbose-errors-version-disclosure /users
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8127/
+    args: [scan, curl, "http://127.0.0.1:8127/users"]
+    issues:
+      - id: version-disclosure
+        title: Server version disclosed
+        check: misconfiguration.http_headers_version_disclosure
+  - name: verbose-errors-version-disclosure /users/1
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8127/
+    args: [scan, curl, "http://127.0.0.1:8127/users/1"]
+    issues:
+      - id: verbose-errors
+        title: Stack trace in error response
+        check: misconfiguration.http_verbose_errors
+  - name: exposed-files-base-path /api/v1/
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8128/
+    args: [scan, curl, "http://127.0.0.1:8128/api/v1/"]
+    issues:
+      - id: directory-listing
+        title: Directory listing enabled
+        check: misconfiguration.http_directory_listing

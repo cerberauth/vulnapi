@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/app/main.py", line 42, in get_user
+    user = users[int(user_id)]
+ValueError: invalid literal for int() with base 10: 'vulnapi-invalid'
