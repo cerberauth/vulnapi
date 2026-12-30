@@ -1,6 +1,8 @@
 package scenario
 
 import (
+	"slices"
+
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/scan"
 	authenticationbypass "github.com/cerberauth/vulnapi/scan/broken_authentication/authentication_bypass"
@@ -38,8 +40,11 @@ import (
 	httpheaderscachecontrolauthenticated "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cache_control_authenticated"
 	httpheaderscontentoptionsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_content_options_missing"
 	httpheaderscorsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_missing"
+	httpheaderscorsnullorigin "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_null_origin"
 	httpheaderscorsoriginreflection "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_origin_reflection"
+	httpheaderscorsweakoriginmatching "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_weak_origin_matching"
 	httpheaderscorswildcard "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_wildcard"
+	httpheaderscorswildcardcredentials "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_cors_wildcard_credentials"
 	httpheaderscspframeancestorsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_csp_frame_ancestors_missing"
 	httpheaderscspmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_csp_missing"
 	httpheaderscspunsafeinline "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_csp_unsafe_inline"
@@ -53,6 +58,7 @@ import (
 	httpmethodoverrideauthbypass "github.com/cerberauth/vulnapi/scan/misconfiguration/http_method_override_auth_bypass"
 	httptrace "github.com/cerberauth/vulnapi/scan/misconfiguration/http_trace"
 	httptrack "github.com/cerberauth/vulnapi/scan/misconfiguration/http_track"
+	proxycors "github.com/cerberauth/vulnapi/scan/misconfiguration/proxy_cors"
 	proxyheaders "github.com/cerberauth/vulnapi/scan/misconfiguration/proxy_headers"
 	tlscertificateexpired "github.com/cerberauth/vulnapi/scan/tls/certificate_expired"
 	tlscertificatehostnamemismatch "github.com/cerberauth/vulnapi/scan/tls/certificate_hostname_mismatch"
@@ -123,6 +129,9 @@ func CommonChecks() []harnessx.Check {
 		httpheaderscorsmissing.Check,
 		httpheaderscorswildcard.Check,
 		httpheaderscorsoriginreflection.Check,
+		httpheaderscorsnullorigin.Check,
+		httpheaderscorswildcardcredentials.Check,
+		httpheaderscorsweakoriginmatching.Check,
 		httpheaderscspframeancestorsmissing.Check,
 		httpheaderscspmissing.Check,
 		httpheadersframeoptionsmissing.Check,
@@ -137,7 +146,7 @@ func CommonChecks() []harnessx.Check {
 		httpmethodoverrideauthbypass.Check,
 		httptrace.Check,
 		httptrack.Check,
-	}, proxyheaders.Checks()...)
+	}, slices.Concat(proxyheaders.Checks(), proxycors.Checks())...)
 }
 
 func WithAllCommonScans(s *scan.Scan) *scan.Scan {

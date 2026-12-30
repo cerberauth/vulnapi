@@ -1,8 +1,9 @@
 id: "misconfiguration.http_headers_cors_origin_reflection"
-name: "CORS reflects arbitrary origins with credentials"
-description: "The API reflects any Origin in Access-Control-Allow-Origin and sets Access-Control-Allow-Credentials to true, so any website can read authenticated responses from the browser of a logged-in user."
+name: "CORS reflects arbitrary origins"
+description: "The API reflects any Origin in Access-Control-Allow-Origin, so any website can read its responses, authenticated ones when credentials are allowed."
 tags: []
-findings: ["cors-misconfiguration"]
+depends_on: ["proxy.headers.cors"]
+findings: ["cors-misconfiguration", "cors-origin-reflection"]
 cost:
-  requests: 1
+  requests: 0
   weight: light

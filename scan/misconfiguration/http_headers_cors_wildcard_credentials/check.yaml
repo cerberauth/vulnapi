@@ -1,0 +1,9 @@
+id: "misconfiguration.http_headers_cors_wildcard_credentials"
+name: "CORS allows a wildcard origin with credentials"
+description: "Access-Control-Allow-Origin is * while Access-Control-Allow-Credentials is true. Browsers refuse it, but the policy is misconfigured."
+tags: []
+depends_on: ["proxy.headers.cors"]
+findings: ["cors-misconfiguration"]
+cost:
+  requests: 0
+  weight: light

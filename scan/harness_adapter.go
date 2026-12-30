@@ -93,7 +93,7 @@ func (a *harnessxReporter) OnCheckComplete(result harnessx.Result) {
 			if op == nil {
 				op = a.resources[result.ResourceID]
 			}
-			a.findings = append(a.findings, toFinding(check, findingOf(check, ""), f, op, a.target))
+			a.findings = append(a.findings, toFinding(check, findingOf(check, f.FindingID), f, op, a.target))
 		}
 		a.mu.Unlock()
 	} else if obs := reportedObservation(result); obs != nil {

@@ -120,6 +120,12 @@ services:
       dockerfile: challenges/http-weak-security-headers/Dockerfile
     ports:
       - "127.0.0.1:8125:8080"
+  cors-weak-origin-validation:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/cors-weak-origin-validation/Dockerfile
+    ports:
+      - "127.0.0.1:8126:8080"
 
   auth-unauthenticated-endpoint:
     build:

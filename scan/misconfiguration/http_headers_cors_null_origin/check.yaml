@@ -1,0 +1,9 @@
+id: "misconfiguration.http_headers_cors_null_origin"
+name: "CORS accepts the null origin"
+description: "The API allows Origin: null, which sandboxed iframes and local files send."
+tags: []
+depends_on: ["proxy.headers.cors"]
+findings: ["cors-misconfiguration"]
+cost:
+  requests: 0
+  weight: light

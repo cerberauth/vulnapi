@@ -1,8 +1,8 @@
 id: "misconfiguration.http_headers_cors_wildcard"
 name: "CORS Allow-Origin Header is set to wildcard (*)"
-description: ""
+description: "Any website can read the responses the API returns to anonymous requests."
 tags: []
-depends_on: ["misconfiguration.http_headers_fetch"]
+depends_on: ["proxy.headers.cors"]
 findings: ["cors-wildcard-origin"]
 cost:
   requests: 0
