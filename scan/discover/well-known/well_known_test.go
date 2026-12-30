@@ -62,7 +62,7 @@ func TestDiscoverableScanner_Failed_WhenOneWellKnownPathFound(t *testing.T) {
 
 	op := operation.MustNewOperation(http.MethodGet, "http://localhost:8080/.well-known/jwks.json", nil, client)
 	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()})
-	httpmock.RegisterResponder(op.Method, op.URL.String(), httpmock.NewBytesResponder(http.StatusOK, nil))
+	httpmock.RegisterResponder(op.Method, op.URL.String(), httpmock.NewStringResponder(http.StatusOK, "{\"keys\":[]}"))
 	httpmock.RegisterNoResponder(httpmock.NewBytesResponder(http.StatusNotFound, nil))
 
 	result, err := runWellKnownCheck(op)

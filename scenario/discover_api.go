@@ -11,6 +11,7 @@ import (
 	discoverablegraphql "github.com/cerberauth/vulnapi/scan/discover/discoverable_graphql"
 	discoverableopenapi "github.com/cerberauth/vulnapi/scan/discover/discoverable_openapi"
 	exposedfiles "github.com/cerberauth/vulnapi/scan/discover/exposed_files"
+	exposedmanagementendpoints "github.com/cerberauth/vulnapi/scan/discover/exposed_management_endpoints"
 	"github.com/cerberauth/vulnapi/scan/discover/fingerprint"
 	"github.com/cerberauth/vulnapi/scan/discover/healthcheck"
 	wellknown "github.com/cerberauth/vulnapi/scan/discover/well-known"
@@ -23,6 +24,7 @@ func DiscoverAPIChecks() []harnessx.Check {
 		discoverableopenapi.Check,
 		discoverablegraphql.Check,
 		exposedfiles.Check,
+		exposedmanagementendpoints.Check,
 		wellknown.Check,
 		healthcheck.Check,
 	}

@@ -134,6 +134,7 @@ services:
     ports:
       - "127.0.0.1:8127:8080"
 
+
   exposed-files-base-path:
     build:
       context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}

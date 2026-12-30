@@ -162,3 +162,15 @@ func (c *Client) ClearSecuritySchemes(securitySchemes []*auth.SecurityScheme) *C
 	}
 	return c
 }
+
+// maxConcurrency bounds the requests a check sends at once.
+const maxConcurrency = 20
+
+// Concurrency returns how many requests to send at once under the rate limit.
+func Concurrency() int {
+	limit := rl.Limit()
+	if limit >= maxConcurrency {
+		return maxConcurrency
+	}
+	return max(int(limit), 1)
+}

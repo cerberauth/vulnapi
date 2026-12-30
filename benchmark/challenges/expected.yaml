@@ -399,3 +399,14 @@ scans:
       - id: directory-listing
         title: Directory listing enabled
         check: misconfiguration.http_directory_listing
+  - name: exposed-files-base-path discovery
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8128/
+    args: [discover, api, "http://127.0.0.1:8128/api/v1/"]
+    issues:
+      - id: exposed-files
+        title: Secrets and backup files under the base path
+        check: discover.exposed_files
+      - id: actuator
+        title: Spring Boot actuator endpoints exposed
+        check: discover.exposed_management_endpoints

@@ -5,5 +5,5 @@ tags: []
 depends_on: []
 findings: ["discoverable-openapi"]
 cost:
-  requests: 55
+  requests: 106
   weight: light

@@ -5,5 +5,5 @@ tags: []
 depends_on: []
 findings: ["discoverable-healthcheck-endpoint"]
 cost:
-  requests: 12
+  requests: 24
   weight: light

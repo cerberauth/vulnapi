@@ -5,5 +5,5 @@ tags: []
 depends_on: []
 findings: ["discoverable-graphql-endpoint"]
 cost:
-  requests: 45
+  requests: 90
   weight: light
