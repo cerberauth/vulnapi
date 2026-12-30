@@ -106,11 +106,14 @@ scans:
     setup:
       - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8112/
     token: docker compose run --rm --no-deps -T jwt-x5c-x5u-header-injection jwt
-    args: [scan, curl, "http://127.0.0.1:8112/", -H, "Authorization: Bearer ${TOKEN}"]
+    args: [scan, curl, "http://127.0.0.1:8112/", -H, "Authorization: Bearer ${TOKEN}", --callback-listen, "0.0.0.0:8189", --callback-url, "http://host.docker.internal:8189"]
     issues:
       - id: x5c-injection
         title: JWT x5c header injection
         check: jwt.x5c_injection
+      - id: x5u-injection
+        title: JWT x5u header injection
+        check: jwt.x5u_injection
   - name: auth-not-verified
     setup:
       - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8113/
@@ -410,3 +413,12 @@ scans:
       - id: actuator
         title: Spring Boot actuator endpoints exposed
         check: discover.exposed_management_endpoints
+  - name: jwt-jku-header-injection
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8129/
+    token: docker compose run --rm --no-deps -T jwt-jku-header-injection jwt
+    args: [scan, curl, "http://127.0.0.1:8129/", -H, "Authorization: Bearer ${TOKEN}", --callback-listen, "0.0.0.0:8190", --callback-url, "http://host.docker.internal:8190"]
+    issues:
+      - id: jku-injection
+        title: JWT jku header injection
+        check: jwt.jku_injection

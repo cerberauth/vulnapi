@@ -10,6 +10,7 @@ import (
 )
 
 // packIDs are the jwtop checks vulnapi runs; their dependencies come along.
+// The jku and x5u injections are vulnapi's own, see callbackcheck.
 var packIDs = []harnessx.CheckID{
 	"jwt.no_verification",
 	"jwt.alg_none",
@@ -20,9 +21,7 @@ var packIDs = []harnessx.CheckID{
 	"jwt.kid_sql_injection",
 	"jwt.kid_path_traversal",
 	"jwt.jwk_injection",
-	"jwt.jku_injection",
 	"jwt.x5c_injection",
-	"jwt.x5u_injection",
 	"jwt.weak_secret",
 	"jwt.timestamp_tampering",
 	"jwt.fuzz",
