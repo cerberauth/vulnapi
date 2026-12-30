@@ -1,0 +1,9 @@
+id: "broken_authorization.function_replay"
+name: "Broken Function Level Authorization"
+description: "Replays the request of an identity on a function with the credentials of another identity, which must not obtain the same answer."
+tags: []
+depends_on: []
+findings: ["broken-function-level-authorization"]
+cost:
+  requests: 3
+  weight: medium

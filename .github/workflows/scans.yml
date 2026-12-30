@@ -941,6 +941,75 @@ jobs:
         if: ${{ always() }}
         run: docker stop $(docker ps -q --filter ancestor=ghcr.io/cerberauth/api-vulns-challenges/verbose-errors-version-disclosure:latest)
 
+  run-authorization-scans:
+    name: Authorization Scans ${{ matrix.checkID }} (vulnerable=${{ matrix.vulnerable }})
+    runs-on: ubuntu-latest
+    needs: build
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - checkID: "broken_authorization.object_replay"
+            token: "token-user-a"
+            extraArgs: "--object-id id=1"
+            vulnerable: true
+          - checkID: "broken_authorization.object_replay"
+            token: "token-user-a"
+            extraArgs: "--object-id id=1"
+            vulnerable: false
+          - checkID: "broken_authorization.function_replay"
+            token: "token-admin"
+            extraArgs: ""
+            vulnerable: true
+          - checkID: "broken_authorization.function_replay"
+            token: "token-admin"
+            extraArgs: ""
+            vulnerable: false
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Server
+        run: docker run -d -p 8080:8080 ghcr.io/cerberauth/api-vulns-challenges/bola-bfla-two-identities:latest serve --vulnerable=${{ matrix.vulnerable }}
+
+      - name: Download binary
+        uses: actions/download-artifact@v8
+        with:
+          name: vulnapi
+
+      - name: VulnAPI
+        id: vulnapi
+        continue-on-error: true
+        run: |
+          chmod +x vulnapi
+          ./vulnapi scan openapi http://localhost:8080/openapi.json --token-stdin=false --server-url http://localhost:8080 --security-schemes bearerAuth=${{ matrix.token }} --auth-b bearerAuth=token-user-b ${{ matrix.extraArgs }} --scans "${{ matrix.checkID }}" --no-progress --sqa-opt-out
+
+      - name: Check for vulnerabilities
+        run: |
+          if [ "${{ matrix.vulnerable }}" = "true" ]; then
+            if [ "${{ steps.vulnapi.outcome }}" != "failure" ]; then
+              echo "Expected vulnerability not found"
+              exit 1
+            fi
+          else
+            if [ "${{ steps.vulnapi.outcome }}" = "failure" ]; then
+              echo "Unexpected vulnerability found on the fixed, non-vulnerable server"
+              exit 1
+            fi
+          fi
+
+      - name: Stop Server
+        if: ${{ always() }}
+        run: docker stop $(docker ps -q --filter ancestor=ghcr.io/cerberauth/api-vulns-challenges/bola-bfla-two-identities:latest)
+
   run-graphql-scans:
     name: GraphQL Scans (vulnerable=${{ matrix.vulnerable }})
     runs-on: ubuntu-latest

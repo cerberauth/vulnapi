@@ -1,0 +1,9 @@
+id: "broken-function-level-authorization"
+name: "Broken Function Level Authorization"
+description: "An identity calls a function another identity is allowed to call, so the API does not check the privileges it requires."
+link: "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-284-improper-access-control/broken-function-level-authorization/"
+cvss_vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
+cvss_score: 8.6
+cwe_id: "CWE-862"
+owasp: "API5:2023"
+tags: ["authorization"]

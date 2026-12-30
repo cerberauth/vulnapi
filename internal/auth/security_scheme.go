@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 
 	jwtop "github.com/cerberauth/jwtop/jwt"
 	"github.com/cerberauth/jwtop/jwt/editor"
@@ -312,4 +313,34 @@ func (securityScheme *SecurityScheme) GetQueryParams() url.Values {
 		query.Set(securityScheme.GetName(), value)
 	}
 	return query
+}
+
+// WithValue returns a copy of the security scheme sending value: a token, an
+// API key, or user:password for HTTP Basic. The scheme itself, shared between
+// operations, is not modified.
+func (securityScheme *SecurityScheme) WithValue(value string) (*SecurityScheme, error) {
+	scheme := *securityScheme
+	scheme.ValidValue, scheme.AttackValue, scheme.credential = nil, nil, nil
+
+	var typed interface{} = value
+	switch {
+	case scheme.GetType() == HttpType && scheme.GetScheme() == BasicScheme:
+		username, password, ok := strings.Cut(value, ":")
+		if !ok {
+			return nil, fmt.Errorf("security scheme %q expects a user:password value", scheme.GetName())
+		}
+		typed = NewHTTPBasicCredentials(username, password)
+	case scheme.GetType() == OAuth2 || scheme.GetType() == OpenIdConnect:
+		typed = NewOAuthValue(value, nil, nil, nil)
+	}
+
+	// another identity's token need not have the format of the first one
+	if format := scheme.GetTokenFormat(); format != nil && *format == JWTTokenFormat && !jwtop.IsJWT(value) {
+		none := NoneTokenFormat
+		scheme.TokenFormat = &none
+	}
+	if err := scheme.SetValidValue(typed); err != nil {
+		return nil, err
+	}
+	return &scheme, nil
 }

@@ -153,6 +153,13 @@ services:
     ports:
       - "127.0.0.1:8129:8080"
 
+  bola-bfla-two-identities:
+    build:
+      context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}
+      dockerfile: challenges/bola-bfla-two-identities/Dockerfile
+    ports:
+      - "127.0.0.1:8130:8080"
+
   auth-unauthenticated-endpoint:
     build:
       context: ${CHALLENGES_DIR:?CHALLENGES_DIR must point to an api-vulns-challenges checkout}

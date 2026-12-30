@@ -29,6 +29,8 @@ import (
 	jwtweaksecret "github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/weak_secret"
 	jwtx5cinjection "github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/x5c_injection"
 	jwtx5uinjection "github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/x5u_injection"
+	functionreplay "github.com/cerberauth/vulnapi/scan/broken_authorization/function_replay"
+	objectreplay "github.com/cerberauth/vulnapi/scan/broken_authorization/object_replay"
 	acceptunauthenticated "github.com/cerberauth/vulnapi/scan/discover/accept_unauthenticated"
 	fingerprint "github.com/cerberauth/vulnapi/scan/discover/fingerprint"
 	httpcookiesfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_cookies_fetch"
@@ -83,6 +85,9 @@ func CommonChecks() []harnessx.Check {
 
 		acceptunauthenticated.Check,
 		authenticationbypass.Check,
+
+		objectreplay.Check,
+		functionreplay.Check,
 
 		tlsfetch.Check,
 		tlshttpaccepted.Check,

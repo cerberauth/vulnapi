@@ -422,3 +422,19 @@ scans:
       - id: jku-injection
         title: JWT jku header injection
         check: jwt.jku_injection
+  - name: bola-bfla-two-identities bola
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8130/openapi.json
+    args: [scan, openapi, "http://127.0.0.1:8130/openapi.json", --server-url, "http://127.0.0.1:8130", --security-schemes, "bearerAuth=token-user-a", --auth-b, "bearerAuth=token-user-b", --object-id, id=1]
+    issues:
+      - id: bola
+        title: Another user reads an order
+        check: broken_authorization.object_replay
+  - name: bola-bfla-two-identities bfla
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8130/openapi.json
+    args: [scan, openapi, "http://127.0.0.1:8130/openapi.json", --server-url, "http://127.0.0.1:8130", --security-schemes, "bearerAuth=token-admin", --auth-b, "bearerAuth=token-user-b"]
+    issues:
+      - id: bfla
+        title: A user lists all users
+        check: broken_authorization.function_replay

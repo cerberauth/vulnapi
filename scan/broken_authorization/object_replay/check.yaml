@@ -1,0 +1,9 @@
+id: "broken_authorization.object_replay"
+name: "Broken Object Level Authorization"
+description: "Replays the request of an identity on an object with the credentials of another identity, which must not obtain the same object."
+tags: []
+depends_on: []
+findings: ["broken-object-level-authorization"]
+cost:
+  requests: 3
+  weight: medium
