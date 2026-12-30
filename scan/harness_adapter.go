@@ -246,6 +246,7 @@ func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op
 		Parameter:    f.Parameter,
 		Description:  check.Description,
 		Status:       reportx.StatusActive,
+		Confidence:   f.Confidence,
 		FirstSeen:    now,
 		LastSeen:     now,
 		Tags:         hf.Tags,

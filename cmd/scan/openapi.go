@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
+	"slices"
 
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
@@ -13,6 +15,7 @@ import (
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
 	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/spf13/cobra"
@@ -44,6 +47,10 @@ func identitySchemeValues(ctx context.Context, cfg *config.Config, doc *openapi.
 	if identity == nil {
 		return nil, errors.New("identities: several identities are declared, name the one to scan with \"default\"")
 	}
+	return resolveIdentity(ctx, name, *identity, doc, client)
+}
+
+func resolveIdentity(ctx context.Context, name string, identity config.Identity, doc *openapi.OpenAPI, client *request.Client) (map[string]string, error) {
 	values := make(map[string]string, len(identity.Schemes))
 	for schemeName, credential := range identity.Schemes {
 		password := credential.OAuth2 != nil && credential.OAuth2.Username != nil
@@ -54,6 +61,39 @@ func identitySchemeValues(ctx context.Context, cfg *config.Config, doc *openapi.
 		values[schemeName] = value
 	}
 	return values, nil
+}
+
+// applyIdentities sets the identities checks replay requests with: the ones of
+// the configuration file other than the scanned one, in name order.
+func applyIdentities(ctx context.Context, cfg *config.Config, doc *openapi.OpenAPI, client *request.Client, options *scan.ScanOptions) error {
+	if cfg == nil {
+		return nil
+	}
+	primary, identity := cfg.DefaultIdentity()
+	if identity == nil {
+		return nil
+	}
+	options.PrimaryIdentity = scan.Identity{Name: primary, Role: identity.Role}
+
+	for _, name := range slices.Sorted(maps.Keys(cfg.Identities)) {
+		if name == primary {
+			continue
+		}
+		other := cfg.Identities[name]
+		values, err := resolveIdentity(ctx, name, other, doc, client)
+		if err != nil {
+			return err
+		}
+		options.Identities = append(options.Identities, scan.Identity{Name: name, Role: other.Role, Values: values})
+	}
+	return nil
+}
+
+func securitySchemeNames(doc *openapi.OpenAPI) []string {
+	if doc.Doc.Components == nil {
+		return nil
+	}
+	return slices.Sorted(maps.Keys(doc.Doc.Components.SecuritySchemes))
 }
 
 func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
@@ -158,7 +198,13 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 
 			internalCmd.ApplyJWTFlags(cmd)
 
-			s, err := scenario.NewOpenAPIScan(ctx, harnessx.New(), doc, securitySchemesValues, client, settings.ScanOptions())
+			options := settings.ScanOptions()
+			if err := applyIdentities(ctx, settings.Config, doc, client, options); err != nil {
+				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-identity"))
+			}
+			internalCmd.ApplyIdentityFlags(cmd, securitySchemeNames(doc), options)
+
+			s, err := scenario.NewOpenAPIScan(ctx, harnessx.New(), doc, securitySchemesValues, client, options)
 			if err != nil {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scenario"))
 			}
@@ -168,6 +214,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 
 	internalCmd.AddCommonArgs(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
+	internalCmd.AddIdentityFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
 	scanCmd.Flags().StringToStringVarP(&securitySchemesValueArg, "security-schemes", "", nil, "Value for each security scheme: a token, an API key, or user:password for HTTP Basic")
 	scanCmd.Flags().BoolVar(&tokenStdin, "token-stdin", false, "Read the default security scheme token from stdin")

@@ -5,6 +5,7 @@ package finding
 
 import (
 	"github.com/cerberauth/harnessx"
+	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/internal/operation"
 )
 
@@ -43,4 +44,6 @@ type Finding struct {
 	Informational bool
 	// FindingID selects the finding reported, for a check declaring several.
 	FindingID harnessx.FindingID
+	// Confidence says how sure the check is, unspecified when empty.
+	Confidence reportx.Confidence
 }

@@ -69,7 +69,10 @@ func NewCURLScanCmd() (scanCmd *cobra.Command) {
 
 			internalCmd.ApplyJWTFlags(cmd)
 
-			s, err := scenario.NewURLScan(harnessx.New(), req.Method, req.URL, curlData, client, settings.ScanOptions())
+			options := settings.ScanOptions()
+			internalCmd.ApplyIdentityFlags(cmd, nil, options)
+
+			s, err := scenario.NewURLScan(harnessx.New(), req.Method, req.URL, curlData, client, options)
 			if err != nil {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scenario"))
 			}
@@ -83,6 +86,7 @@ func NewCURLScanCmd() (scanCmd *cobra.Command) {
 	scanCmd.Flags().StringArray("exclude-scans", nil, "Exclude specific scans")
 	internalCmd.AddJWTFlags(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
+	internalCmd.AddIdentityFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
 	cobrareportx.RegisterFormatFlags(scanCmd)
 	cobrareportx.RegisterTransportFlags(scanCmd)

@@ -165,6 +165,33 @@ With your own collector, `<callback-url>/<id>` must record every request whose p
 
 `--callback-wait` sets how long to wait for the request (5s by default). The listener is reachable by anyone who can reach its address while the scan runs. Only use these checks on systems you are authorised to test.
 
+## Authorization Checks
+
+`broken_authorization.object_replay` (BOLA) and `broken_authorization.function_replay` (BFLA) send the request of one identity again with the credentials of another one, and report when the answer is the same. They are skipped with a single identity.
+
+```bash
+vulnapi scan openapi ./openapi.json --security-schemes bearerAuth="$TOKEN_A" --auth-b bearerAuth="$TOKEN_B" --object-id id=42
+```
+
+`--object-id name=value` names an object the first identity owns. Identities can also be declared in `vulnapi.yaml`; the `default` one is scanned and the others replay its requests:
+
+```yaml
+version: 1
+identities:
+  default:
+    role: admin
+    schemes:
+      bearerAuth: { env: TOKEN_ADMIN }
+  member:
+    role: user
+    schemes:
+      bearerAuth: { env: TOKEN_USER }
+```
+
+Make the most privileged identity the `default` one: `function_replay` does not replay requests with an identity whose role is an administrator one (such as `admin` or `owner`) when the scanned identity has another role.
+
+Findings have tentative confidence, since both identities may legitimately get the same answer. Only an object named with `--object-id` gives firm confidence, as the scanner then knows who owns it. Only `GET`, `HEAD` and `OPTIONS` requests are replayed unless `--allow-unsafe-methods` is set.
+
 ## Proxy Support
 
 The scanner supports proxy configurations for scanning APIs behind a proxy server. To use a proxy, set the `HTTP_PROXY` or `HTTPS_PROXY` environment variables with the proxy URL.

@@ -46,6 +46,12 @@ type ScanOptions struct {
 	// skipped when Callback is nil.
 	Callback     callback.Collector
 	CallbackWait time.Duration
+	// PrimaryIdentity names the identity the operations are sent with, and
+	// Identities are the other ones checks replay them with. ObjectIDs are
+	// identifiers, by parameter name, of objects the primary identity owns.
+	PrimaryIdentity Identity
+	Identities      []Identity
+	ObjectIDs       map[string]string
 
 	// Operations restricts the scan to the operations it matches.
 	Operations *OperationFilter
@@ -121,12 +127,25 @@ func NewScan(engine *harnessx.Engine, operations operation.Operations, opts *Sca
 	}, nil
 }
 
+// targetIdentities lists the identities of the scan for the engine, which
+// skips the checks requiring more of them than configured.
+func (s *Scan) targetIdentities() []harnessx.Identity {
+	identities := []harnessx.Identity{{Name: cmp.Or(s.PrimaryIdentity.Name, "primary")}}
+	for _, identity := range s.Identities {
+		identities = append(identities, harnessx.Identity{Name: identity.Name})
+	}
+	return identities
+}
+
 // TargetOptions holds the scan options checks need, passed to them as the
 // harnessx.Target data.
 type TargetOptions struct {
 	AllowUnsafeMethods bool
 	Callback           callback.Collector
 	CallbackWait       time.Duration
+	PrimaryIdentity    Identity
+	Identities         []Identity
+	ObjectIDs          map[string]string
 }
 
 // GetTargetOptions returns the TargetOptions of a target built by Execute,
@@ -225,7 +244,11 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 			AllowUnsafeMethods: s.AllowUnsafeMethods,
 			Callback:           s.Callback,
 			CallbackWait:       s.CallbackWait,
+			PrimaryIdentity:    s.PrimaryIdentity,
+			Identities:         s.Identities,
+			ObjectIDs:          s.ObjectIDs,
 		},
+		Identities: s.targetIdentities(),
 	}
 	scenario := harnessx.Scenario{
 		Checks:    checks,

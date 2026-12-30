@@ -532,3 +532,29 @@ func TestRequestMutatorsWithAPIKeyInCookieAndQuery(t *testing.T) {
 	assert.Equal(t, queryValue, req.URL.Query().Get("api_key"))
 	assert.Equal(t, "bar", req.URL.Query().Get("foo"))
 }
+
+func TestSecurityScheme_WithValue(t *testing.T) {
+	token := "eyJhbGciOiJub25lIn0.eyJzdWIiOiJhIn0."
+	bearer := auth.MustNewAuthorizationBearerSecurityScheme("bearer", &token)
+	require.NoError(t, bearer.SetTokenFormat(auth.JWTTokenFormat))
+
+	other, err := bearer.WithValue("opaque")
+
+	require.NoError(t, err)
+	assert.Equal(t, "opaque", other.GetToken())
+	assert.Equal(t, token, bearer.GetToken(), "the scheme is not modified")
+
+	basic, err := auth.NewAuthorizationBasicSecurityScheme("basic", nil)
+	require.NoError(t, err)
+	other, err = basic.WithValue("user:pass:word")
+	require.NoError(t, err)
+	assert.Equal(t, auth.NewHTTPBasicCredentials("user", "pass:word"), other.GetValidValue())
+	_, err = basic.WithValue("user")
+	assert.Error(t, err)
+
+	oauth, err := auth.NewOAuthSecurityScheme("oauth", nil, nil, nil)
+	require.NoError(t, err)
+	other, err = oauth.WithValue("access")
+	require.NoError(t, err)
+	assert.Equal(t, "access", other.GetToken())
+}
