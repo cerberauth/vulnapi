@@ -1,0 +1,9 @@
+id: "misconfiguration.http_headers_cors_weak_origin_matching"
+name: "CORS origin validation is weak"
+description: "The allow-list compares a prefix or a suffix of the Origin, so domains anyone can register pass it."
+tags: []
+depends_on: ["proxy.headers.cors"]
+findings: ["cors-misconfiguration", "cors-origin-reflection"]
+cost:
+  requests: 0
+  weight: light

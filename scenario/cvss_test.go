@@ -59,11 +59,23 @@ func TestChecks_InformationalChecksScoreZero(t *testing.T) {
 		"misconfiguration.http_headers_csp_missing":                   0,
 		"misconfiguration.http_method_override":                       0,
 		"broken_authentication.authentication_bypass":                 9.3,
-		"misconfiguration.http_headers_cors_origin_reflection":        7.1,
 		"misconfiguration.http_method_override_authentication_bypass": 8.8,
 	} {
 		if assert.Len(t, checks[id].Findings, 1, id) {
 			assert.Equal(t, want, checks[id].Findings[0].CVSSScore, id)
+		}
+	}
+}
+
+func TestChecks_CORSScoresFollowCredentials(t *testing.T) {
+	checks := allChecks(t)
+	for _, id := range []harnessx.CheckID{
+		"misconfiguration.http_headers_cors_origin_reflection",
+		"misconfiguration.http_headers_cors_weak_origin_matching",
+	} {
+		if assert.Len(t, checks[id].Findings, 2, id) {
+			assert.Equal(t, 7.1, checks[id].Findings[0].CVSSScore, id)
+			assert.Equal(t, 5.3, checks[id].Findings[1].CVSSScore, id)
 		}
 	}
 }

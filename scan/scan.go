@@ -162,7 +162,7 @@ func (s *Scan) AddCheck(check harnessx.Check) *Scan {
 		}
 	}
 	check = withObservations(check)
-	if len(check.Findings) > 0 {
+	if len(check.Findings) > 0 && !check.Internal {
 		s.checks[check.ID] = check
 	}
 	check.DependsOn = append([]harnessx.CheckID{OperationsLoaderCheckID}, check.DependsOn...)

@@ -327,3 +327,51 @@ scans:
       - id: cache-control-public
         title: Authenticated response cacheable publicly
         check: misconfiguration.http_headers_cache_control_authenticated
+  - name: cors-weak-origin-validation /cors/wildcard
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8126/
+    args: [scan, curl, "http://127.0.0.1:8126/cors/wildcard"]
+    issues:
+      - id: cors-wildcard
+        title: CORS allows any origin
+        check: misconfiguration.http_headers_cors_wildcard
+  - name: cors-weak-origin-validation /cors/reflection
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8126/
+    args: [scan, curl, "http://127.0.0.1:8126/cors/reflection"]
+    issues:
+      - id: cors-reflection
+        title: CORS reflects any origin
+        check: misconfiguration.http_headers_cors_origin_reflection
+  - name: cors-weak-origin-validation /cors/null-origin
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8126/
+    args: [scan, curl, "http://127.0.0.1:8126/cors/null-origin"]
+    issues:
+      - id: cors-null-origin
+        title: CORS accepts the null origin
+        check: misconfiguration.http_headers_cors_null_origin
+  - name: cors-weak-origin-validation /cors/suffix-match
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8126/
+    args: [scan, curl, "http://127.0.0.1:8126/cors/suffix-match"]
+    issues:
+      - id: cors-suffix-match
+        title: CORS origin suffix match
+        check: misconfiguration.http_headers_cors_weak_origin_matching
+  - name: cors-weak-origin-validation /cors/prefix-match
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8126/
+    args: [scan, curl, "http://127.0.0.1:8126/cors/prefix-match"]
+    issues:
+      - id: cors-prefix-match
+        title: CORS origin prefix match
+        check: misconfiguration.http_headers_cors_weak_origin_matching
+  - name: cors-weak-origin-validation /cors/wildcard-credentials
+    setup:
+      - curl -sS -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8126/
+    args: [scan, curl, "http://127.0.0.1:8126/cors/wildcard-credentials"]
+    issues:
+      - id: cors-wildcard-credentials
+        title: CORS wildcard with credentials
+        check: misconfiguration.http_headers_cors_wildcard_credentials

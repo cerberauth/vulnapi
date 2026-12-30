@@ -1,8 +1,8 @@
 id: "misconfiguration.http_headers_cors_missing"
 name: "CORS Headers are missing"
-description: ""
+description: "No cross-origin request got a CORS header back. This is expected for server-to-server APIs, hence informational."
 tags: []
-depends_on: ["misconfiguration.http_headers_fetch"]
+depends_on: ["proxy.headers.cors"]
 findings: ["cors-headers-missing"]
 cost:
   requests: 0

@@ -808,6 +808,95 @@ jobs:
         if: ${{ always() }}
         run: docker stop $(docker ps -q --filter ancestor=ghcr.io/cerberauth/api-vulns-challenges/apollo:latest)
 
+  run-cors-scans:
+    name: CORS Scans ${{ matrix.path }} (vulnerable=${{ matrix.vulnerable }})
+    runs-on: ubuntu-latest
+    needs: build
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - path: "/cors/wildcard"
+            checkID: "misconfiguration.http_headers_cors_wildcard"
+            vulnerable: true
+          - path: "/cors/wildcard"
+            checkID: "misconfiguration.http_headers_cors_wildcard"
+            vulnerable: false
+          - path: "/cors/reflection"
+            checkID: "misconfiguration.http_headers_cors_origin_reflection"
+            vulnerable: true
+          - path: "/cors/reflection"
+            checkID: "misconfiguration.http_headers_cors_origin_reflection"
+            vulnerable: false
+          - path: "/cors/null-origin"
+            checkID: "misconfiguration.http_headers_cors_null_origin"
+            vulnerable: true
+          - path: "/cors/null-origin"
+            checkID: "misconfiguration.http_headers_cors_null_origin"
+            vulnerable: false
+          - path: "/cors/suffix-match"
+            checkID: "misconfiguration.http_headers_cors_weak_origin_matching"
+            vulnerable: true
+          - path: "/cors/suffix-match"
+            checkID: "misconfiguration.http_headers_cors_weak_origin_matching"
+            vulnerable: false
+          - path: "/cors/prefix-match"
+            checkID: "misconfiguration.http_headers_cors_weak_origin_matching"
+            vulnerable: true
+          - path: "/cors/prefix-match"
+            checkID: "misconfiguration.http_headers_cors_weak_origin_matching"
+            vulnerable: false
+          - path: "/cors/wildcard-credentials"
+            checkID: "misconfiguration.http_headers_cors_wildcard_credentials"
+            vulnerable: true
+          - path: "/cors/wildcard-credentials"
+            checkID: "misconfiguration.http_headers_cors_wildcard_credentials"
+            vulnerable: false
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Server
+        run: docker run -d -p 8080:8080 ghcr.io/cerberauth/api-vulns-challenges/cors-weak-origin-validation:latest serve --vulnerable=${{ matrix.vulnerable }}
+
+      - name: Download binary
+        uses: actions/download-artifact@v8
+        with:
+          name: vulnapi
+
+      - name: VulnAPI
+        id: vulnapi
+        continue-on-error: true
+        run: |
+          chmod +x vulnapi
+          ./vulnapi scan curl "http://localhost:8080${{ matrix.path }}" --scans "${{ matrix.checkID }}" --no-progress --sqa-opt-out
+
+      - name: Check for vulnerabilities
+        run: |
+          if [ "${{ matrix.vulnerable }}" = "true" ]; then
+            if [ "${{ steps.vulnapi.outcome }}" != "failure" ]; then
+              echo "Expected vulnerability not found"
+              exit 1
+            fi
+          else
+            if [ "${{ steps.vulnapi.outcome }}" = "failure" ]; then
+              echo "Unexpected vulnerability found on the fixed, non-vulnerable server"
+              exit 1
+            fi
+          fi
+
+      - name: Stop Server
+        if: ${{ always() }}
+        run: docker stop $(docker ps -q --filter ancestor=ghcr.io/cerberauth/api-vulns-challenges/cors-weak-origin-validation:latest)
+
   run-openapi-scans:
     name: OpenAPI Scans
     runs-on: ubuntu-latest

@@ -4,6 +4,7 @@
 package finding
 
 import (
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/internal/operation"
 )
 
@@ -40,4 +41,6 @@ type Finding struct {
 	// Informational reports the finding with a score of 0, for a gap that
 	// does not matter on this response (e.g. a browser-only header on JSON).
 	Informational bool
+	// FindingID selects the finding reported, for a check declaring several.
+	FindingID harnessx.FindingID
 }
