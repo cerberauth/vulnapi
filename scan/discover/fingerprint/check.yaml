@@ -1,6 +1,6 @@
 id: "discover.server_signature"
 name: "Service Fingerprinting"
-description: ""
+description: "The server, framework and services behind the API can be identified from its responses."
 tags: []
 depends_on: []
 findings: ["server-banner-disclosure"]

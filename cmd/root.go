@@ -57,6 +57,7 @@ func NewRootCmd(projectVersion, commit, date string) (cmd *cobra.Command) {
 	rootCmd.AddCommand(serve.NewServeCmd())
 	rootCmd.AddCommand(configcmd.NewConfigCmd())
 	rootCmd.AddCommand(newCatalogCmd())
+	rootCmd.AddCommand(newChecksCmd())
 
 	internalCmd.AddConfigFlags(rootCmd.PersistentFlags())
 	rootCmd.PersistentFlags().BoolVarP(&sqaOptOut, "sqa-opt-out", "", false, "Opt out of sending anonymous usage statistics and crash reports to help improve the tool")

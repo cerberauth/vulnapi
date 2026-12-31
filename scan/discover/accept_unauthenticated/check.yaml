@@ -1,5 +1,5 @@
 id: "discover.accept_unauthenticated"
-name: "Operation May Accepts Unauthenticated Requests"
+name: "Operation May Accept Unauthenticated Requests"
 description: "The operation declares no authentication requirement, or an optional one, so it can be called without credentials."
 tags: []
 depends_on: []

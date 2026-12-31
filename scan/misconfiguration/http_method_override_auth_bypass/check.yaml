@@ -1,6 +1,6 @@
 id: "misconfiguration.http_method_override_authentication_bypass"
 name: "Possible HTTP Method Override with authentication bypass detected"
-description: ""
+description: "Overriding the method reaches a protected operation without credentials."
 tags: []
 depends_on: ["misconfiguration.http_method_override"]
 findings: ["http-method-override-auth-bypass"]

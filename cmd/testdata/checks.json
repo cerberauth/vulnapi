@@ -1,0 +1,1101 @@
+[
+  {
+    "id": "broken_authentication.authentication_bypass",
+    "name": "Authentication is expected but can be bypassed",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-306"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "generic.accept_unauthenticated_operation"
+    ]
+  },
+  {
+    "id": "broken_authorization.function_replay",
+    "name": "Broken Function Level Authorization",
+    "severity": "high",
+    "cvss_score": 8.6,
+    "cwe": [
+      "CWE-862"
+    ],
+    "owasp": [
+      "API5:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "broken_authorization.object_replay",
+    "name": "Broken Object Level Authorization",
+    "severity": "high",
+    "cvss_score": 7.1,
+    "cwe": [
+      "CWE-639"
+    ],
+    "owasp": [
+      "API1:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "discover.accept_unauthenticated",
+    "name": "Operation May Accept Unauthenticated Requests",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-306"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": [
+      "discover.api"
+    ]
+  },
+  {
+    "id": "discover.discoverable_openapi",
+    "name": "Discoverable OpenAPI Path",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API7:2023"
+    ],
+    "aliases": [
+      "discover.api",
+      "discover.domain"
+    ]
+  },
+  {
+    "id": "discover.exposed_files",
+    "name": "Discoverable exposed files",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-538"
+    ],
+    "owasp": [
+      "API9:2023"
+    ],
+    "aliases": [
+      "discover.api"
+    ]
+  },
+  {
+    "id": "discover.exposed_management_endpoints",
+    "name": "Exposed management endpoints",
+    "severity": "high",
+    "cvss_score": 8.8,
+    "cwe": [
+      "CWE-284"
+    ],
+    "owasp": [
+      "API9:2023"
+    ],
+    "aliases": [
+      "discover.api"
+    ]
+  },
+  {
+    "id": "discover.graphql",
+    "name": "Discoverable GraphQL Path",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API7:2023"
+    ],
+    "aliases": [
+      "discover.api",
+      "discover.domain"
+    ]
+  },
+  {
+    "id": "discover.healthcheck",
+    "name": "Discoverable healthcheck endpoint",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API7:2023"
+    ],
+    "aliases": [
+      "discover.api"
+    ]
+  },
+  {
+    "id": "discover.server_signature",
+    "name": "Service Fingerprinting",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API7:2023"
+    ],
+    "aliases": [
+      "discover.api",
+      "discover.domain"
+    ]
+  },
+  {
+    "id": "discover.well_known",
+    "name": "Discoverable well-known path",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API7:2023"
+    ],
+    "aliases": [
+      "discover.api",
+      "discover.well-known",
+      "discover.well_known_paths"
+    ]
+  },
+  {
+    "id": "graphql.introspection_enabled",
+    "name": "GraphQL Introspection enabled",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "injection.command",
+    "name": "Command Injection",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-78"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "injection.crlf",
+    "name": "CRLF Injection",
+    "severity": "medium",
+    "cvss_score": 5.3,
+    "cwe": [
+      "CWE-113"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "injection.ldap",
+    "name": "LDAP Injection",
+    "severity": "high",
+    "cvss_score": 8.8,
+    "cwe": [
+      "CWE-90"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "injection.open_redirect",
+    "name": "Open Redirect",
+    "severity": "medium",
+    "cvss_score": 5.1,
+    "cwe": [
+      "CWE-601"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "injection.sql",
+    "name": "SQL Injection",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-89"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "injection.xpath",
+    "name": "XPath Injection",
+    "severity": "high",
+    "cvss_score": 8.7,
+    "cwe": [
+      "CWE-643"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "injection.xxe",
+    "name": "XML External Entity",
+    "severity": "high",
+    "cvss_score": 8.8,
+    "cwe": [
+      "CWE-611"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.alg_none",
+    "name": "Algorithm None",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "algnone"
+    ]
+  },
+  {
+    "id": "jwt.audience_not_validated",
+    "name": "Audience Not Validated",
+    "severity": "high",
+    "cvss_score": 8.6,
+    "cwe": [
+      "CWE-287"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.blank_secret",
+    "name": "Blank Secret",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "blank_secret",
+      "blanksecret"
+    ]
+  },
+  {
+    "id": "jwt.claim_removal",
+    "name": "Claim Removal",
+    "severity": "high",
+    "cvss_score": 8.6,
+    "cwe": [
+      "CWE-287"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.expired_accepted",
+    "name": "Expired Token Accepted",
+    "severity": "high",
+    "cvss_score": 8.6,
+    "cwe": [
+      "CWE-613"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.fuzz",
+    "name": "Claim Fuzzing",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-20"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": [
+      "fuzz",
+      "jwt.claim_fuzzing"
+    ]
+  },
+  {
+    "id": "jwt.hmac_confusion",
+    "name": "HMAC Confusion",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "hmacconfusion",
+      "jwt.algorithm_confusion"
+    ]
+  },
+  {
+    "id": "jwt.issuer_not_validated",
+    "name": "Issuer Not Validated",
+    "severity": "high",
+    "cvss_score": 8.6,
+    "cwe": [
+      "CWE-287"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.jku_injection",
+    "name": "JKU Header Injection",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-346"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "jkuinjection"
+    ]
+  },
+  {
+    "id": "jwt.jwk_injection",
+    "name": "JWK Header Injection",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "jwkinjection"
+    ]
+  },
+  {
+    "id": "jwt.kid_path_traversal",
+    "name": "KID Path Traversal",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "jwt.kid_injection",
+      "kid_path_traversal",
+      "kidinjection (path)"
+    ]
+  },
+  {
+    "id": "jwt.kid_sql_injection",
+    "name": "KID SQL Injection",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "jwt.kid_injection",
+      "kid_sql_injection",
+      "kidinjection (sql)"
+    ]
+  },
+  {
+    "id": "jwt.long_lifetime",
+    "name": "Long Token Lifetime",
+    "severity": "medium",
+    "cvss_score": 6.3,
+    "cwe": [
+      "CWE-613"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.missing_expiry",
+    "name": "Missing Expiry",
+    "severity": "medium",
+    "cvss_score": 6.3,
+    "cwe": [
+      "CWE-613"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.no_verification",
+    "name": "No Verification",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "jwt.not_verified",
+      "no_verification"
+    ]
+  },
+  {
+    "id": "jwt.null_signature",
+    "name": "Null Signature",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "nullsig"
+    ]
+  },
+  {
+    "id": "jwt.psychic_signature",
+    "name": "Psychic Signature",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-347"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "psychicsig"
+    ]
+  },
+  {
+    "id": "jwt.scope_not_validated",
+    "name": "Scope Not Validated",
+    "severity": "high",
+    "cvss_score": 8.6,
+    "cwe": [
+      "CWE-287"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "jwt.timestamp_tampering",
+    "name": "Timestamp Tampering",
+    "severity": "high",
+    "cvss_score": 8.6,
+    "cwe": [
+      "CWE-613"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "timestamptampering"
+    ]
+  },
+  {
+    "id": "jwt.weak_secret",
+    "name": "Weak Secret",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-345"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "secret",
+      "weak_secret"
+    ]
+  },
+  {
+    "id": "jwt.x5c_injection",
+    "name": "X5C Header Injection",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-295"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "x5cinjection"
+    ]
+  },
+  {
+    "id": "jwt.x5u_injection",
+    "name": "X5U Header Injection",
+    "severity": "critical",
+    "cvss_score": 9.3,
+    "cwe": [
+      "CWE-295"
+    ],
+    "owasp": [
+      "API2:2023"
+    ],
+    "aliases": [
+      "x5uinjection"
+    ]
+  },
+  {
+    "id": "misconfiguration.http_cookies_not_http_only",
+    "name": "Cookies not HTTP-Only",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-1004"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": [
+      "security_misconfiguration.http_cookies_not_http_only"
+    ]
+  },
+  {
+    "id": "misconfiguration.http_cookies_not_secure",
+    "name": "Cookies not Secure",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-614"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": [
+      "security_misconfiguration.http_cookies_not_secure"
+    ]
+  },
+  {
+    "id": "misconfiguration.http_cookies_same_site_none",
+    "name": "Cookies SameSite set to None",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-1275"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": [
+      "security_misconfiguration.http_cookies_same_site_none"
+    ]
+  },
+  {
+    "id": "misconfiguration.http_cookies_without_expires",
+    "name": "Cookies Expires not set",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-613"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": [
+      "security_misconfiguration.http_cookies_without_expires"
+    ]
+  },
+  {
+    "id": "misconfiguration.http_cookies_without_same_site",
+    "name": "Cookies SameSite not set",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-1275"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": [
+      "security_misconfiguration.http_cookies_without_same_site"
+    ]
+  },
+  {
+    "id": "misconfiguration.http_directory_listing",
+    "name": "Directory listing is enabled",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-548"
+    ],
+    "owasp": [
+      "API9:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_cache_control_authenticated",
+    "name": "Authenticated response is cacheable",
+    "severity": "medium",
+    "cvss_score": 6.3,
+    "cwe": [
+      "CWE-525"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_content_options_missing",
+    "name": "X-Content-Type-Options Header is missing",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-16"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_cors_missing",
+    "name": "CORS Headers are missing",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-942"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_cors_null_origin",
+    "name": "CORS accepts the null origin",
+    "severity": "high",
+    "cvss_score": 7.1,
+    "cwe": [
+      "CWE-942"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_cors_origin_reflection",
+    "name": "CORS reflects arbitrary origins",
+    "severity": "high",
+    "cvss_score": 7.1,
+    "cwe": [
+      "CWE-942"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_cors_weak_origin_matching",
+    "name": "CORS origin validation is weak",
+    "severity": "high",
+    "cvss_score": 7.1,
+    "cwe": [
+      "CWE-942"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_cors_wildcard",
+    "name": "CORS Allow-Origin Header is set to wildcard (*)",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-942"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_cors_wildcard_credentials",
+    "name": "CORS allows a wildcard origin with credentials",
+    "severity": "high",
+    "cvss_score": 7.1,
+    "cwe": [
+      "CWE-942"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_csp_frame_ancestors_missing",
+    "name": "CSP frame-ancestors policy is not set",
+    "severity": "medium",
+    "cvss_score": 5.1,
+    "cwe": [
+      "CWE-1021"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_csp_missing",
+    "name": "CSP Header is not set",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-1021"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_csp_unsafe_inline",
+    "name": "CSP allows unsafe-inline",
+    "severity": "medium",
+    "cvss_score": 5.1,
+    "cwe": [
+      "CWE-693"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_frame_options_missing",
+    "name": "X-Frame-Options Header is missing",
+    "severity": "medium",
+    "cvss_score": 5.1,
+    "cwe": [
+      "CWE-1021"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_hsts_max_age_too_short",
+    "name": "HSTS max-age is too short",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-16"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_hsts_missing",
+    "name": "HSTS Header is missing",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-16"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_permissions_policy_missing",
+    "name": "Permissions-Policy Header is not set",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-1021"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_referrer_policy",
+    "name": "Referrer-Policy Header is missing or unsafe",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_headers_version_disclosure",
+    "name": "Server version is disclosed",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-200"
+    ],
+    "owasp": [
+      "API7:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_method_override",
+    "name": "Possible HTTP Method Override detected",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-16"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_method_override_authentication_bypass",
+    "name": "Possible HTTP Method Override with authentication bypass detected",
+    "severity": "high",
+    "cvss_score": 8.8,
+    "cwe": [
+      "CWE-287"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_trace",
+    "name": "HTTP TRACE Method enabled",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-489"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_track",
+    "name": "HTTP TRACK Method enabled",
+    "severity": "info",
+    "cvss_score": 0,
+    "cwe": [
+      "CWE-489"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "misconfiguration.http_verbose_errors",
+    "name": "Verbose errors disclose internal details",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-209"
+    ],
+    "owasp": [
+      "API9:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.certificate_expired",
+    "name": "TLS Certificate Expired",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-298"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.certificate_hostname_mismatch",
+    "name": "TLS Certificate Hostname Mismatch",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-297"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.certificate_untrusted",
+    "name": "TLS Certificate Not Trusted",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-295"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.cipher_weak",
+    "name": "Weak TLS Cipher Suite Accepted",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-327"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.drown",
+    "name": "SSLv2 Enabled (DROWN, CVE-2016-0800)",
+    "severity": "high",
+    "cvss_score": 8.2,
+    "cwe": [
+      "CWE-327"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.forward_secrecy_missing",
+    "name": "TLS Forward Secrecy Missing or Weak",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-326"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.heartbleed",
+    "name": "Heartbleed (CVE-2014-0160)",
+    "severity": "high",
+    "cvss_score": 8.7,
+    "cwe": [
+      "CWE-125"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.http_accepted",
+    "name": "HTTP Accepted Without TLS",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-319"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.protocol_deprecated",
+    "name": "Deprecated TLS Protocol Version Accepted",
+    "severity": "medium",
+    "cvss_score": 6.9,
+    "cwe": [
+      "CWE-326"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  },
+  {
+    "id": "tls.robot",
+    "name": "RSA Padding Oracle (ROBOT)",
+    "severity": "high",
+    "cvss_score": 8.2,
+    "cwe": [
+      "CWE-203"
+    ],
+    "owasp": [
+      "API8:2023"
+    ],
+    "aliases": []
+  }
+]

@@ -1,6 +1,6 @@
 id: "discover.exposed_files"
 name: "Discoverable exposed files"
-description: ""
+description: "Configuration or other sensitive files are served by the API."
 tags: []
 depends_on: []
 findings: ["config-file-exposure"]

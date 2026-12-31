@@ -1,6 +1,6 @@
 id: "misconfiguration.http_cookies_not_http_only"
 name: "Cookies not HTTP-Only"
-description: ""
+description: "A cookie is set without HttpOnly, so scripts can read it."
 tags: []
 depends_on: ["misconfiguration.http_cookies_fetch"]
 findings: ["cookie-missing-httponly"]

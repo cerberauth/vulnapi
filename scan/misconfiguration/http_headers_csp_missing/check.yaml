@@ -1,6 +1,6 @@
 id: "misconfiguration.http_headers_csp_missing"
 name: "CSP Header is not set"
-description: ""
+description: "Responses carry no Content-Security-Policy."
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["missing-content-security-policy"]

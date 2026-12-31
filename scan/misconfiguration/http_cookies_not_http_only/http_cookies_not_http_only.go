@@ -6,6 +6,8 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/cerberauth/vulnapi/scan"
+
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
 	"github.com/cerberauth/vulnapi/findings"
@@ -41,3 +43,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 	}
 	return harnessx.Result{}, nil
 })
+
+func init() {
+	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "security_misconfiguration.http_cookies_not_http_only")
+}

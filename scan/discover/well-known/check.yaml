@@ -1,6 +1,6 @@
-id: "discover.well-known"
+id: "discover.well_known"
 name: "Discoverable well-known path"
-description: ""
+description: "The API answers at a path under /.well-known/, which can describe its configuration."
 tags: []
 depends_on: []
 findings: ["discoverable-well-known-path"]

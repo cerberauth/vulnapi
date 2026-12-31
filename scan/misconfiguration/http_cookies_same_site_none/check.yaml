@@ -1,6 +1,6 @@
 id: "misconfiguration.http_cookies_same_site_none"
 name: "Cookies SameSite set to None"
-description: ""
+description: "A cookie is set with SameSite=None, so it is sent with cross-site requests."
 tags: []
 depends_on: ["misconfiguration.http_cookies_fetch"]
 findings: ["cookie-weak-samesite"]
