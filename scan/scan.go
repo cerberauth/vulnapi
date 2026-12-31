@@ -333,7 +333,7 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 	)
 	metricsReporter := scanmetrics.New(ctx, scanmetrics.Config{
 		Checks:        slices.Collect(maps.Values(s.checks)),
-		CountFindings: countFindings,
+		CountFindings: s.countFindings,
 	})
 
 	target := s.target()
@@ -394,7 +394,10 @@ func (s *Scan) recordCheckRuns(ctx context.Context, checks []harnessx.Check) {
 // countFindings counts a vulnapi check's finding for scanmetrics: checks
 // report one *finding.Finding, or embedded checks observations, per
 // vulnerable operation.
-func countFindings(result harnessx.Result) (int, bool) {
+func (s *Scan) countFindings(result harnessx.Result) (int, bool) {
+	if s.internal[result.CheckID] {
+		return 0, true
+	}
 	findings := resultFindings(result)
 	if len(findings) > 0 {
 		return len(findings), true

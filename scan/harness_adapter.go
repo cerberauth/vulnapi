@@ -90,6 +90,9 @@ func (a *harnessxReporter) OnCheckComplete(result harnessx.Result) {
 			}
 		}
 		a.mu.Unlock()
+	} else if a.internal[result.CheckID] {
+		// what plumbing checks observe is only for the checks depending on them
+		return
 	} else if findings := resultFindings(result); len(findings) > 0 {
 		check := a.check(result.CheckID)
 
