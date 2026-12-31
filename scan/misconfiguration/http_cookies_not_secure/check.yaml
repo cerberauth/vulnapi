@@ -1,6 +1,6 @@
 id: "misconfiguration.http_cookies_not_secure"
 name: "Cookies not Secure"
-description: ""
+description: "A cookie is set without Secure, so it can be sent over plain HTTP."
 tags: []
 depends_on: ["misconfiguration.http_cookies_fetch"]
 findings: ["cookie-missing-secure"]

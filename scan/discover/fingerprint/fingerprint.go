@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/cerberauth/vulnapi/scan"
+
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
 	"github.com/cerberauth/vulnapi/findings"
@@ -173,3 +175,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 		Data:      data,
 	}}, nil
 })
+
+func init() {
+	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "discover.api", "discover.domain")
+}

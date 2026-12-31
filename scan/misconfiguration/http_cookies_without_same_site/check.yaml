@@ -1,6 +1,6 @@
 id: "misconfiguration.http_cookies_without_same_site"
 name: "Cookies SameSite not set"
-description: ""
+description: "A cookie is set without SameSite."
 tags: []
 depends_on: ["misconfiguration.http_cookies_fetch"]
 findings: ["cookie-weak-samesite"]

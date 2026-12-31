@@ -1,6 +1,6 @@
 id: "misconfiguration.http_method_override"
 name: "Possible HTTP Method Override detected"
-description: ""
+description: "A method override header or parameter changes the method the server applies."
 tags: []
 depends_on: []
 findings: ["http-method-override-accepted"]

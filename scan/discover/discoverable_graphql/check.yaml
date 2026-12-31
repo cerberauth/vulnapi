@@ -1,6 +1,6 @@
 id: "discover.graphql"
 name: "Discoverable GraphQL Path"
-description: ""
+description: "A GraphQL endpoint answers at a common path, so anyone can find it."
 tags: []
 depends_on: []
 findings: ["discoverable-graphql-endpoint"]

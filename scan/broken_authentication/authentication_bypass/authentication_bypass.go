@@ -60,5 +60,5 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 )
 
 func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "broken_authentication.authentication_bypass")
+	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "generic.accept_unauthenticated_operation")
 }

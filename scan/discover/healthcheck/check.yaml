@@ -1,6 +1,6 @@
 id: "discover.healthcheck"
 name: "Discoverable healthcheck endpoint"
-description: ""
+description: "A healthcheck endpoint answers at a common path."
 tags: []
 depends_on: []
 findings: ["discoverable-healthcheck-endpoint"]

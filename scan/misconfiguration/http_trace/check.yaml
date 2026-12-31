@@ -1,6 +1,6 @@
 id: "misconfiguration.http_trace"
 name: "HTTP TRACE Method enabled"
-description: ""
+description: "The server answers TRACE requests, echoing them back."
 tags: []
 depends_on: []
 findings: ["http-trace-track"]

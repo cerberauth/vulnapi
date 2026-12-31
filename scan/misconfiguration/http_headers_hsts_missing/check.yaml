@@ -1,6 +1,6 @@
 id: "misconfiguration.http_headers_hsts_missing"
 name: "HSTS Header is missing"
-description: ""
+description: "Responses lack Strict-Transport-Security, so clients may connect over plain HTTP."
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["missing-hsts"]

@@ -1,6 +1,6 @@
 id: "misconfiguration.http_headers_frame_options_missing"
 name: "X-Frame-Options Header is missing"
-description: ""
+description: "Responses lack X-Frame-Options, so they can be framed by other sites."
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["clickjacking-protection-missing"]

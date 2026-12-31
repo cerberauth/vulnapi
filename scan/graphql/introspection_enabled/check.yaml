@@ -1,6 +1,6 @@
 id: "graphql.introspection_enabled"
 name: "GraphQL Introspection enabled"
-description: ""
+description: "The GraphQL endpoint answers introspection queries, disclosing its whole schema."
 tags: []
 depends_on: []
 findings: ["graphql-introspection"]

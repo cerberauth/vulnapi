@@ -1,6 +1,6 @@
 id: "misconfiguration.http_headers_csp_frame_ancestors_missing"
 name: "CSP frame-ancestors policy is not set"
-description: ""
+description: "The Content-Security-Policy does not restrict who can frame responses."
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["clickjacking-protection-missing"]

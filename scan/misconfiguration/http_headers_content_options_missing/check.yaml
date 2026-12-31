@@ -1,6 +1,6 @@
 id: "misconfiguration.http_headers_content_options_missing"
 name: "X-Content-Type-Options Header is missing"
-description: ""
+description: "Responses lack X-Content-Type-Options: nosniff, so clients may guess their content type."
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["missing-x-content-type-options"]

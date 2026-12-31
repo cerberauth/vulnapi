@@ -1,6 +1,6 @@
 id: "discover.discoverable_openapi"
 name: "Discoverable OpenAPI Path"
-description: ""
+description: "An OpenAPI document is served at a common path, describing the API to anyone."
 tags: []
 depends_on: []
 findings: ["discoverable-openapi"]
