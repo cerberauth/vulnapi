@@ -92,3 +92,31 @@ func TestScanCommandsReturnErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenAPIScanLoaderFlags(t *testing.T) {
+	url := newServer(t)
+	document := filepath.Join(t.TempDir(), "openapi.yaml")
+	require.NoError(t, os.WriteFile(document, []byte(`openapi: "3.0.3"
+servers: [{url: "`+url+`/a"}, {url: "`+url+`/b"}]
+paths:
+  /:
+    get:
+      responses:
+        "200": {description: ok}
+`), 0o600))
+	openAPI := []string{"openapi", document, "--token-stdin=false"}
+
+	target, err := execute(t, append(openAPI, "--server-index", "1", "--seed", "7", "--include-optional-params", "--allow-external-refs")...)
+	require.NoError(t, err)
+	assert.Contains(t, target, url+"/b")
+
+	target, err = execute(t, openAPI...)
+	require.NoError(t, err)
+	assert.Contains(t, target, url+"/a")
+
+	_, err = execute(t, append(openAPI, "--strict-spec")...)
+	assert.ErrorContains(t, err, "invalid OpenAPI document")
+
+	_, err = execute(t, append(openAPI, "--server-index", "2")...)
+	assert.ErrorContains(t, err, "out of range")
+}

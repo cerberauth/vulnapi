@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"mime"
 	"net/url"
@@ -16,6 +17,16 @@ import (
 )
 
 const maximumDepth = 4
+
+// generator builds the example values of a document from a seeded source, so
+// that the same seed gives the same requests.
+type generator struct {
+	faker *gofakeit.Faker
+}
+
+func newGenerator(seed uint64) generator {
+	return generator{faker: gofakeit.New(seed)}
+}
 
 const formURLEncodedMediaType = "application/x-www-form-urlencoded"
 
@@ -64,11 +75,11 @@ func formatValue(value interface{}, format string) string {
 	}
 }
 
-func getParameterValue(param *openapi3.Parameter) string {
+func (g generator) getParameterValue(param *openapi3.Parameter) string {
 	if param.Schema == nil || param.Schema.Value == nil {
 		return ""
 	}
-	return formatValue(getSchemaValue(param.Schema.Value, 0), param.Schema.Value.Format)
+	return formatValue(g.getSchemaValue(param.Schema.Value, 0), param.Schema.Value.Format)
 }
 
 func marshalJSON(value interface{}) ([]byte, error) {
@@ -119,7 +130,7 @@ func encodeRequestBody(mediaType string, value interface{}) ([]byte, error) {
 	}
 }
 
-func getRequestBodyValue(requestBody *openapi3.RequestBody) (*bytes.Buffer, string, error) {
+func (g generator) getRequestBodyValue(requestBody *openapi3.RequestBody) (*bytes.Buffer, string, error) {
 	if requestBody == nil || requestBody.Content == nil {
 		return nil, "", nil
 	}
@@ -146,7 +157,7 @@ func getRequestBodyValue(requestBody *openapi3.RequestBody) (*bytes.Buffer, stri
 
 	contentType := mediaTypes[0]
 	mediaType, _, _ := mime.ParseMediaType(contentType)
-	body, err := encodeRequestBody(mediaType, getSchemaValue(requestBody.Content[contentType].Schema.Value, 0))
+	body, err := encodeRequestBody(mediaType, g.getSchemaValue(requestBody.Content[contentType].Schema.Value, 0))
 	if err != nil {
 		return nil, "", err
 	}
@@ -207,12 +218,12 @@ func normalizeNumber(value interface{}, integer bool) (interface{}, bool) {
 	return int64(f), true
 }
 
-func parseSchemaExample(schema *openapi3.Schema) (interface{}, error) {
+func (g generator) parseSchemaExample(schema *openapi3.Schema) (interface{}, error) {
 	var example interface{}
 	if schema.Example != nil {
 		example = schema.Example
 	} else if len(schema.Enum) > 0 {
-		example = schema.Enum[gofakeit.Number(0, len(schema.Enum)-1)]
+		example = schema.Enum[g.faker.Number(0, len(schema.Enum)-1)]
 	}
 	if example == nil {
 		return nil, nil
@@ -250,12 +261,12 @@ func isObjectSchema(schema *openapi3.Schema) bool {
 	return schema.Type.Is("object") || (schema.Type == nil && len(schema.Properties) > 0)
 }
 
-func getSchemaValue(schema *openapi3.Schema, depth int) interface{} {
+func (g generator) getSchemaValue(schema *openapi3.Schema, depth int) interface{} {
 	if schema == nil {
 		return nil
 	}
 
-	example, err := parseSchemaExample(schema)
+	example, err := g.parseSchemaExample(schema)
 	if err == nil && example != nil {
 		return example
 	}
@@ -268,7 +279,7 @@ func getSchemaValue(schema *openapi3.Schema, depth int) interface{} {
 			if subSchema == nil || depth > maximumDepth {
 				continue
 			}
-			subValue := getSchemaValue(subSchema.Value, depth+1)
+			subValue := g.getSchemaValue(subSchema.Value, depth+1)
 			if subObject, ok := subValue.(map[string]interface{}); ok {
 				for key, v := range subObject {
 					object[key] = v
@@ -278,7 +289,7 @@ func getSchemaValue(schema *openapi3.Schema, depth int) interface{} {
 			}
 		}
 		if isObjectSchema(schema) {
-			for key, v := range getObjectValue(schema, depth) {
+			for key, v := range g.getObjectValue(schema, depth) {
 				object[key] = v
 			}
 		}
@@ -289,67 +300,69 @@ func getSchemaValue(schema *openapi3.Schema, depth int) interface{} {
 	}
 	for _, alternatives := range []openapi3.SchemaRefs{schema.OneOf, schema.AnyOf} {
 		if len(alternatives) > 0 && alternatives[0] != nil && depth <= maximumDepth {
-			return getSchemaValue(alternatives[0].Value, depth+1)
+			return g.getSchemaValue(alternatives[0].Value, depth+1)
 		}
 	}
 
 	// if there is no example generate random param
 	switch {
 	case schema.Type.Is("number"):
-		return gofakeit.Float64()
+		return g.faker.Float64()
 	case schema.Type.Is("integer"):
-		return gofakeit.Int64()
+		return g.faker.Int64()
 	case schema.Type.Is("boolean"):
-		return gofakeit.Bool()
+		return g.faker.Bool()
 	case schema.Type.Is("array"):
 		if depth > maximumDepth || schema.Items == nil || schema.Items.Value == nil {
 			return []interface{}{}
 		}
-		return []interface{}{getSchemaValue(schema.Items.Value, depth+1)}
+		return []interface{}{g.getSchemaValue(schema.Items.Value, depth+1)}
 	case isObjectSchema(schema):
-		return getObjectValue(schema, depth)
+		return g.getObjectValue(schema, depth)
 	case schema.Type.Is("string"):
 		switch schema.Format {
 		case "date":
-			return gofakeit.Date().Format("2006-01-02")
+			return g.faker.Date().Format("2006-01-02")
 		case "date-time":
-			return gofakeit.Date().Format("2006-01-02T15:04:05Z")
+			return g.faker.Date().Format("2006-01-02T15:04:05Z")
 		case "password":
-			return gofakeit.Password(true, true, true, true, false, 10)
+			return g.faker.Password(true, true, true, true, false, 10)
 		case "byte":
-			return gofakeit.LetterN(10)
+			return g.faker.LetterN(10)
 		case "binary":
-			return gofakeit.LetterN(10)
+			return g.faker.LetterN(10)
 		case "email":
-			return gofakeit.Email()
+			return g.faker.Email()
 		case "uuid":
-			return gofakeit.UUID()
+			return g.faker.UUID()
 		case "uri":
-			return gofakeit.URL()
+			return g.faker.URL()
 		case "hostname":
-			return gofakeit.DomainName()
+			return g.faker.DomainName()
 		case "ipv4":
-			return gofakeit.IPv4Address()
+			return g.faker.IPv4Address()
 		case "ipv6":
-			return gofakeit.IPv6Address()
+			return g.faker.IPv6Address()
 		default:
-			return gofakeit.Word()
+			return g.faker.Word()
 		}
 	}
 
 	return ""
 }
 
-func getObjectValue(schema *openapi3.Schema, depth int) map[string]interface{} {
+func (g generator) getObjectValue(schema *openapi3.Schema, depth int) map[string]interface{} {
 	object := map[string]interface{}{}
 	if depth > maximumDepth {
 		return object
 	}
-	for key, value := range schema.Properties {
+	// sorted, as the order values are drawn in makes them
+	for _, key := range slices.Sorted(maps.Keys(schema.Properties)) {
+		value := schema.Properties[key]
 		if value == nil || value.Value == nil {
 			continue
 		}
-		object[key] = getSchemaValue(value.Value, depth+1)
+		object[key] = g.getSchemaValue(value.Value, depth+1)
 	}
 	return object
 }

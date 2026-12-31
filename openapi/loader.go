@@ -9,18 +9,30 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
-func newLoader(ctx context.Context) *openapi3.Loader {
-	loader := openapi3.Loader{
+// LoadOption configures how a document is loaded.
+type LoadOption func(*openapi3.Loader)
+
+// WithExternalRefs resolves $ref pointing to other files or URLs. A document
+// can then make the scanner read local files: only allow it for trusted ones.
+func WithExternalRefs() LoadOption {
+	return func(loader *openapi3.Loader) { loader.IsExternalRefsAllowed = true }
+}
+
+func newLoader(ctx context.Context, options ...LoadOption) *openapi3.Loader {
+	loader := &openapi3.Loader{
 		Context: ctx,
 
 		IsExternalRefsAllowed: false,
 	}
+	for _, option := range options {
+		option(loader)
+	}
 
-	return &loader
+	return loader
 }
 
-func LoadFromData(ctx context.Context, data []byte) (*OpenAPI, error) {
-	doc, err := newLoader(ctx).LoadFromData(data)
+func LoadFromData(ctx context.Context, data []byte, options ...LoadOption) (*OpenAPI, error) {
+	doc, err := newLoader(ctx, options...).LoadFromData(data)
 	if err != nil {
 		return nil, err
 	}
@@ -28,13 +40,13 @@ func LoadFromData(ctx context.Context, data []byte) (*OpenAPI, error) {
 	return NewOpenAPI(doc), nil
 }
 
-func LoadOpenAPI(ctx context.Context, urlOrPath string) (*OpenAPI, error) {
+func LoadOpenAPI(ctx context.Context, urlOrPath string, options ...LoadOption) (*OpenAPI, error) {
 	if urlOrPath == "" {
 		return nil, errors.New("url or path must not be empty")
 	}
 
 	if uri, urlerr := url.Parse(urlOrPath); urlerr == nil && uri.Hostname() != "" {
-		doc, err := newLoader(ctx).LoadFromURI(uri)
+		doc, err := newLoader(ctx, options...).LoadFromURI(uri)
 		if err != nil {
 			return nil, err
 		}
@@ -57,7 +69,7 @@ func LoadOpenAPI(ctx context.Context, urlOrPath string) (*OpenAPI, error) {
 		return nil, err
 	}
 
-	doc, err := newLoader(ctx).LoadFromDataWithPath(data, &url.URL{Path: urlOrPath})
+	doc, err := newLoader(ctx, options...).LoadFromDataWithPath(data, &url.URL{Path: urlOrPath})
 	if err != nil {
 		return nil, err
 	}

@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
@@ -89,6 +90,14 @@ func applyIdentities(ctx context.Context, cfg *config.Config, doc *openapi.OpenA
 	return nil
 }
 
+func serverList(servers []string) string {
+	entries := make([]string, len(servers))
+	for i, server := range servers {
+		entries[i] = fmt.Sprintf("%d=%s", i, server)
+	}
+	return strings.Join(entries, ", ")
+}
+
 func securitySchemeNames(doc *openapi.OpenAPI) []string {
 	if doc.Doc.Components == nil {
 		return nil
@@ -101,6 +110,11 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 		securitySchemesValueArg map[string]string
 		tokenStdin              bool
 		serverUrl               string
+		serverIndex             int
+		strictSpec              bool
+		includeOptionalParams   bool
+		seed                    uint64
+		allowExternalRefs       bool
 	)
 
 	var options *internalCmd.Options
@@ -125,10 +139,17 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 				return err
 			}
 
-			doc, err := openapi.LoadOpenAPI(ctx, openapiUrlOrPath)
+			var loadOptions []openapi.LoadOption
+			if allowExternalRefs {
+				loadOptions = append(loadOptions, openapi.WithExternalRefs())
+			}
+			doc, err := openapi.LoadOpenAPI(ctx, openapiUrlOrPath, loadOptions...)
 			if err != nil {
 				return telemetryx.Reason(err, "error-loading-openapi")
 			}
+
+			doc.IncludeOptionalParams = includeOptionalParams
+			doc.SetSeed(seed)
 
 			if serverUrl == "" && target != nil {
 				serverUrl = target.Server
@@ -142,6 +163,12 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 					baseUrl.Path = "/"
 				}
 				doc.SetBaseUrl(baseUrl)
+			} else if cmd.Flags().Changed("server-index") {
+				if err := doc.SetServerIndex(serverIndex); err != nil {
+					return telemetryx.Reason(err, "invalid-server-index")
+				}
+			} else if servers := doc.Servers(); len(servers) > 1 && doc.BaseUrl() != nil {
+				cmd.PrintErrf("Note: scanning %s, select another server with --server-index: %s\n", doc.BaseUrl(), serverList(servers))
 			}
 
 			if err := doc.Validate(ctx); err != nil {
@@ -166,6 +193,13 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 
 			return internalCmd.RunScan(cmd, options, func(ctx context.Context, client *request.Client) ([]*scan.Scan, error) {
 				doc.Logger = options.Logger
+				if err := doc.ValidateSpec(ctx); err != nil {
+					if strictSpec {
+						return nil, telemetryx.Reason(fmt.Errorf("invalid OpenAPI document: %w", err), "invalid-openapi")
+					}
+					doc.Logger.Warn("the OpenAPI document is not valid, scanning it anyway", "error", err)
+				}
+				doc.Logger.Info("generating values", "seed", doc.Seed())
 				credentials, err := internalCmd.ApplyAuthFlags(cmd, client)
 				if err != nil {
 					return nil, telemetryx.Reason(err, "invalid-auth-flags")
@@ -223,5 +257,10 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 	scanCmd.Flags().StringToStringVarP(&securitySchemesValueArg, "security-schemes", "", nil, "Value for each security scheme: a token, an API key, or user:password for HTTP Basic")
 	scanCmd.Flags().BoolVar(&tokenStdin, "token-stdin", false, "Read the default security scheme token from stdin")
 	scanCmd.Flags().StringVar(&serverUrl, "server-url", "", "Base URL of the API, overriding the servers of the OpenAPI document")
+	scanCmd.Flags().IntVar(&serverIndex, "server-index", 0, "Index of the server of the OpenAPI document to scan, from 0")
+	scanCmd.Flags().BoolVar(&strictSpec, "strict-spec", false, "Fail when the OpenAPI document is not valid")
+	scanCmd.Flags().BoolVar(&includeOptionalParams, "include-optional-params", false, "Also send the optional parameters")
+	scanCmd.Flags().Uint64Var(&seed, "seed", 0, "Seed of the generated values, to send the same requests again (random when 0, shown with --verbose)")
+	scanCmd.Flags().BoolVar(&allowExternalRefs, "allow-external-refs", false, "Resolve $ref to other files and URLs, for trusted documents")
 	return scanCmd
 }

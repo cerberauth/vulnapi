@@ -137,13 +137,13 @@ func mergeParameters(pathParams openapi3.Parameters, operationParams openapi3.Pa
 	return params
 }
 
-func GetOperationPath(p string, params openapi3.Parameters) (string, error) {
+func (g generator) getOperationPath(p string, params openapi3.Parameters) (string, error) {
 	subs := map[string]interface{}{}
 	for _, v := range params {
 		if v == nil || v.Value == nil || v.Value.In != "path" || v.Value.Schema == nil {
 			continue
 		}
-		subs[v.Value.Name] = getSchemaValue(v.Value.Schema.Value, 0)
+		subs[v.Value.Name] = g.getSchemaValue(v.Value.Schema.Value, 0)
 	}
 
 	return stduritemplate.Expand(p, subs)
@@ -167,6 +167,8 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 	start := time.Now()
 	baseUrl := openapi.BaseUrl()
 
+	gen := newGenerator(openapi.Seed())
+
 	// sort paths and methods so the operation order, and so the scan target
 	// and the reachability check made on the first operation, are stable
 	pathItems := openapi.Doc.Paths.Map()
@@ -181,7 +183,7 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 			methodLabel := telemetryx.Vocab(method, httpMethods...)
 
 			params := mergeParameters(p.Parameters, o.Parameters)
-			operationPath, err := GetOperationPath(docPath, params)
+			operationPath, err := gen.getOperationPath(docPath, params)
 			if err != nil {
 				return nil, telemetryx.Reason(err, "invalid-operation-path")
 			}
@@ -196,15 +198,15 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 			query := operationUrl.Query()
 			var optional []operation.Parameter
 			for _, h := range params {
-				if !h.Value.Required {
-					if h.Value.In != "path" {
-						optional = append(optional, operation.Parameter{In: h.Value.In, Name: h.Value.Name, Value: getParameterValue(h.Value)})
-					}
+				if !h.Value.Required && h.Value.In == "path" {
 					continue
 				}
-
 				name := h.Value.Name
-				value := getParameterValue(h.Value)
+				value := gen.getParameterValue(h.Value)
+				if !h.Value.Required && !openapi.IncludeOptionalParams {
+					optional = append(optional, operation.Parameter{In: h.Value.In, Name: name, Value: value})
+					continue
+				}
 
 				switch h.Value.In {
 				case "query":
@@ -233,7 +235,7 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 			var body *bytes.Buffer
 			var mediaType string
 			if o.RequestBody != nil {
-				body, mediaType, _ = getRequestBodyValue(o.RequestBody.Value)
+				body, mediaType, _ = gen.getRequestBodyValue(o.RequestBody.Value)
 			}
 			if body != nil && mediaType != "" {
 				header.Set("Content-Type", mediaType)
