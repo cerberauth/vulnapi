@@ -15,7 +15,7 @@ func NewJWTCmd() (cmd *cobra.Command) {
 	rootCmd := &cobra.Command{
 		Use:        "jwt",
 		Short:      "[DEPRECATED] Use jwtop instead",
-		Deprecated: "jwt token generation has moved to jwtop; see https://www.cerberauth.com/docs/jwtop/installation/",
+		Deprecated: "jwt token generation has moved to jwtop; see https://www.cerberauth.com/docs/jwtop/installation/. The command is removed in v0.14.0",
 	}
 
 	generateCmd := &cobra.Command{

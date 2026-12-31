@@ -2,7 +2,6 @@ package discover
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
@@ -35,12 +34,12 @@ func NewDomainCmd() (domainCmd *cobra.Command) {
 				}
 				client = client.WithHeader(headers).WithCookies(cookies)
 
-				fmt.Printf("Discovering APIs for %s\n", domain)
+				cmd.PrintErrf("Discovering APIs for %s\n", domain)
 				scans, err := scenario.NewDiscoverDomainsScan(ctx, harnessx.New(), domain, client, options.ScanOptions())
 				if err != nil {
 					return nil, telemetryx.Reason(err, "invalid-scan")
 				}
-				fmt.Printf("Found %d Domains\n", len(scans))
+				cmd.PrintErrf("Found %d Domains\n", len(scans))
 				return scans, nil
 			})
 		}),

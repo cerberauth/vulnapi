@@ -139,6 +139,16 @@ Advice: There are some low-risk issues. It's advised to take a look.
 
 In this example, each line represents a detected vulnerability, severity level (critical), vulnerability type, affected operation (GET http://localhost:8080/), and a description of the vulnerability.
 
+## Exit Status
+
+| Status | Meaning |
+|--------|---------|
+| `0` | No finding at or above the `--fail-on` level |
+| `1` | Findings at or above the `--fail-on` level (by default CVSS 1; any finding when checks are selected with `--scans` or `--only-scans-above-threshold`) |
+| `2` | The scan could not run, or checks errored and `--fail-on-error` is set |
+
+`--min-severity` narrows what the terminal shows, without changing the exit status nor the report files.
+
 ## Vulnerabilities Detected
 
 All the vulnerabilities detected by the project are listed at this URL: [API Vulnerabilities Detected](https://www.cerberauth.com/docs/vulnapi/vulnerabilities?utm_source=github&utm_medium=readme).

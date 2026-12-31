@@ -24,6 +24,5 @@ func resolveOptions(cmd *cobra.Command, options *internalCmd.Options) error {
 	if err := options.Resolve(cmd); err != nil {
 		return telemetryx.Reason(err, "invalid-configuration")
 	}
-	options.ExitOnFindings = true
 	return nil
 }

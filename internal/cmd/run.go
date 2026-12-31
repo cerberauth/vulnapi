@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -28,8 +27,8 @@ func RunE(run func(cmd *cobra.Command, args []string) error) func(cmd *cobra.Com
 	}
 }
 
-// RunScan runs the scans build returns and writes one report for them. When
-// options.ExitOnFindings is set, it exits with status 1 on findings.
+// RunScan runs the scans build returns, writes one report for them and exits
+// with its ExitCode.
 func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 	ctx := cmd.Context()
 
@@ -56,7 +55,7 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 	var unknownScans []string
 	for _, s := range scans {
 		if len(scans) > 1 {
-			fmt.Printf("\nScanning %s\n", s.Operations[0].URL.String())
+			cmd.PrintErrf("\nScanning %s\n", s.Operations[0].URL.String())
 		}
 		ApplyIntrusiveFlags(cmd, s.ScanOptions)
 		s.Callback, s.CallbackWait = callback.Callback, callback.CallbackWait
@@ -78,9 +77,7 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 		return telemetryx.Reason(err, "error-printing-report")
 	}
 
-	if options.ExitOnFindings {
-		ExitIfFindings(cmd, report, options)
-	}
+	ExitIfFindings(cmd, report, options)
 	return nil
 }
 
