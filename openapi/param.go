@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"maps"
 	"math"
-	"mime"
-	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,8 +25,6 @@ type generator struct {
 func newGenerator(seed uint64) generator {
 	return generator{faker: gofakeit.New(seed)}
 }
-
-const formURLEncodedMediaType = "application/x-www-form-urlencoded"
 
 const (
 	FloatParamType   = "float"
@@ -92,76 +88,31 @@ func marshalJSON(value interface{}) ([]byte, error) {
 	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
 
-func isJSONMediaType(mediaType string) bool {
-	return mediaType == "application/json" || (strings.HasPrefix(mediaType, "application/") && strings.HasSuffix(mediaType, "+json"))
-}
-
-// mediaTypePriority orders the request body media types vulnapi can
-// generate; unsupported media types return -1.
-func mediaTypePriority(mediaType string) int {
-	switch {
-	case mediaType == "application/json":
-		return 0
-	case isJSONMediaType(mediaType):
-		return 1
-	case mediaType == formURLEncodedMediaType:
-		return 2
-	case mediaType == "text/plain":
-		return 3
-	default:
-		return -1
-	}
-}
-
-func encodeRequestBody(mediaType string, value interface{}) ([]byte, error) {
-	switch {
-	case isJSONMediaType(mediaType):
-		return marshalJSON(value)
-	case mediaType == formURLEncodedMediaType:
-		form := url.Values{}
-		if object, ok := value.(map[string]interface{}); ok {
-			for key, v := range object {
-				form.Set(key, formatValue(v, ""))
-			}
-		}
-		return []byte(form.Encode()), nil
-	default:
-		return []byte(formatValue(value, "")), nil
-	}
-}
-
-func (g generator) getRequestBodyValue(requestBody *openapi3.RequestBody) (*bytes.Buffer, string, error) {
-	if requestBody == nil || requestBody.Content == nil {
+// getRequestBodyValue builds the body of requestBody and its content type,
+// using the preferred media type when the operation offers it. It returns an
+// error when none of the media types of the operation can be generated.
+func (g generator) getRequestBodyValue(requestBody *openapi3.RequestBody, preferred string) (*bytes.Buffer, string, error) {
+	if requestBody == nil || len(requestBody.Content) == 0 {
 		return nil, "", nil
 	}
 
-	var mediaTypes []string
-	for contentType, mediaTypeValue := range requestBody.Content {
-		mediaType, _, err := mime.ParseMediaType(contentType)
-		if err != nil || mediaTypeValue == nil || mediaTypeValue.Schema == nil || mediaTypeValue.Schema.Value == nil || mediaTypePriority(mediaType) < 0 {
-			continue
-		}
-		mediaTypes = append(mediaTypes, contentType)
-	}
-	if len(mediaTypes) == 0 {
+	supported, _ := bodyMediaTypes(requestBody, preferred)
+	if len(supported) == 0 {
 		return nil, "", NewErrNoSupportedBodyMediaType()
 	}
-	slices.SortFunc(mediaTypes, func(a, b string) int {
-		ma, _, _ := mime.ParseMediaType(a)
-		mb, _, _ := mime.ParseMediaType(b)
-		if pa, pb := mediaTypePriority(ma), mediaTypePriority(mb); pa != pb {
-			return pa - pb
+	for _, contentType := range supported {
+		content := requestBody.Content[contentType]
+		if content == nil || content.Schema == nil || content.Schema.Value == nil {
+			continue
 		}
-		return strings.Compare(a, b)
-	})
-
-	contentType := mediaTypes[0]
-	mediaType, _, _ := mime.ParseMediaType(contentType)
-	body, err := encodeRequestBody(mediaType, g.getSchemaValue(requestBody.Content[contentType].Schema.Value, 0))
-	if err != nil {
-		return nil, "", err
+		body, sentContentType, err := g.encodeRequestBody(contentType, content, g.getSchemaValue(content.Schema.Value, 0))
+		if err != nil {
+			return nil, "", err
+		}
+		return bytes.NewBuffer(body), sentContentType, nil
 	}
-	return bytes.NewBuffer(body), contentType, nil
+	// without a schema there is nothing to send
+	return nil, "", nil
 }
 
 // normalizeNumber converts the numeric types an example can be decoded as
@@ -329,7 +280,7 @@ func (g generator) getSchemaValue(schema *openapi3.Schema, depth int) interface{
 			return g.faker.Password(true, true, true, true, false, 10)
 		case "byte":
 			return g.faker.LetterN(10)
-		case "binary":
+		case binaryName:
 			return g.faker.LetterN(10)
 		case "email":
 			return g.faker.Email()

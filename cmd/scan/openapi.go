@@ -115,6 +115,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 		includeOptionalParams   bool
 		seed                    uint64
 		allowExternalRefs       bool
+		preferMediaType         string
 	)
 
 	var options *internalCmd.Options
@@ -149,6 +150,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 			}
 
 			doc.IncludeOptionalParams = includeOptionalParams
+			doc.PreferredMediaType = preferMediaType
 			doc.SetSeed(seed)
 
 			if serverUrl == "" && target != nil {
@@ -262,5 +264,6 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 	scanCmd.Flags().BoolVar(&includeOptionalParams, "include-optional-params", false, "Also send the optional parameters")
 	scanCmd.Flags().Uint64Var(&seed, "seed", 0, "Seed of the generated values, to send the same requests again (random when 0, shown with --verbose)")
 	scanCmd.Flags().BoolVar(&allowExternalRefs, "allow-external-refs", false, "Resolve $ref to other files and URLs, for trusted documents")
+	scanCmd.Flags().StringVar(&preferMediaType, "prefer-media-type", "", "Request body media type to send when an operation offers it, e.g. application/xml")
 	return scanCmd
 }

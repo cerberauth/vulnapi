@@ -78,6 +78,8 @@ echo "[JWT_TOKEN]" | vulnapi scan openapi [PATH_OR_URL_TO_OPENAPI_FILE] --token-
 Replace [PATH_OR_URL_TO_OPENAPI_FILE] with the path or the URL to the OpenAPI contract JSON file and [JWT_TOKEN] with the JWT token to use for authentication.
 `--server-index` selects one of the servers of the document, `--include-optional-params` also sends the optional parameters, `--seed` repeats the generated values of a previous run (shown with `--verbose`), `--strict-spec` fails on an invalid document and `--allow-external-refs` resolves `$ref` to other files.
 
+Request bodies are generated as JSON, form URL encoded, multipart, XML or plain text, in that order of preference; `--prefer-media-type` picks another one an operation offers. Operations accepting none of them are skipped.
+
 ### Using a Configuration File
 
 Describe the scan in a `vulnapi.yaml` file, then run `vulnapi scan`:

@@ -74,6 +74,10 @@ type ScanOptions struct {
 	// Logger receives the outcome of each check, discarded when nil.
 	Logger *slog.Logger
 
+	// SkippedOperations counts the operations of the target left out of the
+	// scan, reported as skipped in its coverage.
+	SkippedOperations int
+
 	// Title names the report (e.g. "cURL Scan", "OpenAPI Scan"). Defaults to
 	// "Scan" when empty.
 	Title string
@@ -253,6 +257,7 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 		checks:      s.checks,
 		internal:    s.internal,
 		operations:  s.Operations,
+		skipped:     s.SkippedOperations,
 		callback:    scanCallback,
 	}
 

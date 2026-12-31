@@ -49,7 +49,7 @@ func mediaTypeLabel(mediaType string) string {
 	case mt == "multipart/form-data":
 		return "multipart"
 	case mt == "application/octet-stream":
-		return "binary"
+		return binaryName
 	case strings.HasPrefix(mt, "text/"):
 		return "text"
 	default:
@@ -168,6 +168,7 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 	baseUrl := openapi.BaseUrl()
 
 	gen := newGenerator(openapi.Seed())
+	openapi.skipped = nil
 
 	// sort paths and methods so the operation order, and so the scan target
 	// and the reachability check made on the first operation, are stable
@@ -234,8 +235,12 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 
 			var body *bytes.Buffer
 			var mediaType string
-			if o.RequestBody != nil {
-				body, mediaType, _ = gen.getRequestBodyValue(o.RequestBody.Value)
+			if o.RequestBody != nil && o.RequestBody.Value != nil {
+				body, mediaType, err = gen.getRequestBodyValue(o.RequestBody.Value, openapi.PreferredMediaType)
+				if err != nil {
+					openapi.skip(method, docPath, o.RequestBody.Value, err)
+					continue
+				}
 			}
 			if body != nil && mediaType != "" {
 				header.Set("Content-Type", mediaType)
@@ -281,4 +286,17 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 
 	loadDuration.Record(ctx, time.Since(start))
 	return operations, nil
+}
+
+// skip records that an operation cannot be built and is left out of the scan.
+func (openapi *OpenAPI) skip(method string, docPath string, requestBody *openapi3.RequestBody, cause error) {
+	_, mediaTypes := bodyMediaTypes(requestBody, "")
+	skipped := SkippedOperation{Method: method, Path: docPath, Reason: cause.Error()}
+	if len(mediaTypes) > 0 {
+		skipped.Reason += ": " + strings.Join(mediaTypes, ", ")
+	}
+	openapi.skipped = append(openapi.skipped, skipped)
+	if openapi.Logger != nil {
+		openapi.Logger.Warn("skipping operation", "operation", method+" "+docPath, "reason", skipped.Reason)
+	}
 }
