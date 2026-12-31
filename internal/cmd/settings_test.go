@@ -39,19 +39,25 @@ func writeConfig(t *testing.T, dir, name, content string) string {
 	return path
 }
 
-func newSettingsCmd(t *testing.T, args ...string) *cobra.Command {
+func newSettingsCmd(t *testing.T, args ...string) (*cobra.Command, *cmd.Options) {
 	t.Helper()
-	t.Cleanup(cmd.ClearValues)
 	c := &cobra.Command{Use: "test", Run: func(*cobra.Command, []string) {}}
 	cmd.AddConfigFlags(c.Flags())
-	cmd.AddCommonArgs(c)
+	cmd.RegisterClientFlags(c)
+	options := cmd.RegisterFlags(c)
 	require.NoError(t, c.ParseFlags(args))
-	return c
+	return c, options
+}
+
+func resolveSettings(t *testing.T, args ...string) (*cobra.Command, *cmd.Options, error) {
+	t.Helper()
+	c, options := newSettingsCmd(t, args...)
+	return c, options, options.Resolve(c)
 }
 
 func TestResolveScanSettings_NoConfig(t *testing.T) {
 	t.Chdir(t.TempDir())
-	settings, err := cmd.ResolveScanSettings(newSettingsCmd(t, "--scans", "jwt.alg_none"))
+	_, settings, err := resolveSettings(t, "--scans", "jwt.alg_none")
 	require.NoError(t, err)
 
 	assert.Nil(t, settings.Config)
@@ -62,8 +68,7 @@ func TestResolveScanSettings_NoConfig(t *testing.T) {
 
 func TestResolveScanSettings_FileOnly(t *testing.T) {
 	path := writeConfig(t, t.TempDir(), "custom.yaml", settingsConfig)
-	c := newSettingsCmd(t, "--config", path)
-	settings, err := cmd.ResolveScanSettings(c)
+	c, settings, err := resolveSettings(t, "--config", path)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{"jwt"}, settings.IncludeScans)
@@ -71,7 +76,6 @@ func TestResolveScanSettings_FileOnly(t *testing.T) {
 	assert.True(t, settings.ScansFromConfig)
 	assert.True(t, settings.AllowUnsafeMethods)
 	assert.Equal(t, float64(7), settings.SeverityThreshold)
-	assert.Equal(t, float64(7), cmd.GetSeverityThreshold())
 	assert.Equal(t, []string{"/internal/**"}, settings.Operations.ExcludePaths)
 	assert.False(t, settings.ScansFiltered(c))
 	assert.True(t, settings.ScanOptions().SkipUnknownScans)
@@ -84,8 +88,7 @@ func TestResolveScanSettings_FileOnly(t *testing.T) {
 
 func TestResolveScanSettings_FlagsOverrideFile(t *testing.T) {
 	path := writeConfig(t, t.TempDir(), "custom.yaml", settingsConfig)
-	c := newSettingsCmd(t, "--config", path, "--scans", "misconfiguration", "--exclude-scans", "misconfiguration.http_trace", "--allow-unsafe-methods=false", "--severity-threshold", "3", "--rate", "1/s")
-	settings, err := cmd.ResolveScanSettings(c)
+	c, settings, err := resolveSettings(t, "--config", path, "--scans", "misconfiguration", "--exclude-scans", "misconfiguration.http_trace", "--allow-unsafe-methods=false", "--severity-threshold", "3", "--rate", "1/s")
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{"misconfiguration"}, settings.IncludeScans)
@@ -102,7 +105,7 @@ func TestResolveScanSettings_EnvironmentOverlay(t *testing.T) {
 	path := writeConfig(t, t.TempDir(), "custom.yaml", settingsConfig)
 	t.Setenv(config.PathEnv, path)
 	t.Setenv(config.EnvironmentEnv, "production")
-	settings, err := cmd.ResolveScanSettings(newSettingsCmd(t))
+	_, settings, err := resolveSettings(t)
 	require.NoError(t, err)
 
 	assert.Equal(t, "production", settings.Config.EnvironmentName())
@@ -110,7 +113,7 @@ func TestResolveScanSettings_EnvironmentOverlay(t *testing.T) {
 	assert.Equal(t, float64(4), settings.SeverityThreshold)
 	assert.Equal(t, []string{"jwt"}, settings.IncludeScans)
 
-	_, err = cmd.ResolveScanSettings(newSettingsCmd(t, "--env", "staging"))
+	_, _, err = resolveSettings(t, "--env", "staging")
 	assert.ErrorContains(t, err, `environment "staging" not found`)
 }
 
@@ -118,7 +121,7 @@ func TestResolveScanSettings_DiscoversFile(t *testing.T) {
 	dir := t.TempDir()
 	writeConfig(t, dir, ".vulnapi.yaml", settingsConfig)
 	t.Chdir(dir)
-	settings, err := cmd.ResolveScanSettings(newSettingsCmd(t))
+	_, settings, err := resolveSettings(t)
 	require.NoError(t, err)
 
 	require.NotNil(t, settings.Config)
@@ -127,23 +130,23 @@ func TestResolveScanSettings_DiscoversFile(t *testing.T) {
 
 func TestResolveScanSettings_InvalidFile(t *testing.T) {
 	path := writeConfig(t, t.TempDir(), "custom.yaml", "version: 1\nscan:\n  rates: 5/s\n")
-	_, err := cmd.ResolveScanSettings(newSettingsCmd(t, "--config", path))
+	_, _, err := resolveSettings(t, "--config", path)
 	assert.ErrorContains(t, err, "field rates not found")
 }
 
 func TestResolveScanSettings_EnvWithoutFile(t *testing.T) {
 	t.Chdir(t.TempDir())
-	_, err := cmd.ResolveScanSettings(newSettingsCmd(t, "--env", "production"))
+	_, _, err := resolveSettings(t, "--env", "production")
 	assert.ErrorContains(t, err, "--env requires a configuration file")
 }
 
 func TestResolveScanSettings_ShortCircuitAndBudget(t *testing.T) {
 	t.Chdir(t.TempDir())
-	settings, err := cmd.ResolveScanSettings(newSettingsCmd(t, "--short-circuit", "shadow", "--budget", "50"))
+	_, settings, err := resolveSettings(t, "--short-circuit", "shadow", "--budget", "50")
 	require.NoError(t, err)
 	assert.Equal(t, "shadow", string(settings.ScanOptions().ShortCircuit))
 	assert.Equal(t, 50, settings.ScanOptions().Budget)
 
-	_, err = cmd.ResolveScanSettings(newSettingsCmd(t, "--short-circuit", "always"))
+	_, _, err = resolveSettings(t, "--short-circuit", "always")
 	assert.ErrorContains(t, err, "--short-circuit must be one of")
 }

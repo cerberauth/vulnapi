@@ -18,7 +18,8 @@ import (
 func newReportCmd(t *testing.T, args ...string) *cobra.Command {
 	t.Helper()
 	c := &cobra.Command{Use: "test", Run: func(*cobra.Command, []string) {}}
-	cmd.AddCommonArgs(c)
+	cmd.RegisterClientFlags(c)
+	cmd.RegisterFlags(c)
 	require.NoError(t, c.ParseFlags(args))
 	return c
 }
@@ -43,7 +44,7 @@ func TestWriteReport_OutputFileUsesOutputFormat(t *testing.T) {
 	output := filepath.Join(t.TempDir(), "report.json")
 	c := newReportCmd(t, "--quiet", "--output", output, "--output-format", "json")
 
-	require.NoError(t, cmd.WriteReport(context.Background(), c, newReport(t), nil))
+	require.NoError(t, cmd.WriteReport(context.Background(), c, newReport(t), &cmd.Options{}))
 
 	content, err := os.ReadFile(output)
 	require.NoError(t, err)
@@ -61,7 +62,7 @@ func TestWriteReport_OutputFileSarif(t *testing.T) {
 	output := filepath.Join(t.TempDir(), "report.sarif.json")
 	c := newReportCmd(t, "--quiet", "--output", output, "--output-format", "sarif")
 
-	require.NoError(t, cmd.WriteReport(context.Background(), c, newReport(t), nil))
+	require.NoError(t, cmd.WriteReport(context.Background(), c, newReport(t), &cmd.Options{}))
 
 	content, err := os.ReadFile(output)
 	require.NoError(t, err)
@@ -77,7 +78,7 @@ func TestWriteReport_KeepsTerminalReportOnStdoutWithOutputFile(t *testing.T) {
 	c := newReportCmd(t, "--no-color", "--output", output, "--output-format", "json")
 
 	stdout := captureStdout(t, func() {
-		require.NoError(t, cmd.WriteReport(context.Background(), c, newReport(t), nil))
+		require.NoError(t, cmd.WriteReport(context.Background(), c, newReport(t), &cmd.Options{}))
 	})
 
 	assert.Contains(t, stdout, "JWT Algorithm None")

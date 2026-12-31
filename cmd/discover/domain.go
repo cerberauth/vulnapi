@@ -1,88 +1,53 @@
 package discover
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
+	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/cerberauth/x/telemetryx"
-	"github.com/schollz/progressbar/v3"
 	"github.com/spf13/cobra"
 )
 
 func NewDomainCmd() (domainCmd *cobra.Command) {
+	var options *internalCmd.Options
+
 	domainCmd = &cobra.Command{
 		Use:   "domain [domain]",
 		Short: "Discover subdomains with API endpoints",
 		Args:  cobra.ExactArgs(1),
-		Run: func(cmd *cobra.Command, args []string) {
-			ctx := cmd.Context()
-
+		RunE: internalCmd.RunE(func(cmd *cobra.Command, args []string) error {
 			domain := args[0]
-
-			client, err := internalCmd.NewHTTPClientFromCmd(cmd)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-client"))
+			if err := options.Validate(cmd); err != nil {
+				return telemetryx.Reason(err, "invalid-scan")
 			}
-			headers, cookies, err := cobracurl.BuildRequestHeaders(cmd)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-building-request-headers"))
-			}
-			client = client.WithHeader(headers).WithCookies(cookies)
+			options.ReportTarget = domain
 
-			fmt.Printf("Discovering APIs for %s\n", domain)
-			engine := harnessx.New()
-			shortCircuit, budget, err := internalCmd.ResolveShortCircuit(cmd)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scan"))
-			}
-
-			scans, err := scenario.NewDiscoverDomainsScan(ctx, engine, domain, client, &scan.ScanOptions{
-				ToolVersion:        internalCmd.Version(cmd),
-				AllowUnsafeMethods: internalCmd.GetAllowUnsafeMethods(),
-				IncludeScans:       internalCmd.GetIncludeScans(),
-				ExcludeScans:       internalCmd.GetExcludeScans(),
-				ShortCircuit:       shortCircuit,
-				Budget:             budget,
-			})
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scan"))
-			}
-			fmt.Printf("Found %d Domains\n", len(scans))
-
-			for _, s := range scans {
-				fmt.Println()
-				fmt.Printf("Scanning %s\n", s.Operations[0].URL.String())
-
-				var bar *progressbar.ProgressBar
-				if !internalCmd.GetNoProgress() {
-					bar = internalCmd.NewProgressBar(len(s.GetOperationsScans()))
-					// nolint:errcheck
-					defer bar.Finish()
-				}
-				reporter, _, err := s.Execute(ctx, func(operationScan *scan.OperationScan) {
-					if bar != nil {
-						// nolint:errcheck
-						bar.Add(1)
-					}
-				})
+			return internalCmd.RunScan(cmd, options, func(ctx context.Context, client *request.Client) ([]*scan.Scan, error) {
+				headers, cookies, err := cobracurl.BuildRequestHeaders(cmd)
 				if err != nil {
-					telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-executing-scan"))
+					return nil, telemetryx.Reason(err, "error-building-request-headers")
 				}
+				client = client.WithHeader(headers).WithCookies(cookies)
 
-				if err := internalCmd.WriteReport(ctx, cmd, reporter, nil); err != nil {
-					telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-printing-report"))
+				fmt.Printf("Discovering APIs for %s\n", domain)
+				scans, err := scenario.NewDiscoverDomainsScan(ctx, harnessx.New(), domain, client, options.ScanOptions())
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-scan")
 				}
-
-			}
-			internalCmd.PrintRetries(cmd, client)
-		},
+				fmt.Printf("Found %d Domains\n", len(scans))
+				return scans, nil
+			})
+		}),
 	}
 
-	internalCmd.AddCommonArgs(domainCmd)
+	internalCmd.RegisterClientFlags(domainCmd)
+	options = internalCmd.RegisterFlags(domainCmd)
 
 	return domainCmd
 }

@@ -67,6 +67,9 @@ type ScanOptions struct {
 	// listed in Scan.UnknownScans.
 	SkipUnknownScans bool
 
+	// JWT holds the inputs the JWT checks need beyond the token.
+	JWT JWTOptions
+
 	// Title names the report (e.g. "cURL Scan", "OpenAPI Scan"). Defaults to
 	// "Scan" when empty.
 	Title string
@@ -143,10 +146,23 @@ func (s *Scan) targetIdentities() []harnessx.Identity {
 	return identities
 }
 
+// JWTOptions holds what the JWT checks are told about the token under test.
+type JWTOptions struct {
+	// HMACSecret is the known secret, used to re-sign mutated tokens even
+	// when jwt.weak_secret cannot crack it.
+	HMACSecret         string
+	OtherAudienceToken string
+	OtherIssuerToken   string
+	MaxTokenLifetime   time.Duration
+	// PublicKeyPEM overrides the public key looked up in the JWKS.
+	PublicKeyPEM []byte
+}
+
 // TargetOptions holds the scan options checks need, passed to them as the
 // harnessx.Target data.
 type TargetOptions struct {
 	AllowUnsafeMethods bool
+	JWT                JWTOptions
 	Callback           callback.Collector
 	CallbackWait       time.Duration
 	PrimaryIdentity    Identity
@@ -250,6 +266,7 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 		URL: s.Operations[0].URL.String(),
 		Data: &TargetOptions{
 			AllowUnsafeMethods: s.AllowUnsafeMethods,
+			JWT:                s.JWT,
 			Callback:           s.Callback,
 			CallbackWait:       s.CallbackWait,
 			PrimaryIdentity:    s.PrimaryIdentity,

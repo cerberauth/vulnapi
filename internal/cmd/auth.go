@@ -9,7 +9,6 @@ import (
 
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/request"
-	jwtcheckbase "github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 	"github.com/spf13/cobra"
 )
 
@@ -89,12 +88,5 @@ func ApplyAuthFlags(cmd *cobra.Command, client *request.Client) (*auth.Credentia
 	client.Credentials = registry
 	client.Transport = registry.Transport(client.Transport)
 
-	if location, _ := cmd.Flags().GetString("jwt-public-key"); location != "" {
-		publicKeyPEM, err := readKey(location)
-		if err != nil {
-			return nil, fmt.Errorf("reading --jwt-public-key: %w", err)
-		}
-		jwtcheckbase.SetPublicKeyPEM(publicKeyPEM)
-	}
 	return registry, nil
 }

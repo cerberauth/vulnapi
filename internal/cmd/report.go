@@ -77,21 +77,21 @@ func recordReport(ctx context.Context, cmd *cobra.Command, toURL bool) {
 // WriteReport formats and writes r according to the --format/--output/
 // --report-url/--report-header flags registered via cobrareportx, and the
 // report settings and suppressions of the configuration file.
-func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, settings *ScanSettings) error {
+func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, options *Options) error {
 	if r == nil {
 		return errors.New("no report to write")
 	}
 
 	var cfg *config.Config
-	if settings != nil {
-		cfg = settings.Config
+	if options.Config != nil {
+		cfg = options.Config
 	}
 	if cfg != nil {
 		applySuppressions(cmd, r, cfg.Suppressions)
 	}
 
 	outputStream := os.Stdout
-	if highestCVSSScore(r) >= GetSeverityThreshold() {
+	if highestCVSSScore(r) >= options.SeverityThreshold {
 		outputStream = os.Stderr
 	}
 
@@ -207,19 +207,19 @@ func configReportSinks(ctx context.Context, cmd *cobra.Command, report *config.R
 	return sinks, cleanup, nil
 }
 
-// ExitIfFindings exits cmd with status 1 if r has findings. When scansFiltered is
-// true (the caller explicitly selected scans via --scans), any finding exits,
+// ExitIfFindings exits cmd with status 1 if r has findings. When the caller
+// selected the scans to run, any finding exits,
 // ignoring the severity threshold. Otherwise, only findings meeting the
 // severity threshold exit.
-func ExitIfFindings(cmd *cobra.Command, r *reportx.Report, scansFiltered bool) {
-	if scansFiltered {
+func ExitIfFindings(cmd *cobra.Command, r *reportx.Report, options *Options) {
+	if options.ScansFiltered(cmd) {
 		if activeFindings(r) > 0 {
 			telemetryx.Exit(cmd, 1)
 		}
 		return
 	}
 
-	if highestCVSSScore(r) >= GetSeverityThreshold() {
+	if highestCVSSScore(r) >= options.SeverityThreshold {
 		telemetryx.Exit(cmd, 1)
 	}
 }

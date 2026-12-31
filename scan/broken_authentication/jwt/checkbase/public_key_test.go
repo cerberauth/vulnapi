@@ -59,7 +59,7 @@ func TestResolvePublicKeyPEM_FromWellKnownJWKS(t *testing.T) {
 	operationURL := jwksServer(t, &key.PublicKey, "/.well-known/jwks.json")
 	token := rs256Token(t, key)
 
-	got := resolvePublicKeyPEM(operationURL, auth.MustNewAuthorizationBearerSecurityScheme("bearer", &token), token)
+	got := resolvePublicKeyPEM(operationURL, auth.MustNewAuthorizationBearerSecurityScheme("bearer", &token), token, nil)
 
 	assert.Equal(t, pemOf(t, &key.PublicKey), got)
 }
@@ -72,16 +72,13 @@ func TestResolvePublicKeyPEM_FromOpenIDConnectJWKSURI(t *testing.T) {
 	securityScheme, err := auth.NewOpenIDConnectSecurityScheme("oidc", auth.NewOAuthValue(token, nil, nil, nil), &auth.OpenIDConnectConfig{JWKSURL: jwksURL.Scheme + "://" + jwksURL.Host + "/keys"})
 	require.NoError(t, err)
 
-	got := resolvePublicKeyPEM(&url.URL{}, securityScheme, token)
+	got := resolvePublicKeyPEM(&url.URL{}, securityScheme, token, nil)
 
 	assert.Equal(t, pemOf(t, &key.PublicKey), got)
 }
 
 func TestResolvePublicKeyPEM_KnownKeyWins(t *testing.T) {
-	t.Cleanup(func() { SetPublicKeyPEM(nil) })
-	SetPublicKeyPEM([]byte("known"))
-
-	assert.Equal(t, []byte("known"), resolvePublicKeyPEM(&url.URL{}, auth.MustNewNoAuthSecurityScheme(), "token"))
+	assert.Equal(t, []byte("known"), resolvePublicKeyPEM(&url.URL{}, auth.MustNewNoAuthSecurityScheme(), "token", []byte("known")))
 }
 
 func TestResolvePublicKeyPEM_SkipsHMACTokens(t *testing.T) {
@@ -93,5 +90,5 @@ func TestResolvePublicKeyPEM_SkipsHMACTokens(t *testing.T) {
 	}
 	t.Cleanup(func() { fetchJWKS = defaultFetchJWKS })
 
-	assert.Nil(t, resolvePublicKeyPEM(&url.URL{Scheme: "http", Host: "localhost"}, auth.MustNewNoAuthSecurityScheme(), token))
+	assert.Nil(t, resolvePublicKeyPEM(&url.URL{Scheme: "http", Host: "localhost"}, auth.MustNewNoAuthSecurityScheme(), token, nil))
 }

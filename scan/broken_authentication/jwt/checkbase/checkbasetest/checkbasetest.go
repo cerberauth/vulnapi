@@ -12,6 +12,7 @@ import (
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 	jwtlib "github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
@@ -67,9 +68,6 @@ func Operation(t *testing.T, url string, token string) *operation.Operation {
 // vulnerability, or the reason the check was skipped.
 func Run(t *testing.T, check harnessx.Check, op *operation.Operation, options checkbase.Options) (*finding.Finding, string) {
 	t.Helper()
-	checkbase.SetOptions(options)
-	t.Cleanup(func() { checkbase.SetOptions(checkbase.Options{}) })
-
 	resource := harnessx.Resource{ID: "jwt", URL: op.URL.String(), Method: op.Method, Data: op}
 	discover := harnessx.Check{ID: "_operations", Run: func(context.Context, harnessx.Target, harnessx.ResultStore) (harnessx.Result, error) {
 		return harnessx.Result{Resources: []harnessx.Resource{resource}}, nil
@@ -98,7 +96,7 @@ func Run(t *testing.T, check harnessx.Check, op *operation.Operation, options ch
 	add(checkbase.BaselineCheck.ID)
 	add(check.ID)
 
-	summary, err := harnessx.New(harnessx.WithChecks(checks...)).Run(context.Background(), harnessx.Target{URL: op.URL.String()})
+	summary, err := harnessx.New(harnessx.WithChecks(checks...)).Run(context.Background(), harnessx.Target{URL: op.URL.String(), Data: &scan.TargetOptions{JWT: options}})
 	require.NoError(t, err)
 
 	for _, r := range summary.Results {

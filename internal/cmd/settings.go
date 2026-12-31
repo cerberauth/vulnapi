@@ -14,10 +14,11 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// ScanSettings is the effective configuration of a scan: flags override
-// the selected environment of the configuration file, which overrides the
-// file, which overrides the defaults.
-type ScanSettings struct {
+// Options holds the settings common to every scan command. RegisterFlags
+// binds the flags to them, and Resolve completes them with the configuration
+// file: flags override the selected environment of the file, which overrides
+// the file, which overrides the defaults.
+type Options struct {
 	Config *config.Config
 
 	ToolVersion             string
@@ -31,42 +32,55 @@ type ScanSettings struct {
 	Operations              *scan.OperationFilter
 	ShortCircuit            harnessx.ShortCircuitMode
 	Budget                  int
+	JWT                     scan.JWTOptions
+
+	// ExitOnFindings exits with status 1 when the report has findings.
+	ExitOnFindings bool
+	// ReportTarget names the target of the report merging several scans.
+	ReportTarget string
 }
 
-func stringArrayFlag(cmd *cobra.Command, name string) []string {
-	values, _ := cmd.Flags().GetStringArray(name)
-	return FilterScans(values)
+// Validate checks the flags of cmd and completes the options with what they do
+// not bind directly. It does not read the configuration file.
+func (o *Options) Validate(cmd *cobra.Command) error {
+	o.ToolVersion = Version(cmd)
+	o.IncludeScans = FilterScans(o.IncludeScans)
+	o.ExcludeScans = FilterScans(o.ExcludeScans)
+
+	switch o.ShortCircuit {
+	case harnessx.ShortCircuitOff, harnessx.ShortCircuitShadow, harnessx.ShortCircuitOn:
+	default:
+		return errors.New("--short-circuit must be one of: off, shadow, on")
+	}
+
+	// only the scan commands take --jwt-public-key
+	if location, _ := cmd.Flags().GetString("jwt-public-key"); location != "" {
+		publicKeyPEM, err := readKey(location)
+		if err != nil {
+			return fmt.Errorf("reading --jwt-public-key: %w", err)
+		}
+		o.JWT.PublicKeyPEM = publicKeyPEM
+	}
+	return nil
 }
 
-func ResolveScanSettings(cmd *cobra.Command) (*ScanSettings, error) {
+// Resolve validates the flags of cmd and applies the configuration file.
+func (o *Options) Resolve(cmd *cobra.Command) error {
 	cfg, err := LoadConfig(cmd)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	flags := cmd.Flags()
-	s := &ScanSettings{Config: cfg, ToolVersion: Version(cmd)}
-	s.IncludeScans = stringArrayFlag(cmd, "scans")
-	s.ExcludeScans = stringArrayFlag(cmd, "exclude-scans")
-	s.AllowUnsafeMethods, _ = flags.GetBool("allow-unsafe-methods")
-	s.SeverityThreshold, _ = flags.GetFloat64("severity-threshold")
-	s.OnlyScansAboveThreshold, _ = flags.GetBool("only-scans-above-threshold")
-	s.NoProgress, _ = flags.GetBool("no-progress")
-	if s.ShortCircuit, s.Budget, err = ResolveShortCircuit(cmd); err != nil {
-		return nil, err
+	if err := o.Validate(cmd); err != nil {
+		return err
 	}
-
-	if cfg != nil {
-		if err := s.applyConfig(cmd, cfg); err != nil {
-			return nil, err
-		}
+	o.Config = cfg
+	if cfg == nil {
+		return nil
 	}
-
-	SetSeverityThreshold(s.SeverityThreshold)
-	SetOnlyScansAboveThreshold(s.OnlyScansAboveThreshold)
-	return s, nil
+	return o.applyConfig(cmd, cfg)
 }
 
-func (s *ScanSettings) applyConfig(cmd *cobra.Command, cfg *config.Config) error {
+func (s *Options) applyConfig(cmd *cobra.Command, cfg *config.Config) error {
 	flags := cmd.Flags()
 	if c := cfg.Scan; c != nil {
 		if c.Checks != nil {
@@ -106,22 +120,7 @@ func (s *ScanSettings) applyConfig(cmd *cobra.Command, cfg *config.Config) error
 	return nil
 }
 
-// ResolveShortCircuit reads the --short-circuit and --budget flags of cmd.
-func ResolveShortCircuit(cmd *cobra.Command) (harnessx.ShortCircuitMode, int, error) {
-	budget, _ := cmd.Flags().GetInt("budget")
-	value, err := cmd.Flags().GetString("short-circuit")
-	if err != nil {
-		return harnessx.ShortCircuitOff, budget, nil
-	}
-	switch mode := harnessx.ShortCircuitMode(value); mode {
-	case harnessx.ShortCircuitOff, harnessx.ShortCircuitShadow, harnessx.ShortCircuitOn:
-		return mode, budget, nil
-	default:
-		return "", 0, errors.New("--short-circuit must be one of: off, shadow, on")
-	}
-}
-
-func (s *ScanSettings) MinSeverity() *float64 {
+func (s *Options) MinSeverity() *float64 {
 	if !s.OnlyScansAboveThreshold {
 		return nil
 	}
@@ -129,27 +128,13 @@ func (s *ScanSettings) MinSeverity() *float64 {
 	return &threshold
 }
 
-func (s *ScanSettings) ScanOptions() *scan.ScanOptions {
-	return &scan.ScanOptions{
-		ToolVersion:        s.ToolVersion,
-		AllowUnsafeMethods: s.AllowUnsafeMethods,
-		IncludeScans:       s.IncludeScans,
-		ExcludeScans:       s.ExcludeScans,
-		MinSeverity:        s.MinSeverity(),
-		Operations:         s.Operations,
-		SkipUnknownScans:   s.ScansFromConfig,
-		ShortCircuit:       s.ShortCircuit,
-		Budget:             s.Budget,
-	}
-}
-
 // ScansFiltered reports whether the user selected the checks to run, in
 // which case any finding fails the scan.
-func (s *ScanSettings) ScansFiltered(cmd *cobra.Command) bool {
+func (s *Options) ScansFiltered(cmd *cobra.Command) bool {
 	return (cmd.Flags().Changed("scans") && len(s.IncludeScans) > 0) || s.OnlyScansAboveThreshold
 }
 
-func (s *ScanSettings) Target() *config.Target {
+func (s *Options) Target() *config.Target {
 	if s == nil || s.Config == nil {
 		return nil
 	}
@@ -158,7 +143,7 @@ func (s *ScanSettings) Target() *config.Target {
 
 // TargetHeaders resolves the headers of the configuration file target.
 // Headers set with -H take precedence.
-func (s *ScanSettings) TargetHeaders(ctx context.Context, flagHeaders http.Header) (http.Header, error) {
+func (s *Options) TargetHeaders(ctx context.Context, flagHeaders http.Header) (http.Header, error) {
 	headers := http.Header{}
 	if target := s.Target(); target != nil {
 		for name, value := range target.Headers {
@@ -178,7 +163,7 @@ func (s *ScanSettings) TargetHeaders(ctx context.Context, flagHeaders http.Heade
 	return headers, nil
 }
 
-func (s *ScanSettings) PrintUnknownScans(cmd *cobra.Command, unknown []string) {
+func (s *Options) PrintUnknownScans(cmd *cobra.Command, unknown []string) {
 	for _, pattern := range unknown {
 		cmd.PrintErrln("Info: scan " + pattern + " of the configuration file is not available in this build and is skipped")
 	}

@@ -1,19 +1,21 @@
 package scan
 
 import (
+	"context"
 	"io"
 
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
+	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
-	cobrareportx "github.com/cerberauth/x/cobrax/reportx"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/spf13/cobra"
 )
 
-func applyConfigRequest(cmd *cobra.Command, settings *internalCmd.ScanSettings) string {
-	target := settings.Target()
+func applyConfigRequest(cmd *cobra.Command, options *internalCmd.Options) string {
+	target := options.Target()
 	if target == nil || target.Request == nil {
 		return ""
 	}
@@ -27,74 +29,63 @@ func applyConfigRequest(cmd *cobra.Command, settings *internalCmd.ScanSettings) 
 }
 
 func NewCURLScanCmd() (scanCmd *cobra.Command) {
-	var allowUnsafeMethods bool
+	var options *internalCmd.Options
 
 	scanCmd = &cobra.Command{
 		Use:   "curl [URL]",
 		Short: "CURL style Scan",
 		Args:  cobra.MaximumNArgs(1),
-		Run: func(cmd *cobra.Command, args []string) {
-			ctx := cmd.Context()
-			settings := resolveSettings(cmd)
-			url := targetArg(cmd, args, func(s *internalCmd.ScanSettings) string { return applyConfigRequest(cmd, s) }, settings, "URL")
+		RunE: internalCmd.RunE(func(cmd *cobra.Command, args []string) error {
+			if err := resolveOptions(cmd, options); err != nil {
+				return err
+			}
+			url, err := targetArg(args, applyConfigRequest(cmd, options), "URL")
+			if err != nil {
+				return err
+			}
 
 			req, err := cobracurl.BuildRequest(cmd, []string{url})
 			if err != nil {
-				telemetryx.Fatal(cmd, err)
+				return err
 			}
 
 			var curlData string
 			if req.Body != nil {
 				bodyBytes, readErr := io.ReadAll(req.Body)
 				if readErr != nil {
-					telemetryx.Fatal(cmd, telemetryx.Reason(readErr, "error-reading-body"))
+					return telemetryx.Reason(readErr, "error-reading-body")
 				}
 				curlData = string(bodyBytes)
 			}
 
-			headers, err := settings.TargetHeaders(ctx, req.Header)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-configuration"))
-			}
-			client, err := internalCmd.NewHTTPClientFromCmd(cmd)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-client"))
-			}
-			client = client.WithHeader(headers).WithCookies(req.Cookies())
-			if _, err := internalCmd.ApplyAuthFlags(cmd, client); err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-auth-flags"))
-			}
+			return internalCmd.RunScan(cmd, options, func(ctx context.Context, client *request.Client) ([]*scan.Scan, error) {
+				headers, err := options.TargetHeaders(ctx, req.Header)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-configuration")
+				}
+				client = client.WithHeader(headers).WithCookies(req.Cookies())
+				if _, err := internalCmd.ApplyAuthFlags(cmd, client); err != nil {
+					return nil, telemetryx.Reason(err, "invalid-auth-flags")
+				}
 
-			internalCmd.ApplyJWTFlags(cmd)
+				scanOptions := options.ScanOptions()
+				internalCmd.ApplyIdentityFlags(cmd, nil, scanOptions)
 
-			options := settings.ScanOptions()
-			internalCmd.ApplyIdentityFlags(cmd, nil, options)
-
-			s, err := scenario.NewURLScan(ctx, harnessx.New(), req.Method, req.URL, curlData, client, options)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scenario"))
-			}
-			executeScan(cmd, s, client, settings)
-		},
+				s, err := scenario.NewURLScan(ctx, harnessx.New(), req.Method, req.URL, curlData, client, scanOptions)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-scenario")
+				}
+				return []*scan.Scan{s}, nil
+			})
+		}),
 	}
 
 	cobracurl.RegisterFlags(scanCmd.Flags())
-	internalCmd.RegisterMaxConcurrencyFlag(scanCmd)
-
-	scanCmd.Flags().StringArray("scans", nil, "Include specific scans")
-	scanCmd.Flags().StringArray("exclude-scans", nil, "Exclude specific scans")
-	internalCmd.AddJWTFlags(scanCmd)
+	options = internalCmd.RegisterFlags(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddIdentityFlags(scanCmd)
 	internalCmd.AddIntrusiveFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
-	cobrareportx.RegisterFormatFlags(scanCmd)
-	cobrareportx.RegisterTransportFlags(scanCmd)
-	scanCmd.Flags().Bool("no-progress", false, "Disable progress output")
-	scanCmd.Flags().Float64("severity-threshold", 1, "Threshold to trigger stderr output if at least one vulnerability CVSS is higher")
-	scanCmd.Flags().Bool("only-scans-above-threshold", false, "Only run checks that could reach --severity-threshold; exits on any finding since all of them do")
-	internalCmd.RegisterAllowUnsafeMethodsFlag(scanCmd, &allowUnsafeMethods)
-	internalCmd.RegisterShortCircuitFlags(scanCmd)
 
 	return scanCmd
 }

@@ -15,6 +15,7 @@ import (
 
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/scan"
 )
 
 func jwtResource(t *testing.T, url string) harnessx.Resource {
@@ -84,7 +85,7 @@ func TestChecks_RunPerJWTResource(t *testing.T) {
 func TestBuildProbeCtx_MissingOperation(t *testing.T) {
 	resource := harnessx.Resource{ID: "no-op"}
 
-	_, err := buildProbeCtx(resource)
+	_, err := buildProbeCtx(resource, Options{})
 
 	require.Error(t, err)
 }
@@ -95,7 +96,7 @@ func TestBuildProbeCtx(t *testing.T) {
 	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("Authorization", &token)})
 	resource := harnessx.Resource{ID: op.ID, URL: op.URL.String(), Method: op.Method, Data: op}
 
-	pctx, err := buildProbeCtx(resource)
+	pctx, err := buildProbeCtx(resource, Options{})
 
 	require.NoError(t, err)
 	assert.Equal(t, token, pctx.TokenString)
@@ -115,7 +116,7 @@ func TestBuildProbeCtx_DoesNotFollowRedirects(t *testing.T) {
 	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("Authorization", &token)})
 	resource := harnessx.Resource{ID: op.ID, URL: op.URL.String(), Method: op.Method, Data: op}
 
-	pctx, err := buildProbeCtx(resource)
+	pctx, err := buildProbeCtx(resource, Options{})
 	require.NoError(t, err)
 	req, err := pctx.NewRequest(context.Background(), token)
 	require.NoError(t, err)
@@ -126,23 +127,20 @@ func TestBuildProbeCtx_DoesNotFollowRedirects(t *testing.T) {
 	assert.Equal(t, http.StatusFound, resp.StatusCode)
 }
 func TestProbeCtxCheck_RunResource_SeedsKnownHMACSecret(t *testing.T) {
-	t.Cleanup(func() { SetKnownHMACSecret("") })
-
 	token := "header.payload.signature"
 	op := operation.MustNewOperation(http.MethodGet, "http://localhost:8080/", nil, nil)
 	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("Authorization", &token)})
 	resource := harnessx.Resource{ID: op.ID, URL: op.URL.String(), Method: op.Method, Data: op}
 
-	run := func() *checkbase.ProbeCtx {
-		result, err := ProbeCtxCheck.RunResource(context.Background(), harnessx.Target{}, resource, harnessx.NewStaticResultStore())
+	run := func(options Options) *checkbase.ProbeCtx {
+		target := harnessx.Target{Data: &scan.TargetOptions{JWT: options}}
+		result, err := ProbeCtxCheck.RunResource(context.Background(), target, resource, harnessx.NewStaticResultStore())
 		require.NoError(t, err)
 		pctx, ok := harnessx.DataAs[*checkbase.ProbeCtx](result)
 		require.True(t, ok)
 		return pctx
 	}
 
-	assert.Empty(t, run().CrackedHMACSecret)
-
-	SetKnownHMACSecret("s3cr3t")
-	assert.Equal(t, "s3cr3t", run().CrackedHMACSecret)
+	assert.Empty(t, run(Options{}).CrackedHMACSecret)
+	assert.Equal(t, "s3cr3t", run(Options{HMACSecret: "s3cr3t"}).CrackedHMACSecret)
 }
