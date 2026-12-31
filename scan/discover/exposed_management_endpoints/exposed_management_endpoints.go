@@ -43,8 +43,10 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	// one finding per type: what returns data, what only lists what exists
 	var reported []*finding.Finding
 	paths := map[harnessx.FindingID][]string{}
+	byFinding := map[harnessx.FindingID][]harnessx.Observation{}
 	for _, observation := range observations {
 		id := observation.FindingID
+		byFinding[id] = append(byFinding[id], observation)
 		if len(paths[id]) == 0 {
 			attempt, err := discover.Attempt(ctx, op, anonymous, observation.Metadata["path"])
 			if err != nil {
@@ -59,6 +61,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	}
 	for _, f := range reported {
 		f.Parameter = paths[f.FindingID][0]
+		f.Confidence = finding.ConfidenceOf(byFinding[f.FindingID], Def.Confidence)
 		f.Extra = map[string]string{"discovered_urls": strings.Join(paths[f.FindingID], ", ")}
 	}
 	return harnessx.Result{Data: reported}, nil

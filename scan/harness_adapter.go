@@ -107,7 +107,7 @@ func (a *harnessxReporter) OnCheckComplete(result harnessx.Result) {
 		a.mu.Unlock()
 	} else if obs := reportedObservation(result); obs != nil {
 		check := a.check(result.CheckID)
-		f := &finding.Finding{Parameter: obs.Evidence}
+		f := &finding.Finding{Parameter: obs.Evidence, Exchange: obs.Exchange, BaselineExchange: obs.Baseline, Confidence: finding.ConfidenceOf(sameFinding(result.Observations, obs.FindingID), string(check.Confidence))}
 
 		a.mu.Lock()
 		a.findings = append(a.findings, toFinding(check, findingOf(check, obs.FindingID), f, a.resources[result.ResourceID], a.target))
@@ -251,11 +251,22 @@ func reportedObservation(result harnessx.Result) *harnessx.Observation {
 	return nil
 }
 
+// sameFinding returns the observations of the finding id which are not
+// informational: they are reported as one.
+func sameFinding(observations []harnessx.Observation, id harnessx.FindingID) []harnessx.Observation {
+	return slices.DeleteFunc(slices.Clone(observations), func(o harnessx.Observation) bool {
+		return o.Informational || o.FindingID != id
+	})
+}
+
 func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op *operation.Operation, target string) reportx.Finding {
 	now := time.Now()
 
+	confidence := f.Confidence
 	if f.Informational {
 		hf.CVSSScore, hf.CVSSVector = 0, informationalVector
+	} else {
+		confidence = cmp.Or(confidence, reportx.Confidence(check.Confidence))
 	}
 
 	rf := reportx.Finding{
@@ -270,7 +281,7 @@ func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op
 		Parameter:    f.Parameter,
 		Description:  check.Description,
 		Status:       reportx.StatusActive,
-		Confidence:   f.Confidence,
+		Confidence:   confidence,
 		FirstSeen:    now,
 		LastSeen:     now,
 		Tags:         hf.Tags,
@@ -283,9 +294,12 @@ func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op
 	if hf.ID != "" {
 		extra["finding_id"] = string(hf.ID)
 	}
-	var redactHeaders []string
+	var redactHeaders, secrets []string
 	if op != nil {
 		redactHeaders = apiKeyHeaderNames(op)
+		for _, ss := range op.SecuritySchemes() {
+			secrets = append(secrets, ss.Secrets()...)
+		}
 		rf.URL = op.URL.String()
 		extra["operation_id"] = op.GetID()
 		extra["operation_method"] = op.Method
@@ -297,9 +311,11 @@ func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op
 	} else if target != "" {
 		rf.URL = target
 	}
-	if ev := finding.NewHTTPEvidence(f.Attempt, redactHeaders...); ev != nil {
+	if ev := finding.Evidence(f, secrets, redactHeaders...); ev != nil {
 		rf.Evidence = ev
-		extra["attempt_id"] = f.Attempt.ID
+		if f.Attempt != nil {
+			extra["attempt_id"] = f.Attempt.ID
+		}
 	}
 	for k, v := range f.Extra {
 		extra[k] = v

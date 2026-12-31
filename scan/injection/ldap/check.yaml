@@ -4,7 +4,8 @@ description: "A value changes the LDAP search filter."
 tags: ["injection"]
 depends_on: []
 findings: ["ldap-injection"]
+confidence: firm
 intrusive: true
 cost:
-  requests: 1
+  requests: 2
   weight: medium

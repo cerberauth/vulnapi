@@ -4,6 +4,7 @@ description: "The API reflects any Origin in Access-Control-Allow-Origin, so any
 tags: []
 depends_on: ["proxy.headers.cors"]
 findings: ["cors-misconfiguration", "cors-origin-reflection"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

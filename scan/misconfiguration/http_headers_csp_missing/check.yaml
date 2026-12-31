@@ -4,6 +4,7 @@ description: "Responses carry no Content-Security-Policy."
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["missing-content-security-policy"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

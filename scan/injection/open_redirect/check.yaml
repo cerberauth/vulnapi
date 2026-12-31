@@ -4,7 +4,8 @@ description: "A parameter sends the client to any host the caller chooses."
 tags: ["injection"]
 depends_on: []
 findings: ["open-redirect"]
+confidence: confirmed
 intrusive: true
 cost:
-  requests: 3
+  requests: 4
   weight: medium

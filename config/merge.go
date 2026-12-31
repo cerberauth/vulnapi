@@ -95,6 +95,7 @@ func mergeReport(base, overlay *Report) *Report {
 	}
 	merged := *base
 	merged.FailOn = override(base.FailOn, overlay.FailOn)
+	merged.MinConfidence = override(base.MinConfidence, overlay.MinConfidence)
 	if overlay.Outputs != nil {
 		merged.Outputs = overlay.Outputs
 	}

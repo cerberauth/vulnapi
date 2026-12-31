@@ -15,12 +15,14 @@ import (
 )
 
 type checkEntry struct {
-	ID        string   `json:"id"`
-	Name      string   `json:"name"`
-	Severity  string   `json:"severity"`
-	CVSSScore float64  `json:"cvss_score"`
-	CWE       []string `json:"cwe"`
-	OWASP     []string `json:"owasp"`
+	ID        string  `json:"id"`
+	Name      string  `json:"name"`
+	Severity  string  `json:"severity"`
+	CVSSScore float64 `json:"cvss_score"`
+	// Confidence is the default confidence of the findings of the check.
+	Confidence string   `json:"confidence"`
+	CWE        []string `json:"cwe"`
+	OWASP      []string `json:"owasp"`
 	// Aliases are the former IDs of the check, still accepted by --scans and
 	// --exclude-scans.
 	Aliases []string `json:"aliases"`
@@ -42,7 +44,7 @@ func checkEntries(registry *scan.Registry) ([]checkEntry, error) {
 		if check.Internal {
 			continue
 		}
-		entry := checkEntry{ID: check.ID, Name: check.Name, Severity: check.Severity, CVSSScore: check.CVSSScore, CWE: []string{}, OWASP: []string{}, Aliases: []string{}}
+		entry := checkEntry{ID: check.ID, Name: check.Name, Severity: check.Severity, CVSSScore: check.CVSSScore, Confidence: check.Confidence, CWE: []string{}, OWASP: []string{}, Aliases: []string{}}
 		for _, id := range check.Findings {
 			if cwe := findings[id].CWEID; cwe != "" && !slices.Contains(entry.CWE, cwe) {
 				entry.CWE = append(entry.CWE, cwe)
@@ -82,9 +84,9 @@ func newChecksCmd(registry *scan.Registry) *cobra.Command {
 				return encoder.Encode(entries)
 			case "table":
 				w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
-				_, _ = fmt.Fprintln(w, "ID\tNAME\tSEVERITY\tCVSS\tCWE\tOWASP\tALIASES")
+				_, _ = fmt.Fprintln(w, "ID\tNAME\tSEVERITY\tCVSS\tCONFIDENCE\tCWE\tOWASP\tALIASES")
 				for _, e := range entries {
-					_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%.1f\t%s\t%s\t%s\n", e.ID, e.Name, e.Severity, e.CVSSScore, strings.Join(e.CWE, ","), strings.Join(e.OWASP, ","), strings.Join(e.Aliases, ","))
+					_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%.1f\t%s\t%s\t%s\t%s\n", e.ID, e.Name, e.Severity, e.CVSSScore, e.Confidence, strings.Join(e.CWE, ","), strings.Join(e.OWASP, ","), strings.Join(e.Aliases, ","))
 				}
 				return w.Flush()
 			default:

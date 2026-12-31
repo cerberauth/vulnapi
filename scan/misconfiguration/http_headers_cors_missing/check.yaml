@@ -4,6 +4,7 @@ description: "No cross-origin request got a CORS header back. This is expected f
 tags: []
 depends_on: ["proxy.headers.cors"]
 findings: ["cors-headers-missing"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

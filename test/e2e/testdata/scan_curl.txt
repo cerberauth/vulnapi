@@ -28,6 +28,7 @@ INFO FINDINGS (1)
     URL:        http://stub
     Parameter:  Content-Security-Policy
     CWE:        CWE-1021 – Clickjacking
+    Confidence:  confirmed
     OWASP:      API8:2023
     Status:     active
     Tags:       security-headers

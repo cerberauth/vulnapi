@@ -4,6 +4,9 @@ import (
 	"context"
 	_ "embed"
 	"errors"
+	"slices"
+
+	"github.com/cerberauth/proxyaudit/proxy/probebase"
 
 	"github.com/cerberauth/vulnapi/scan"
 
@@ -22,6 +25,16 @@ var Def = findings.Catalog.MustParseCheckDefYAML("exposed_files", checkYAML)
 
 const discoverableFilesSeclist = "exposed-paths.txt"
 
+// confirmed returns signatures recognising the content of a configuration file,
+// unlike the path list, whose matches only show a file is served.
+func confirmed(signatures []probebase.PathSignature) []probebase.PathSignature {
+	out := slices.Clone(signatures)
+	for i := range out {
+		out[i].Confidence = harnessx.ConfidenceConfirmed
+	}
+	return out
+}
+
 var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target, store harnessx.ResultStore) (harnessx.Result, error) {
 	resources := store.Resources()
 	if len(resources) == 0 {
@@ -33,7 +46,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	}
 	securityScheme := op.PrimarySecurityScheme()
 
-	f, err := discover.ScanSecList(ctx, "Exposed Files", discoverableFilesSeclist, op, securityScheme, configexposure.Signatures...)
+	f, err := discover.ScanSecList(ctx, "Exposed Files", discoverableFilesSeclist, op, securityScheme, confirmed(configexposure.Signatures)...)
 	if err != nil {
 		return harnessx.Result{}, err
 	}

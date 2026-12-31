@@ -4,6 +4,7 @@ description: "Configuration or other sensitive files are served by the API."
 tags: []
 depends_on: []
 findings: ["config-file-exposure"]
+confidence: firm
 cost:
   requests: 2156
   weight: heavy

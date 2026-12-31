@@ -4,6 +4,7 @@ description: "Management interfaces and Spring Boot actuator endpoints answer wi
 tags: []
 depends_on: []
 findings: ["exposed-management-interface", "exposed-management-endpoint"]
+confidence: confirmed
 cost:
   requests: 72
   weight: medium

@@ -113,3 +113,22 @@ func TestPackRejectsInvalidDeclarations(t *testing.T) {
 		})
 	}
 }
+
+func TestPackConfidence(t *testing.T) {
+	library := []harnessx.Check{{
+		ID:         "lib.check",
+		Scope:      harnessx.ScopeGlobal,
+		Confidence: harnessx.ConfidenceTentative,
+		Run: func(context.Context, harnessx.Target, harnessx.ResultStore) (harnessx.Result, error) {
+			return harnessx.Result{}, nil
+		},
+	}}
+	for override, want := range map[harnessx.Confidence]harnessx.Confidence{
+		"":                          harnessx.ConfidenceTentative,
+		harnessx.ConfidenceConfirmed: harnessx.ConfidenceConfirmed,
+	} {
+		registrations, err := scan.Pack{Checks: library, Expose: []scan.PackCheck{{Source: "lib.check", Confidence: override}}, Targets: scan.KindAPI}.Registrations()
+		require.NoError(t, err)
+		assert.Equal(t, want, registrations[0].Check.Confidence)
+	}
+}

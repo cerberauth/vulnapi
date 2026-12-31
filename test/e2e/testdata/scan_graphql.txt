@@ -27,6 +27,7 @@ INFO FINDINGS (1)
   ■  GraphQL Introspection enabled
     URL:        http://stub/graphql
     CWE:        CWE-200 – Exposure of Sensitive Information
+    Confidence:  confirmed
     OWASP:      API8:2023
     Status:     active
     Tags:       graphql

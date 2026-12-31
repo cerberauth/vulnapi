@@ -4,6 +4,7 @@ description: "Access-Control-Allow-Origin is * while Access-Control-Allow-Creden
 tags: []
 depends_on: ["proxy.headers.cors"]
 findings: ["cors-misconfiguration"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

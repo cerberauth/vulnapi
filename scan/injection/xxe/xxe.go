@@ -50,8 +50,12 @@ func probe(ctx context.Context, session *injection.Session, point openapi.Inject
 		return nil, "", nil
 	}
 	attempt, err := session.Send(ctx, point, payload)
-	if err != nil || !fileContent.Match(attempt.Response.GetBody().Bytes()) {
+	if err != nil {
 		return nil, "", err
+	}
+	leaked := func(a *finding.Attempt) bool { return fileContent.Match(a.Response.GetBody().Bytes()) }
+	if !leaked(attempt) || !session.Confirm(ctx, attempt, leaked) {
+		return nil, "", nil
 	}
 	return attempt, payload, nil
 }

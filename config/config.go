@@ -82,11 +82,14 @@ type OperationFilter struct {
 }
 
 type Report struct {
-	FailOn  string           `yaml:"failOn,omitempty" json:"failOn,omitempty"`
-	Outputs []Output         `yaml:"outputs,omitempty" json:"outputs,omitempty"`
-	URL     string           `yaml:"url,omitempty" json:"url,omitempty"`
-	Format  string           `yaml:"format,omitempty" json:"format,omitempty"`
-	Headers map[string]Value `yaml:"headers,omitempty" json:"headers,omitempty"`
+	FailOn string `yaml:"failOn,omitempty" json:"failOn,omitempty"`
+	// MinConfidence is --min-confidence: the least confidence of the findings
+	// shown in the terminal and failing the scan.
+	MinConfidence string           `yaml:"minConfidence,omitempty" json:"minConfidence,omitempty"`
+	Outputs       []Output         `yaml:"outputs,omitempty" json:"outputs,omitempty"`
+	URL           string           `yaml:"url,omitempty" json:"url,omitempty"`
+	Format        string           `yaml:"format,omitempty" json:"format,omitempty"`
+	Headers       map[string]Value `yaml:"headers,omitempty" json:"headers,omitempty"`
 }
 
 type Output struct {

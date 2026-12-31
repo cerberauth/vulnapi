@@ -13,6 +13,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/openapi"
@@ -80,6 +81,13 @@ type Session struct {
 
 	budget     *scan.RequestBudget
 	resourceID string
+	confidence reportx.Confidence
+}
+
+// SetConfidence sets the confidence of what the probe reports, when it is not
+// the one of the check.
+func (s *Session) SetConfidence(c reportx.Confidence) {
+	s.confidence = c
 }
 
 // Send sends the operation with value at point, without following redirects.
@@ -92,6 +100,20 @@ func (s *Session) Send(ctx context.Context, point openapi.InjectionPoint, value 
 		return nil, errBudgetReached
 	}
 	return finding.FetchWithoutRedirect(ctx, injected, injected.PrimarySecurityScheme())
+}
+
+// Confirm repeats the injected request of attempt, to rule out a transient
+// response: it reports whether holds still does, lowering the confidence of the
+// session when the request cannot be repeated.
+func (s *Session) Confirm(ctx context.Context, attempt *finding.Attempt, holds func(again *finding.Attempt) bool) bool {
+	if !s.budget.Take(s.resourceID) {
+		s.confidence = reportx.ConfidenceFirm
+		return true
+	}
+	// the check only runs on unsafe methods when the scan allows them
+	confidence, confirmed := attempt.Confirm(ctx, "", true, holds)
+	s.confidence = confidence
+	return confirmed
 }
 
 // Probe sends the payloads of a technique at point, and returns the attempt
@@ -140,9 +162,11 @@ func NewCheck(def hxcheckdef.CheckDef, technique Technique) harnessx.Check {
 			}
 			if attempt != nil {
 				return harnessx.DataResult(&finding.Finding{
-					Parameter: string(point.In) + " " + point.Name,
-					Attempt:   attempt,
-					Extra:     map[string]string{"location": string(point.In), "name": point.Name, "payload": payload},
+					Parameter:  string(point.In) + " " + point.Name,
+					Attempt:    attempt,
+					Baseline:   baseline,
+					Confidence: session.confidence,
+					Extra:      map[string]string{"location": string(point.In), "name": point.Name, "payload": payload},
 				}), nil
 			}
 		}
@@ -187,7 +211,8 @@ func SignatureProbe(signatures Signatures, payloads ...string) Probe {
 			if err != nil {
 				return nil, "", err
 			}
-			if signatures.Match(attempt.Response.GetBody().Bytes()) {
+			matches := func(a *finding.Attempt) bool { return signatures.Match(a.Response.GetBody().Bytes()) }
+			if matches(attempt) && session.Confirm(ctx, attempt, matches) {
 				return attempt, value, nil
 			}
 		}

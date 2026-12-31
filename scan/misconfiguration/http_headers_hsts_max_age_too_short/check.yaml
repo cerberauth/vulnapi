@@ -4,6 +4,7 @@ description: "The Strict-Transport-Security max-age is shorter than 180 days."
 tags: []
 depends_on: ["proxy.tls.hsts", "misconfiguration.http_headers_fetch"]
 findings: ["hsts-max-age-too-short"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

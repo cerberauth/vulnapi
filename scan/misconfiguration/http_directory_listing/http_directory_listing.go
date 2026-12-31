@@ -56,9 +56,11 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, target harnessx.T
 		paths[i] = observation.Metadata["path"]
 	}
 	return harnessx.Result{Data: &finding.Finding{
-		Operation: op,
-		Parameter: paths[0],
-		Extra:     map[string]string{"paths": strings.Join(paths, ", ")},
+		Operation:  op,
+		Parameter:  paths[0],
+		Exchange:   result.Observations[0].Exchange,
+		Confidence: finding.ConfidenceOf(result.Observations, Def.Confidence),
+		Extra:      map[string]string{"paths": strings.Join(paths, ", ")},
 	}}, nil
 })
 

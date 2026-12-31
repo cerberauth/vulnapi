@@ -4,7 +4,8 @@ description: "A value is run by a shell and the output of the command comes back
 tags: ["injection"]
 depends_on: []
 findings: ["command-injection"]
+confidence: confirmed
 intrusive: true
 cost:
-  requests: 3
+  requests: 4
   weight: medium

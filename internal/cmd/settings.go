@@ -10,8 +10,10 @@ import (
 	"time"
 
 	"github.com/cerberauth/harnessx"
+	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/config"
 	"github.com/cerberauth/vulnapi/scan"
+	cobrareportx "github.com/cerberauth/x/cobrax/reportx"
 	"github.com/spf13/cobra"
 )
 
@@ -43,6 +45,9 @@ type Options struct {
 	FailOnError      bool
 	minSeverityScore float64
 	DryRun           bool
+	// minConfidence is the least confidence of the findings which are shown in
+	// the terminal and fail the scan, any when empty.
+	minConfidence reportx.Confidence
 	// FlagOperations holds the operation filters set with flags.
 	FlagOperations *scan.OperationFilter
 
@@ -81,6 +86,12 @@ func (o *Options) Validate(cmd *cobra.Command) error {
 		return err
 	}
 	o.minSeverityScore = minSeverity
+
+	if cmd.Flags().Lookup(cobrareportx.MinConfidenceFlag) != nil {
+		if o.minConfidence, err = cobrareportx.MinConfidenceFromFlags(cmd); err != nil {
+			return err
+		}
+	}
 
 	// only the scan commands take --jwt-public-key
 	if location, _ := cmd.Flags().GetString("jwt-public-key"); location != "" && !o.DryRun {
@@ -188,6 +199,10 @@ func (s *Options) applyConfig(cmd *cobra.Command, cfg *config.Config) error {
 			return err
 		}
 		s.SeverityThreshold = threshold
+	}
+	selected := flags.Changed("scans") && len(FilterScans(s.IncludeScans)) > 0 && !s.ScansFromConfig
+	if r := cfg.Report; r != nil && r.MinConfidence != "" && !flags.Changed(cobrareportx.MinConfidenceFlag) && !selected {
+		s.minConfidence = reportx.Confidence(r.MinConfidence)
 	}
 	return nil
 }

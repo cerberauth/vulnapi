@@ -4,6 +4,7 @@ description: "The Referrer-Policy is not set or sends the full URL to other orig
 tags: []
 depends_on: ["proxy.headers.referrer_policy", "misconfiguration.http_headers_fetch"]
 findings: ["missing-referrer-policy"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

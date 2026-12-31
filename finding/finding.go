@@ -27,6 +27,13 @@ type Finding struct {
 	// Attempt is the decisive request/response that proves the finding, if
 	// any (nil for offline checks, e.g. cryptographic secret cracking).
 	Attempt *Attempt
+	// Baseline is the attempt the decisive one was compared to, when the
+	// verdict comes from a comparison.
+	Baseline *Attempt
+	// Exchange and BaselineExchange prove a finding a library observed, which
+	// has no Attempt.
+	Exchange         *harnessx.Exchange
+	BaselineExchange *harnessx.Exchange
 
 	// Extra carries anything else worth keeping in the report.
 	Extra map[string]string

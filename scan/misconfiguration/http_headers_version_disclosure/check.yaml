@@ -4,6 +4,7 @@ description: "The Server or X-Powered-By header names the version of the softwar
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["server-banner-disclosure"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

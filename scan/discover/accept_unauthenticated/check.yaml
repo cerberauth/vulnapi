@@ -4,6 +4,7 @@ description: "The operation declares no authentication requirement, or an option
 tags: []
 depends_on: []
 findings: ["unauthenticated-operation"]
+confidence: confirmed
 cost:
   requests: 1
   weight: light

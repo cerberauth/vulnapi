@@ -4,9 +4,11 @@ import (
 	"context"
 	_ "embed"
 	"errors"
+	"net/http"
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
@@ -34,7 +36,16 @@ func winningOperationOf(store harnessx.ResultStore, resourceID string) (*operati
 	return op, ok
 }
 
-var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harnessx.Target, resource harnessx.Resource, store harnessx.ResultStore) (harnessx.Result, error) {
+// overrideConfidence is tentative when the anonymous override did not succeed,
+// only failed to be refused.
+func overrideConfidence(res *finding.Response) reportx.Confidence {
+	if status := res.GetStatusCode(); status < http.StatusOK || status >= http.StatusMultipleChoices {
+		return reportx.ConfidenceTentative
+	}
+	return ""
+}
+
+var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target harnessx.Target, resource harnessx.Resource, store harnessx.ResultStore) (harnessx.Result, error) {
 	_, ok := checkutil.Operation(resource)
 	if !ok {
 		return harnessx.Result{Err: errors.New("http_method_override_auth_bypass: resource missing *operation.Operation")}, nil
@@ -53,8 +64,16 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 		return harnessx.Result{}, nil
 	}
 
+	confidence, confirmed := attempt.Confirm(ctx, overrideConfidence(attempt.Response), scan.GetTargetOptions(target).AllowUnsafeMethods, func(again *finding.Attempt) bool {
+		return !finding.IsUnauthorizedStatusCodeOrSimilar(again.Response)
+	})
+	if !confirmed {
+		return harnessx.Result{}, nil
+	}
+
 	return harnessx.Result{Data: &finding.Finding{
-		Attempt: attempt,
+		Confidence: confidence,
+		Attempt:    attempt,
 	}}, nil
 },
 	hxcheckdef.WithSkip(harnessx.SkipResourceWhen(func(_ context.Context, _ harnessx.Target, resource harnessx.Resource, store harnessx.ResultStore) string {
