@@ -106,7 +106,7 @@ func inspect(ctx context.Context, host *Host) error {
 }
 
 var Check = checkdef.NewCheck(
-	checkdef.CheckDef{ID: string(CheckID), Name: "TLS Fetch", DependsOn: []string{string(scan.OperationsLoaderCheckID)}},
+	checkdef.CheckDef{ID: string(CheckID), Name: "TLS Fetch", DependsOn: []string{string(scan.OperationsLoaderCheckID)}, Internal: true},
 	func(ctx context.Context, _ harnessx.Target, store harnessx.ResultStore) (harnessx.Result, error) {
 		hosts := distinctHosts(store)
 		if len(hosts) == 0 {

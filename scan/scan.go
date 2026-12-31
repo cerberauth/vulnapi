@@ -82,13 +82,15 @@ type Scan struct {
 
 	Engine *harnessx.Engine
 
-	Operations      operation.Operations
-	OperationsScans []OperationScan
+	Operations operation.Operations
 
 	UnknownScans []string
 
 	harnessxChecks []harnessx.Check
 	checks         map[harnessx.CheckID]harnessx.Check
+	// internal holds the plumbing checks: they only run for the checks
+	// depending on them and are not counted.
+	internal map[harnessx.CheckID]bool
 }
 
 const otelName = "github.com/cerberauth/vulnapi/scan"
@@ -129,10 +131,10 @@ func NewScan(engine *harnessx.Engine, operations operation.Operations, opts *Sca
 
 		Engine: engine,
 
-		Operations:      operations,
-		OperationsScans: []OperationScan{},
-		harnessxChecks:  []harnessx.Check{},
-		checks:          map[harnessx.CheckID]harnessx.Check{},
+		Operations:     operations,
+		harnessxChecks: []harnessx.Check{},
+		checks:         map[harnessx.CheckID]harnessx.Check{},
+		internal:       map[harnessx.CheckID]bool{OperationsLoaderCheckID: true},
 	}, nil
 }
 
@@ -163,6 +165,7 @@ type JWTOptions struct {
 type TargetOptions struct {
 	AllowUnsafeMethods bool
 	JWT                JWTOptions
+	CrackCache         *CrackCache
 	Callback           callback.Collector
 	CallbackWait       time.Duration
 	PrimaryIdentity    Identity
@@ -181,41 +184,45 @@ func GetTargetOptions(target harnessx.Target) TargetOptions {
 	return TargetOptions{}
 }
 
+// GetOperationsScans lists the runs the scan reports: each check kept by the
+// filters, internal ones excluded, on each operation it applies to.
 func (s *Scan) GetOperationsScans() []OperationScan {
-	return s.OperationsScans
-}
-
-// AddCheck registers check with the scan. def supplies the CVSS/CWE/OWASP/
-// CAPEC classification used to build a reportx.Finding when the check
-// reports a vulnerability; pass nil for checks that never do (e.g. pure
-// data-provider checks other checks depend on).
-//
-// check is always registered with the harnessx engine, even when it doesn't
-// match --scans/--exclude-scans: Execute lets the engine decide the final
-// run set via RunOption, which keeps a check's dependencies intact even if
-// they wouldn't otherwise match the filter (see runOptions). OperationsScans
-// — used for progress reporting — still only counts checks that match, plus
-// internal (data-provider) checks, which are never user-selectable.
-func (s *Scan) AddCheck(check harnessx.Check) *Scan {
-	if !check.Internal && (isInternalCheckID(string(check.ID)) || s.shouldAddScan(string(check.ID))) {
-		if check.RunResource != nil {
-			for _, op := range s.Operations {
-				s.OperationsScans = append(s.OperationsScans, OperationScan{
-					Operation: op,
-					CheckID:   string(check.ID),
-					CheckName: check.Name,
-				})
-			}
-		} else {
-			s.OperationsScans = append(s.OperationsScans, OperationScan{
-				Operation: s.Operations[0],
+	operationsScans := []OperationScan{}
+	for _, check := range s.filterChecks(s.harnessxChecks) {
+		if s.internal[check.ID] {
+			continue
+		}
+		operations := s.Operations
+		if check.RunResource == nil {
+			operations = operations[:1]
+		}
+		for _, op := range operations {
+			operationsScans = append(operationsScans, OperationScan{
+				Operation: op,
 				CheckID:   string(check.ID),
 				CheckName: check.Name,
 			})
 		}
 	}
+	return operationsScans
+}
+
+// AddCheck registers check with the scan. A check reports the findings it
+// declares; one marked Internal only fetches data for others, so it is neither
+// selectable with --scans nor counted.
+//
+// check is always registered with the harnessx engine, even when it doesn't
+// match --scans/--exclude-scans: Execute filters the checks to run, keeping the
+// dependencies of the ones it keeps.
+func (s *Scan) AddCheck(check harnessx.Check) *Scan {
+	if check.Internal {
+		s.internal[check.ID] = true
+		// harnessx hides internal checks from reporters, which would also hide
+		// their errors: the scan keeps track of those which only fetch data
+		check.Internal = len(check.Findings) > 0
+	}
 	check = withObservations(check)
-	if len(check.Findings) > 0 && !check.Internal {
+	if len(check.Findings) > 0 && !s.internal[check.ID] {
 		s.checks[check.ID] = check
 	}
 	check.DependsOn = append([]harnessx.CheckID{OperationsLoaderCheckID}, check.DependsOn...)
@@ -236,7 +243,10 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 	adapter := &harnessxReporter{
 		title:       s.Title,
 		toolVersion: s.ToolVersion,
+		ctx:         ctx,
 		checks:      s.checks,
+		internal:    s.internal,
+		operations:  s.Operations,
 		callback:    scanCallback,
 	}
 
@@ -263,10 +273,11 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 	})
 
 	target := harnessx.Target{
-		URL: s.Operations[0].URL.String(),
+		URL: reportTarget(s.Operations),
 		Data: &TargetOptions{
 			AllowUnsafeMethods: s.AllowUnsafeMethods,
 			JWT:                s.JWT,
+			CrackCache:         NewCrackCache(),
 			Callback:           s.Callback,
 			CallbackWait:       s.CallbackWait,
 			PrimaryIdentity:    s.PrimaryIdentity,
@@ -279,7 +290,7 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 	}
 	scenario := harnessx.Scenario{
 		Checks:    checks,
-		Reporters: []harnessx.Reporter{otelReporter, adapter, metricsReporter, newCheckMetricsReporter(ctx)},
+		Reporters: []harnessx.Reporter{otelReporter, adapter, metricsReporter, newCheckMetricsReporter(ctx, s.internal)},
 	}
 	summary, err := s.Engine.RunScenario(ctx, target, scenario,
 		harnessx.WithShortCircuit(cmp.Or(s.ShortCircuit, harnessx.ShortCircuitOff)),
@@ -315,7 +326,7 @@ var checkRuns = argvio.NewCounter("scan.check-operations", argvio.Dims("check"))
 
 func (s *Scan) recordCheckRuns(ctx context.Context, checks []harnessx.Check) {
 	for _, check := range checks {
-		if check.Internal || isInternalCheckID(string(check.ID)) {
+		if s.internal[check.ID] {
 			continue
 		}
 		count := int64(1)
@@ -357,10 +368,6 @@ func RegisterLegacyCheckIDAlias(newID string, oldIDs ...string) {
 
 func LegacyCheckIDAliases(id string) []string {
 	return slices.Clone(legacyCheckIDAliases[id])
-}
-
-func isInternalCheckID(id string) bool {
-	return strings.HasPrefix(id, "_")
 }
 
 func (s *Scan) shouldAddScan(scanID string) bool {
@@ -417,11 +424,11 @@ func (s *Scan) filterChecks(checks []harnessx.Check) []harnessx.Check {
 	}
 
 	keep := func(c harnessx.Check) bool {
-		if isInternalCheckID(string(c.ID)) {
+		if c.ID == OperationsLoaderCheckID {
 			return true
 		}
 		// plumbing checks only run as dependencies of a kept check
-		if c.Internal {
+		if s.internal[c.ID] {
 			return false
 		}
 		if hasScanFilter && !s.shouldAddScan(string(c.ID)) {

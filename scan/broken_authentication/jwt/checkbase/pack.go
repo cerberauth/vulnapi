@@ -35,12 +35,15 @@ var packIDs = []harnessx.CheckID{
 	"jwt.scope_not_validated",
 }
 
+// weakSecretCheckID is the check cracking the secret of the token offline.
+const weakSecretCheckID harnessx.CheckID = "jwt.weak_secret"
+
 var checks = func() []harnessx.Check {
 	pack, err := embed.Select(crack.Checks(), packIDs...)
 	if err != nil {
 		panic(err)
 	}
-	return embed.MustChecks(pack, embed.Options{
+	checks := embed.MustChecks(pack, embed.Options{
 		Scope:     harnessx.ScopePerResource,
 		ContextID: ProbeCtxCheckID,
 		Skip:      SkipUnlessJWT(),
@@ -48,7 +51,39 @@ var checks = func() []harnessx.Check {
 			return buildProbeCtx(*resource, scan.GetTargetOptions(target).JWT)
 		},
 	})
+	for i, check := range checks {
+		switch check.ID {
+		case ProbeCtxCheckID, jwtopcheckbase.CheckIDBaseline:
+			checks[i].Internal = true
+		case weakSecretCheckID:
+			checks[i] = crackOncePerToken(check)
+		}
+	}
+	return checks
 }()
+
+// crackOncePerToken reuses the result of check between the operations of a scan
+// sending the same token.
+func crackOncePerToken(check harnessx.Check) harnessx.Check {
+	run := check.RunResource
+	check.RunResource = func(ctx context.Context, target harnessx.Target, resource harnessx.Resource, store harnessx.ResultStore) (harnessx.Result, error) {
+		probeCtxResult, _ := store.GetForResource(ProbeCtxCheckID, resource.ID)
+		pctx, ok := harnessx.DataAs[*jwtopcheckbase.ProbeCtx](probeCtxResult)
+		if !ok {
+			return run(ctx, target, resource, store)
+		}
+		result, secret, err := scan.GetTargetOptions(target).CrackCache.Crack(pctx.TokenString, func() (harnessx.Result, string, error) {
+			result, err := run(ctx, target, resource, store)
+			return result, pctx.CrackedHMACSecret, err
+		})
+		// the checks depending on this one re-sign tokens with the secret
+		if secret != "" {
+			pctx.CrackedHMACSecret = secret
+		}
+		return result, err
+	}
+	return check
+}
 
 // Checks returns the embedded jwtop checks, with the internal context and
 // baseline checks first.

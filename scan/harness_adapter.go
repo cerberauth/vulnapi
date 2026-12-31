@@ -54,7 +54,10 @@ func newOperationsLoaderCheck(ops operation.Operations) harnessx.Check {
 type harnessxReporter struct {
 	title       string
 	toolVersion string
+	ctx         context.Context //nolint:containedctx // the reporter hooks take none
 	checks      map[harnessx.CheckID]harnessx.Check
+	internal    map[harnessx.CheckID]bool
+	operations  operation.Operations
 
 	mu        sync.Mutex
 	target    string
@@ -105,9 +108,21 @@ func (a *harnessxReporter) OnCheckComplete(result harnessx.Result) {
 		a.mu.Unlock()
 	}
 
-	if a.callback != nil {
-		a.callback(nil)
+	a.progress(result)
+}
+
+// progress reports the finished run of a check which is counted.
+func (a *harnessxReporter) progress(result harnessx.Result) {
+	if a.callback == nil || a.internal[result.CheckID] {
+		return
 	}
+	a.mu.Lock()
+	op := a.resources[result.ResourceID]
+	a.mu.Unlock()
+	if op == nil && len(a.operations) > 0 {
+		op = a.operations[0]
+	}
+	a.callback(&OperationScan{Operation: op, CheckID: string(result.CheckID), CheckName: a.check(result.CheckID).Name})
 }
 
 func resultFindings(result harnessx.Result) []*finding.Finding {
@@ -138,7 +153,7 @@ func (a *harnessxReporter) OnScanComplete(summary harnessx.ScanSummary) {
 		Errors(scanErrors).
 		Coverage(coverage.Run, coverage.Skipped, coverage.Errored).
 		Enrich(enrich.EnrichAll).
-		Build(context.Background())
+		Build(cmp.Or(a.ctx, context.Background()))
 
 	a.mu.Lock()
 	a.report = report
@@ -148,18 +163,18 @@ func (a *harnessxReporter) OnScanComplete(summary harnessx.ScanSummary) {
 
 // scanStatus lists the checks that errored and counts run, skipped and
 // errored checks, so a failed check does not read as "no issue" in the
-// report. Internal checks are left out. Callers must hold a.mu.
+// report. Internal checks are not counted, but their errors are listed.
+// Callers must hold a.mu.
 func (a *harnessxReporter) scanStatus(results []harnessx.Result) ([]reportx.ScanError, reportx.Coverage) {
 	var scanErrors []reportx.ScanError
 	var coverage reportx.Coverage
 	for _, result := range results {
-		if isInternalCheckID(string(result.CheckID)) {
-			continue
-		}
-
+		internal := a.internal[result.CheckID]
 		switch {
 		case result.Err != nil:
-			coverage.Errored++
+			if !internal {
+				coverage.Errored++
+			}
 			scanError := reportx.ScanError{
 				CheckID: string(result.CheckID),
 				Message: result.Err.Error(),
@@ -168,6 +183,7 @@ func (a *harnessxReporter) scanStatus(results []harnessx.Result) ([]reportx.Scan
 				scanError.Resource = op.URL.String()
 			}
 			scanErrors = append(scanErrors, scanError)
+		case internal:
 		case result.Skipped:
 			coverage.Skipped++
 		default:
