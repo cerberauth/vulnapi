@@ -221,6 +221,7 @@ A command arg `--proxy` is also available to specify the proxy URL.
 ## Additional Options
 
 The VulnAPI may support additional options for customizing scans or output formatting. Run `vulnapi -h` or `vulnapi help` command to view available options and their descriptions.
+### Troubleshooting a Scan  Logs are written to stderr. `--verbose` (`-v`) logs each check and why it was skipped, `--debug` also logs every request and response with credentials redacted, and `--log-format json` prints them as JSON.
 
 ## Telemetry
 

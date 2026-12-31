@@ -3,6 +3,7 @@ package request
 import (
 	"context"
 	"io"
+	"log/slog"
 	"math/rand/v2"
 	"net/http"
 	"strconv"
@@ -37,6 +38,9 @@ type transport struct {
 	now   func() time.Time
 
 	retries atomic.Int64
+
+	logger   *slog.Logger
+	redactor *Redactor
 
 	mu          sync.Mutex
 	concurrency int
@@ -125,6 +129,9 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 
 		delay := t.retryDelay(resp, attempt)
+		if t.logger != nil {
+			t.logger.InfoContext(req.Context(), "throttled, sending again", "method", req.Method, "url", t.redactor.URL(req.URL), "status", resp.StatusCode, "delay", delay)
+		}
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
 		_ = resp.Body.Close()
 		if err := t.sleep(req.Context(), delay); err != nil {
@@ -160,7 +167,7 @@ func (t *transport) send(req *http.Request) (*http.Response, error) {
 	if base == nil {
 		base = http.DefaultTransport
 	}
-	resp, err := base.RoundTrip(req)
+	resp, err := t.exchange(req, func() (*http.Response, error) { return base.RoundTrip(req) })
 	if err != nil {
 		cancel()
 		return nil, err

@@ -1,6 +1,7 @@
 package openapi
 
 import (
+	"log/slog"
 	"net/url"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -12,6 +13,9 @@ type OpenAPI struct {
 	docURL *url.URL
 
 	Doc *openapi3.T
+
+	// Logger receives the warnings about the document, discarded when nil.
+	Logger *slog.Logger
 }
 
 func NewOpenAPI(doc *openapi3.T) *OpenAPI {

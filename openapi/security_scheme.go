@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/cerberauth/vulnapi/internal/auth"
@@ -201,7 +200,9 @@ func (openapi *OpenAPI) SecuritySchemeMap(ctx context.Context, values *SecurityS
 		if errors.Is(err, ErrUnsupportedSecurityScheme) {
 			securitySchemesCounter.Add(ctx, 1, schemeLabel, formatLabel, supportedLabel(err))
 			delete(securitySchemes, name)
-			fmt.Fprintf(os.Stderr, "Warning: skipping security scheme %q: %v\n", name, err)
+			if openapi.Logger != nil {
+				openapi.Logger.Warn("skipping security scheme", "scheme", name, "error", err)
+			}
 			continue
 		}
 		if err != nil {
