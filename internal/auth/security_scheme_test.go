@@ -259,121 +259,17 @@ func TestSetTokenFormat(t *testing.T) {
 	}
 }
 
-func TestSetAttackValue(t *testing.T) {
-	inHeader := auth.InHeader
-	inQuery := auth.InQuery
-	inCookie := auth.InCookie
-	jwtTokenFormat := auth.JWTTokenFormat
-	emptyJWT, err := jwtop.CreateWithSecret(jwtop.CreateOptions{Algorithm: "HS256"}, []byte(""))
-	require.NoError(t, err)
+func TestWithAttackValue(t *testing.T) {
+	value := "valid-api-key"
+	securityScheme := auth.MustNewAPIKeySecurityScheme("X-Api-Key", auth.InHeader, &value)
 
-	tests := []struct {
-		name            string
-		schemeType      auth.Type
-		schemeName      auth.SchemeName
-		in              *auth.SchemeIn
-		tokenFormat     *auth.TokenFormat
-		value           interface{}
-		expectError     bool
-		expectedMessage string
-	}{
-		{
-			name:            "Valid API Key in Header",
-			schemeType:      auth.ApiKey,
-			schemeName:      auth.PrivateToken,
-			in:              &inHeader,
-			tokenFormat:     nil,
-			value:           "valid-api-key",
-			expectError:     false,
-			expectedMessage: "",
-		},
-		{
-			name:            "Invalid API Key in Header",
-			schemeType:      auth.ApiKey,
-			schemeName:      auth.PrivateToken,
-			in:              &inHeader,
-			tokenFormat:     nil,
-			value:           &http.Header{"token": []string{"invalid-api-key"}},
-			expectError:     true,
-			expectedMessage: "invalid value for api key security scheme",
-		},
-		{
-			name:            "Valid API Key in Query",
-			schemeType:      auth.ApiKey,
-			schemeName:      auth.PrivateToken,
-			in:              &inQuery,
-			tokenFormat:     nil,
-			value:           "valid-api-key",
-			expectError:     false,
-			expectedMessage: "",
-		},
-		{
-			name:            "Valid API Key in Cookie",
-			schemeType:      auth.ApiKey,
-			schemeName:      auth.PrivateToken,
-			in:              &inCookie,
-			tokenFormat:     nil,
-			value:           "valid-api-key",
-			expectError:     false,
-			expectedMessage: "",
-		},
-		{
-			name:            "Valid HTTP Bearer with JWT",
-			schemeType:      auth.HttpType,
-			schemeName:      auth.BearerScheme,
-			in:              &inHeader,
-			tokenFormat:     &jwtTokenFormat,
-			value:           emptyJWT,
-			expectError:     false,
-			expectedMessage: "",
-		},
-		{
-			name:            "Invalid HTTP Bearer with JWT",
-			schemeType:      auth.HttpType,
-			schemeName:      auth.BearerScheme,
-			in:              &inHeader,
-			tokenFormat:     &jwtTokenFormat,
-			value:           "invalid-jwt",
-			expectError:     true,
-			expectedMessage: "token is malformed: token contains an invalid number of segments",
-		},
-		{
-			name:            "Valid OAuth2",
-			schemeType:      auth.OAuth2,
-			schemeName:      auth.PrivateToken,
-			in:              nil,
-			tokenFormat:     nil,
-			value:           &auth.OAuthValue{},
-			expectError:     false,
-			expectedMessage: "",
-		},
-		{
-			name:            "Invalid OAuth2",
-			schemeType:      auth.OAuth2,
-			schemeName:      auth.PrivateToken,
-			in:              nil,
-			tokenFormat:     nil,
-			value:           "invalid-oauth2",
-			expectError:     true,
-			expectedMessage: "invalid value for oauth2 security scheme",
-		},
-	}
+	attack := securityScheme.WithAttackValue("attack-api-key")
+	assert.Equal(t, "attack-api-key", attack.GetAttackValue())
+	assert.Equal(t, "attack-api-key", attack.GetHeaders().Get("X-Api-Key"))
+	assert.Nil(t, securityScheme.GetAttackValue())
+	assert.Equal(t, value, securityScheme.GetHeaders().Get("X-Api-Key"))
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			securityScheme, err := auth.NewSecurityScheme("testScheme", nil, tt.schemeType, tt.schemeName, tt.in, tt.tokenFormat)
-			assert.NoError(t, err)
-
-			err = securityScheme.SetAttackValue(tt.value)
-			if tt.expectError {
-				assert.Error(t, err)
-				assert.Equal(t, tt.expectedMessage, err.Error())
-			} else {
-				assert.NoError(t, err)
-				assert.Equal(t, tt.value, securityScheme.GetAttackValue())
-			}
-		})
-	}
+	assert.Equal(t, value, attack.WithAttackValue(nil).GetHeaders().Get("X-Api-Key"))
 }
 
 func TestGetHeaders(t *testing.T) {
@@ -480,10 +376,7 @@ func TestGetHeaders(t *testing.T) {
 			err = securityScheme.SetValidValue(tt.validValue)
 			assert.NoError(t, err)
 
-			err = securityScheme.SetAttackValue(tt.attackValue)
-			assert.NoError(t, err)
-
-			headers := securityScheme.GetHeaders()
+			headers := securityScheme.WithAttackValue(tt.attackValue).GetHeaders()
 			assert.Equal(t, tt.expectedHeaders, headers)
 		})
 	}
@@ -499,8 +392,7 @@ func TestGetCookiesWithAPIKeyInCookie(t *testing.T) {
 	assert.Empty(t, securityScheme.GetQueryParams())
 	assert.Equal(t, value, securityScheme.GetToken())
 
-	assert.NoError(t, securityScheme.SetAttackValue(attackValue))
-	assert.Equal(t, []*http.Cookie{{Name: "session", Value: attackValue}}, securityScheme.GetCookies())
+	assert.Equal(t, []*http.Cookie{{Name: "session", Value: attackValue}}, securityScheme.WithAttackValue(attackValue).GetCookies())
 }
 
 func TestGetQueryParamsWithAPIKeyInQuery(t *testing.T) {

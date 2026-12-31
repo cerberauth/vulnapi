@@ -94,7 +94,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	if !ok {
 		return harnessx.Result{Err: errors.New("fingerprint: resource missing *operation.Operation")}, nil
 	}
-	securityScheme := op.GetSecurityScheme()
+	securityScheme := op.PrimarySecurityScheme()
 
 	attempt, err := finding.Fetch(ctx, op, securityScheme)
 	if err != nil {

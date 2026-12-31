@@ -28,7 +28,7 @@ func TestNewURLScan(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, server.URL, s.Operations[0].URL.String())
 	assert.Equal(t, http.MethodGet, s.Operations[0].Method)
-	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()}, s.Operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()}, s.Operations[0].Schemes)
 }
 
 func TestNewURLScanWithUpperCaseAuthorizationHeader(t *testing.T) {
@@ -48,7 +48,7 @@ func TestNewURLScanWithUpperCaseAuthorizationHeader(t *testing.T) {
 	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
-	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
 	// Should clear client header after setting security schemes
 	assert.Empty(t, client.Header.Get("Authorization"))
 }
@@ -70,7 +70,7 @@ func TestNewURLScanWithUpperCaseAuthorizationAndLowerCaseBearerHeader(t *testing
 	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
-	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
 }
 
 func TestNewURLScanWithLowerCaseAuthorizationHeader(t *testing.T) {
@@ -90,7 +90,7 @@ func TestNewURLScanWithLowerCaseAuthorizationHeader(t *testing.T) {
 	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
-	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
 }
 
 func TestNewURLScanWithAPIKeyInHeader(t *testing.T) {
@@ -132,7 +132,7 @@ func TestNewURLScanWithAPIKeyInHeader(t *testing.T) {
 			s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
 
 			require.NoError(t, err)
-			assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAPIKeySecurityScheme(tt.name, auth.InHeader, &apiKey)}, s.Operations[0].SecuritySchemes)
+			assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAPIKeySecurityScheme(tt.name, auth.InHeader, &apiKey)}, s.Operations[0].Schemes)
 			// Should clear client header after setting security schemes
 			assert.Empty(t, client.Header.Get("Authorization"))
 		})
@@ -156,7 +156,7 @@ func TestNewURLScanWithHTTPBasic(t *testing.T) {
 	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
-	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBasicSecurityScheme("default", credentials)}, s.Operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBasicSecurityScheme("default", credentials)}, s.Operations[0].Schemes)
 	// Should clear client header after setting security schemes
 	assert.Empty(t, client.Header.Get("Authorization"))
 }

@@ -14,6 +14,7 @@ import (
 	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestNewOperation(t *testing.T) {
@@ -144,7 +145,7 @@ func TestOperation_GetSecurityScheme(t *testing.T) {
 		operation := &operation.Operation{}
 		expectedScheme := auth.MustNewNoAuthSecurityScheme()
 
-		scheme := operation.GetSecurityScheme()
+		scheme := operation.PrimarySecurityScheme()
 
 		assert.Equal(t, expectedScheme, scheme)
 	})
@@ -152,10 +153,10 @@ func TestOperation_GetSecurityScheme(t *testing.T) {
 	t.Run("WithSecuritySchemes", func(t *testing.T) {
 		expectedScheme := auth.MustNewNoAuthSecurityScheme()
 		operation := &operation.Operation{
-			SecuritySchemes: []*auth.SecurityScheme{expectedScheme},
+			Schemes: []*auth.SecurityScheme{expectedScheme},
 		}
 
-		scheme := operation.GetSecurityScheme()
+		scheme := operation.PrimarySecurityScheme()
 
 		assert.Equal(t, expectedScheme, scheme)
 	})
@@ -172,7 +173,7 @@ func TestOperationCloneWithSecuritySchemes(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, operation.URL, clonedOperation.URL)
 	assert.Equal(t, operation.Method, clonedOperation.Method)
-	assert.Equal(t, operation.SecuritySchemes, clonedOperation.SecuritySchemes)
+	assert.Equal(t, operation.Schemes, clonedOperation.Schemes)
 }
 
 func TestOperation_WithOpenapiOperation(t *testing.T) {
@@ -312,14 +313,14 @@ func TestOperationCloneDoesNotShareMutableState(t *testing.T) {
 	clonedOperation.Cookies[0].Value = "changed"
 	clonedOperation.Body[0] = 'B'
 	clonedOperation.URL.Path = "/changed"
-	clonedOperation.SecuritySchemes[0] = nil
+	clonedOperation.Schemes[0] = nil
 
 	assert.Empty(t, op.Header.Get("X-HTTP-Method-Override"))
 	assert.Equal(t, "value", clonedOperation.Header.Get("X-Original"))
 	assert.Equal(t, "original", op.Cookies[0].Value)
 	assert.Equal(t, []byte("body"), op.Body)
 	assert.Equal(t, "", op.URL.Path)
-	assert.NotNil(t, op.SecuritySchemes[0])
+	assert.NotNil(t, op.Schemes[0])
 }
 
 func TestOperation_NewHTTPRequestAppliesClientHeadersAndCookies(t *testing.T) {
@@ -373,4 +374,39 @@ func TestOperation_WithOpenapiOperation_Tags(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, []string{"users", "public"}, op.Tags)
 	assert.Equal(t, op.Tags, clone.Tags)
+}
+
+func TestSecuritySchemeAccessors(t *testing.T) {
+	bearer := auth.MustNewAuthorizationBearerSecurityScheme("bearer", nil)
+
+	for name, schemes := range map[string][]*auth.SecurityScheme{"nil": nil, "empty": {}} {
+		t.Run(name, func(t *testing.T) {
+			op := &operation.Operation{Schemes: schemes}
+
+			assert.Empty(t, op.SecuritySchemes())
+			assert.Equal(t, auth.None, op.PrimarySecurityScheme().GetType())
+			assert.True(t, op.AcceptsUnauthenticated())
+		})
+	}
+
+	t.Run("populated", func(t *testing.T) {
+		op := &operation.Operation{Schemes: []*auth.SecurityScheme{bearer}}
+
+		assert.Equal(t, []*auth.SecurityScheme{bearer}, op.SecuritySchemes())
+		assert.Same(t, bearer, op.PrimarySecurityScheme())
+		assert.False(t, op.AcceptsUnauthenticated())
+	})
+}
+
+func TestCloneWithAttackVariantLeavesOriginalUnchanged(t *testing.T) {
+	value := "valid-token"
+	op := operation.MustNewOperation(http.MethodGet, "http://localhost", nil, nil)
+	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("bearer", &value)})
+
+	clone, err := op.Clone()
+	require.NoError(t, err)
+	clone.Schemes[0] = clone.Schemes[0].WithAttackValue("attack-token")
+
+	assert.Equal(t, "Bearer attack-token", clone.PrimarySecurityScheme().GetHeaders().Get("Authorization"))
+	assert.Equal(t, "Bearer valid-token", op.PrimarySecurityScheme().GetHeaders().Get("Authorization"))
 }

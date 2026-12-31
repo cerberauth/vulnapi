@@ -41,18 +41,18 @@ func GenerateOperationID(method string, path string) string {
 }
 
 type Operation struct {
-	*request.Client `json:"-" yaml:"-"`
+	client *request.Client
 
 	OpenAPIDocPath *string  `json:"-" yaml:"-"`
 	Tags           []string `json:"-" yaml:"-"`
 	ID             string   `json:"id" yaml:"id"`
 
-	Method          string                 `json:"method" yaml:"method"`
-	URL             url.URL                `json:"url" yaml:"url"`
-	Body            []byte                 `json:"body,omitempty" yaml:"body,omitempty"`
-	Cookies         []*http.Cookie         `json:"cookies,omitempty" yaml:"cookies,omitempty"`
-	Header          http.Header            `json:"header,omitempty" yaml:"header,omitempty"`
-	SecuritySchemes []*auth.SecurityScheme `json:"securitySchemes" yaml:"securitySchemes"`
+	Method  string                 `json:"method" yaml:"method"`
+	URL     url.URL                `json:"url" yaml:"url"`
+	Body    []byte                 `json:"body,omitempty" yaml:"body,omitempty"`
+	Cookies []*http.Cookie         `json:"cookies,omitempty" yaml:"cookies,omitempty"`
+	Header  http.Header            `json:"header,omitempty" yaml:"header,omitempty"`
+	Schemes []*auth.SecurityScheme `json:"securitySchemes" yaml:"securitySchemes"`
 
 	// OptionalParameters are the parameters the contract declares that the
 	// operation does not send, for checks probing them.
@@ -98,14 +98,14 @@ func NewOperation(method string, operationUrl string, body io.Reader, client *re
 	}
 
 	return &Operation{
-		Client: operationClient,
+		client: operationClient,
 
-		Method:          method,
-		URL:             *parsedUrl,
-		Body:            bodyBuffer,
-		Cookies:         []*http.Cookie{},
-		Header:          http.Header{},
-		SecuritySchemes: []*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()},
+		Method:  method,
+		URL:     *parsedUrl,
+		Body:    bodyBuffer,
+		Cookies: []*http.Cookie{},
+		Header:  http.Header{},
+		Schemes: []*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()},
 	}, nil
 }
 
@@ -162,7 +162,7 @@ func NewOperationFromHTTPRequest(r *http.Request) (*Operation, error) {
 		Cookies: r.Cookies(),
 		Body:    body,
 
-		SecuritySchemes: []*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()},
+		Schemes: []*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()},
 	}, nil
 }
 
@@ -234,16 +234,27 @@ func (operation *Operation) newHTTPRequest(ctx context.Context, method string, b
 // requestClient returns the *request.Client this operation's requests are
 // built from and sent through.
 func (operation *Operation) requestClient() *request.Client {
-	if operation.Client == nil {
+	if operation.client == nil {
 		return request.GetDefaultClient()
 	}
-	return operation.Client
+	return operation.client
 }
 
 // HTTPClient returns the *http.Client this operation's requests should be
 // sent through.
 func (operation *Operation) HTTPClient() *http.Client {
 	return operation.requestClient().Client
+}
+
+// Transport returns the transport of the operation's client, nil for the
+// default one.
+func (operation *Operation) Transport() http.RoundTripper {
+	return operation.HTTPClient().Transport
+}
+
+// Timeout returns the request timeout of the operation's client, 0 for none.
+func (operation *Operation) Timeout() time.Duration {
+	return operation.HTTPClient().Timeout
 }
 
 // UserAgent returns the User-Agent this operation's requests are sent with.
@@ -255,22 +266,58 @@ func (operation *Operation) UserAgent() string {
 	return client.GetUserAgent()
 }
 
-func (operation *Operation) GetSecuritySchemes() []*auth.SecurityScheme {
-	if operation.SecuritySchemes == nil {
-		return []*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()}
-	}
-	return operation.SecuritySchemes
+// ClientHeader returns a copy of the headers the client sends with every
+// request, as opposed to Header, those of this operation.
+func (operation *Operation) ClientHeader() http.Header {
+	return operation.requestClient().Header.Clone()
 }
 
-func (operation *Operation) GetSecurityScheme() *auth.SecurityScheme {
-	if len(operation.SecuritySchemes) == 0 {
+// ClientCookies returns the cookies the client sends with every request, as
+// opposed to Cookies, those of this operation.
+func (operation *Operation) ClientCookies() []*http.Cookie {
+	return slices.Clone(operation.requestClient().Cookies)
+}
+
+// WithClientOf sends the operation through the client of source.
+func (operation *Operation) WithClientOf(source *Operation) *Operation {
+	operation.client = source.client
+	return operation
+}
+
+// WithoutClientCookie stops the client from sending the cookie name with this
+// operation, leaving the client shared with other operations unchanged.
+func (operation *Operation) WithoutClientCookie(name string) *Operation {
+	if operation.client == nil {
+		return operation
+	}
+	client := *operation.client
+	client.Cookies = slices.DeleteFunc(slices.Clone(client.Cookies), func(c *http.Cookie) bool { return c.Name == name })
+	operation.client = &client
+	return operation
+}
+
+// SecuritySchemes returns the security schemes the operation declares,
+// possibly none.
+func (operation *Operation) SecuritySchemes() []*auth.SecurityScheme {
+	return operation.Schemes
+}
+
+// PrimarySecurityScheme returns the first declared security scheme, or a
+// no-auth one when there is none.
+func (operation *Operation) PrimarySecurityScheme() *auth.SecurityScheme {
+	if len(operation.Schemes) == 0 {
 		return auth.MustNewNoAuthSecurityScheme()
 	}
-	return operation.SecuritySchemes[0]
+	return operation.Schemes[0]
 }
 
+// AcceptsUnauthenticated reports whether the operation declares no security
+// scheme, or the no-auth one.
 func (operation *Operation) AcceptsUnauthenticated() bool {
-	for _, securityScheme := range operation.GetSecuritySchemes() {
+	if len(operation.Schemes) == 0 {
+		return true
+	}
+	for _, securityScheme := range operation.Schemes {
 		if securityScheme.GetType() == auth.None {
 			return true
 		}
@@ -279,7 +326,7 @@ func (operation *Operation) AcceptsUnauthenticated() bool {
 }
 
 func (operation *Operation) SetSecuritySchemes(securitySchemes []*auth.SecurityScheme) *Operation {
-	operation.SecuritySchemes = securitySchemes
+	operation.Schemes = securitySchemes
 	return operation
 }
 
@@ -307,7 +354,8 @@ func (operation *Operation) GetID() string {
 
 // Clone returns a copy of the operation whose URL, body, header, cookies and
 // security scheme list can be changed without affecting the original. The
-// client and the security schemes themselves are shared.
+// client and the security schemes themselves are shared, which is safe since
+// schemes are not modified once built.
 func (o *Operation) Clone() (*Operation, error) {
 	u := o.URL
 	if o.URL.User != nil {
@@ -331,17 +379,17 @@ func (o *Operation) Clone() (*Operation, error) {
 	}
 
 	return &Operation{
-		Client: o.Client,
+		client: o.client,
 
 		OpenAPIDocPath: openAPIDocPath,
 		Tags:           slices.Clone(o.Tags),
 
-		Method:          o.Method,
-		URL:             u,
-		Body:            bytes.Clone(o.Body),
-		Cookies:         cookies,
-		Header:          o.Header.Clone(),
-		SecuritySchemes: slices.Clone(o.SecuritySchemes),
+		Method:  o.Method,
+		URL:     u,
+		Body:    bytes.Clone(o.Body),
+		Cookies: cookies,
+		Header:  o.Header.Clone(),
+		Schemes: slices.Clone(o.Schemes),
 
 		OptionalParameters: slices.Clone(o.OptionalParameters),
 

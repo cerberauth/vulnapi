@@ -59,11 +59,9 @@ func InjectionPoints(op *operation.Operation) []InjectionPoint {
 	}
 
 	headers, cookies := http.Header{}, map[string]string{}
-	if op.Client != nil {
-		maps.Copy(headers, op.Client.Header)
-		for _, c := range op.Client.Cookies {
-			cookies[c.Name] = c.Value
-		}
+	maps.Copy(headers, op.ClientHeader())
+	for _, c := range op.ClientCookies() {
+		cookies[c.Name] = c.Value
 	}
 	maps.Copy(headers, op.Header)
 	for _, c := range op.Cookies {
@@ -91,7 +89,7 @@ func InjectionPoints(op *operation.Operation) []InjectionPoint {
 }
 
 func credentialNames(op *operation.Operation) (headers []string, cookies []string) {
-	for _, scheme := range op.GetSecuritySchemes() {
+	for _, scheme := range op.SecuritySchemes() {
 		if scheme.GetIn() == nil {
 			continue
 		}
@@ -232,11 +230,7 @@ func (point InjectionPoint) Inject(op *operation.Operation, value string) (*oper
 		injected.Header.Set(point.Name, value)
 	case CookieLocation:
 		// the client cookie of the same name would be sent first
-		if injected.Client != nil {
-			client := *injected.Client
-			client.Cookies = withoutCookie(client.Cookies, point.Name)
-			injected.Client = &client
-		}
+		injected.WithoutClientCookie(point.Name)
 		injected.Cookies = append(withoutCookie(injected.Cookies, point.Name), &http.Cookie{Name: point.Name, Value: value}) //nolint:gosec // sent by the scanner, not set on a client
 	case XMLLocation:
 		injected.Body = []byte(value)

@@ -27,7 +27,7 @@ func SkipUnlessJWT() harnessx.SkipDecision {
 		if !ok {
 			return "resource is missing operation data"
 		}
-		if !ShouldBeScanned(op.GetSecurityScheme()) {
+		if !ShouldBeScanned(op.PrimarySecurityScheme()) {
 			return "security scheme is not a JWT bearer token"
 		}
 		if op.AcceptsUnauthenticated() {

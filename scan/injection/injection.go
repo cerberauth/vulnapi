@@ -62,7 +62,7 @@ var BaselineCheck = harnessx.Check{
 		if budget := scan.GetTargetOptions(target).IntrusiveBudget; budget == nil || !budget.Take(resource.ID) {
 			return harnessx.Result{Skipped: true, SkipReason: errBudgetReached.Error()}, nil
 		}
-		attempt, err := finding.FetchWithoutRedirect(ctx, op, op.GetSecurityScheme())
+		attempt, err := finding.FetchWithoutRedirect(ctx, op, op.PrimarySecurityScheme())
 		if err != nil {
 			return harnessx.Result{}, err
 		}
@@ -88,7 +88,7 @@ func (s *Session) Send(ctx context.Context, point openapi.InjectionPoint, value 
 	if !s.budget.Take(s.resourceID) {
 		return nil, errBudgetReached
 	}
-	return finding.FetchWithoutRedirect(ctx, injected, injected.GetSecurityScheme())
+	return finding.FetchWithoutRedirect(ctx, injected, injected.PrimarySecurityScheme())
 }
 
 // Probe sends the payloads of a technique at point, and returns the attempt

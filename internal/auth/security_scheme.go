@@ -15,6 +15,10 @@ func NewErrTokenFormatShouldBeJWT() error {
 	return fmt.Errorf("token format should be jwt")
 }
 
+// SecurityScheme is shared between the operations declaring it and between
+// their clones: it is not modified once a scan is built. SetValidValue,
+// SetTokenFormat and SetCredential are meant for construction only; derive a
+// copy with WithValue or WithAttackValue to send something else.
 type SecurityScheme struct {
 	Type        Type         `json:"type" yaml:"type"`
 	Scheme      SchemeName   `json:"scheme" yaml:"scheme"`
@@ -25,7 +29,7 @@ type SecurityScheme struct {
 	Config interface{} `json:"config" yaml:"config"`
 
 	ValidValue  interface{} `json:"-" yaml:"-"`
-	AttackValue interface{} `json:"-" yaml:"-"`
+	attackValue interface{}
 
 	credential *ManagedCredential
 }
@@ -217,22 +221,16 @@ func (securityScheme *SecurityScheme) HasValidValue() bool {
 	return securityScheme.GetValidValue() != nil
 }
 
-func (securityScheme *SecurityScheme) SetAttackValue(value interface{}) error {
-	if value == nil {
-		securityScheme.AttackValue = nil
-		return nil
-	}
-
-	if err := securityScheme.validateValue(value); err != nil {
-		return err
-	}
-
-	securityScheme.AttackValue = value
-	return nil
+// WithAttackValue returns a copy of the security scheme sending value instead
+// of the valid one. A nil value returns a copy sending the valid one.
+func (securityScheme *SecurityScheme) WithAttackValue(value interface{}) *SecurityScheme {
+	scheme := *securityScheme
+	scheme.attackValue = value
+	return &scheme
 }
 
 func (securityScheme *SecurityScheme) GetAttackValue() interface{} {
-	return securityScheme.AttackValue
+	return securityScheme.attackValue
 }
 
 // requestValue returns the value sent in requests: the attack value when
@@ -260,8 +258,9 @@ func (securityScheme *SecurityScheme) GetHeaders() http.Header {
 		var val string
 		switch securityScheme.GetScheme() {
 		case BasicScheme:
-			credentials := attackValue.(*HTTPBasicCredentials)
-			val = fmt.Sprintf("%s %s", BasicPrefix, credentials.Encode())
+			if credentials, ok := attackValue.(*HTTPBasicCredentials); ok {
+				val = fmt.Sprintf("%s %s", BasicPrefix, credentials.Encode())
+			}
 		case BearerScheme:
 			val = fmt.Sprintf("%s %s", BearerPrefix, attackValue)
 		default:
@@ -320,7 +319,7 @@ func (securityScheme *SecurityScheme) GetQueryParams() url.Values {
 // operations, is not modified.
 func (securityScheme *SecurityScheme) WithValue(value string) (*SecurityScheme, error) {
 	scheme := *securityScheme
-	scheme.ValidValue, scheme.AttackValue, scheme.credential = nil, nil, nil
+	scheme.ValidValue, scheme.attackValue, scheme.credential = nil, nil, nil
 
 	var typed interface{} = value
 	switch {

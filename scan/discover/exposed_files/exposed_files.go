@@ -29,7 +29,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	if !ok {
 		return harnessx.Result{Err: errors.New("exposed_files: resource missing *operation.Operation")}, nil
 	}
-	securityScheme := op.GetSecurityScheme()
+	securityScheme := op.PrimarySecurityScheme()
 
 	f, err := discover.ScanSecList(ctx, "Exposed Files", discoverableFilesSeclist, op, securityScheme, configexposure.Signatures...)
 	if err != nil {

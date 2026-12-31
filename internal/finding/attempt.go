@@ -60,7 +60,7 @@ func FetchWithoutRedirect(ctx context.Context, op *operation.Operation, security
 
 func fetch(ctx context.Context, client *http.Client, op *operation.Operation, securityScheme *auth.SecurityScheme) (*Attempt, error) {
 	if securityScheme == nil {
-		securityScheme = op.GetSecurityScheme()
+		securityScheme = op.PrimarySecurityScheme()
 	}
 
 	req, err := op.NewHTTPRequest(ctx, auth.RequestMutators(securityScheme)...)

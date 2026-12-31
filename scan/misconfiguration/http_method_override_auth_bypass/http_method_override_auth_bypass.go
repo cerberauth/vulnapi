@@ -61,7 +61,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 		if !ok {
 			return "resource is missing operation data"
 		}
-		if op.GetSecurityScheme().GetType() == auth.None {
+		if op.PrimarySecurityScheme().GetType() == auth.None {
 			return "operation has no authentication to bypass"
 		}
 		if _, ok := winningOperationOf(store, resource.ID); !ok {

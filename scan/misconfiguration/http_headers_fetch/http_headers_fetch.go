@@ -43,7 +43,7 @@ var Check = hxcheckdef.NewResourceCheck(
 		if !ok {
 			return harnessx.Result{Err: errors.New("http_headers_fetch: resource missing *operation.Operation")}, nil
 		}
-		securityScheme := op.GetSecurityScheme()
+		securityScheme := op.PrimarySecurityScheme()
 
 		attempt, err := finding.Fetch(ctx, op, securityScheme)
 		if err != nil {

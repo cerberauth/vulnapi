@@ -27,7 +27,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(_ context.Context, _ harnessx.
 	if !ok {
 		return harnessx.Result{Err: errors.New("http_headers_cache_control_authenticated: resource missing *operation.Operation")}, nil
 	}
-	if op.GetSecurityScheme().GetType() == auth.None {
+	if op.PrimarySecurityScheme().GetType() == auth.None {
 		return harnessx.Result{Skipped: true, SkipReason: "the request carries no credentials"}, nil
 	}
 

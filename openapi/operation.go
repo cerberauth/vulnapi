@@ -273,7 +273,7 @@ func (openapi *OpenAPI) Operations(ctx context.Context, client *request.Client, 
 
 			operations = append(operations, operation)
 			operationsCounter.Add(ctx, 1, methodLabel)
-			recordOperationSchemes(ctx, methodLabel, operation.GetSecuritySchemes())
+			recordOperationSchemes(ctx, methodLabel, operation.SecuritySchemes())
 		}
 	}
 

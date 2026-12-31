@@ -40,7 +40,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 	}
 
 	for _, p := range probes {
-		attempt, err := finding.Fetch(ctx, p.operation, p.operation.GetSecurityScheme())
+		attempt, err := finding.Fetch(ctx, p.operation, p.operation.PrimarySecurityScheme())
 		if err != nil {
 			return harnessx.Result{}, err
 		}
