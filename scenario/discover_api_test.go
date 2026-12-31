@@ -64,7 +64,7 @@ func TestNewDiscoverScanWhenNotReachable(t *testing.T) {
 	_, err := scenario.NewDiscoverAPIScan(context.Background(), harnessx.New(), http.MethodGet, u, nil, nil)
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), ":8009: connect: connection refused")
+	assert.Contains(t, err.Error(), "localhost:8009: connection refused")
 }
 
 func TestNewDiscoverScanWithMissingHost(t *testing.T) {

@@ -75,7 +75,7 @@ func TestOperation_IsReachableWhenNotReachable(t *testing.T) {
 	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), ":8009: connect: connection refused")
+	assert.Contains(t, err.Error(), "localhost:8009: connection refused")
 }
 
 func TestOperation_IsReachableWhenHTTPs(t *testing.T) {
@@ -84,7 +84,7 @@ func TestOperation_IsReachableWhenHTTPs(t *testing.T) {
 	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "connect: connection refused")
+	assert.Contains(t, err.Error(), "connection refused")
 }
 
 func TestOperation_IsReachableWhenHTTPsAndNoPort(t *testing.T) {
@@ -93,7 +93,7 @@ func TestOperation_IsReachableWhenHTTPsAndNoPort(t *testing.T) {
 	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), ":443: connect: connection refused")
+	assert.Contains(t, err.Error(), "https://localhost: connection refused")
 }
 
 func TestOperation_IsReachableWhenHTTPAndNoPort(t *testing.T) {
@@ -102,7 +102,7 @@ func TestOperation_IsReachableWhenHTTPAndNoPort(t *testing.T) {
 	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), ":80: connect: connection refused")
+	assert.Contains(t, err.Error(), "http://localhost: connection refused")
 }
 
 func TestOperation_IsReachableWhenUnsupportedScheme(t *testing.T) {
