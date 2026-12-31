@@ -266,6 +266,10 @@ Use "vulnapi [command] --help" for more information about a command.
 
 This scanner is provided for educational and informational purposes only. It should not be used for malicious purposes or to attack any system without proper authorization. Always respect the security and privacy of others.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to set up the project and add checks.
+
 ## Thanks
 
 This project used the following open-source libraries:
