@@ -140,7 +140,7 @@ func (operation *Operation) IsReachable() error {
 
 	res, err := operation.HTTPClient().Do(req) //nolint:gosec // probing the scan target is the purpose
 	if err != nil {
-		return err
+		return request.ExplainConnectionError(&operation.URL, err)
 	}
 	return res.Body.Close()
 }

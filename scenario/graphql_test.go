@@ -51,7 +51,7 @@ func TestNewGraphQLScanWhenNotReachable(t *testing.T) {
 	_, err := scenario.NewGraphQLScan(harnessx.New(), u, nil, nil)
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), ":8009: connect: connection refused")
+	assert.Contains(t, err.Error(), "localhost:8009: connection refused")
 }
 
 func TestNewGraphQLScanWithUpperCaseAuthorizationHeader(t *testing.T) {
