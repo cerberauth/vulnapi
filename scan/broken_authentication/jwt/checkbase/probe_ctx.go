@@ -75,10 +75,13 @@ func buildProbeCtx(resource harnessx.Resource, options Options, dryRun bool) (*c
 
 	var publicKeyPEM []byte
 	var expectedStatus int
-	if dryRun {
+	switch {
+	case dryRun:
 		// the baseline then records this status instead of requesting one
 		expectedStatus = http.StatusUnauthorized
-	} else {
+	case options.NoKeyDiscovery:
+		publicKeyPEM = options.PublicKeyPEM
+	default:
 		// the key may have to be fetched from the JWKS of the server
 		publicKeyPEM = resolvePublicKeyPEM(&op.URL, securityScheme, tokenString, options.PublicKeyPEM)
 	}

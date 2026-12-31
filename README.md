@@ -153,6 +153,21 @@ In this example, each line represents a detected vulnerability, severity level (
 
 `--min-severity` narrows what the terminal shows, without changing the exit status nor the report files.
 
+## Scan Server
+
+`vulnapi serve` runs scans requested over HTTP, for CI pipelines and other tools: submit a job, poll its status, then download its report in any report format. The API is described in [server/openapi.yaml](server/openapi.yaml).
+
+```bash
+export VULNAPI_SERVER_TOKEN=$(openssl rand -hex 32) API_TOKEN=...
+vulnapi serve --allow-target api.example.com --credential staging=API_TOKEN
+
+curl -H "Authorization: Bearer $VULNAPI_SERVER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"type": "curl", "target": "https://api.example.com/users", "credential": "staging"}' http://127.0.0.1:8080/scans
+curl -H "Authorization: Bearer $VULNAPI_SERVER_TOKEN" http://127.0.0.1:8080/scans/<id>/report?format=sarif
+```
+
+Clients authenticate with this token, or with a JWT (`--jwt-issuer` and `--jwt-audience`); without authentication the server only listens on the loopback interface. Scans only send requests to the `--allow-target` hosts, within `--budget` requests at `--rate`, and jobs refer to credentials by name. Jobs are kept in memory for `--ttl`. The server does not serve TLS: put it behind a reverse proxy to expose it.
+
 ## Vulnerabilities Detected
 
 All the vulnerabilities detected by the project are listed at this URL: [API Vulnerabilities Detected](https://www.cerberauth.com/docs/vulnapi/vulnerabilities?utm_source=github&utm_medium=readme).

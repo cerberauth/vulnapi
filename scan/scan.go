@@ -183,6 +183,8 @@ type JWTOptions struct {
 	MaxTokenLifetime   time.Duration
 	// PublicKeyPEM overrides the public key looked up in the JWKS.
 	PublicKeyPEM []byte
+	// NoKeyDiscovery does not fetch the public key from the JWKS of the target.
+	NoKeyDiscovery bool
 }
 
 // TargetOptions holds the scan options checks need, passed to them as the
