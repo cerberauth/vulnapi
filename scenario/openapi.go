@@ -3,8 +3,12 @@ package scenario
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
 
 	"github.com/cerberauth/harnessx"
+	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/openapi"
 	"github.com/cerberauth/vulnapi/scan"
@@ -31,7 +35,7 @@ func NewOpenAPIScan(ctx context.Context, engine *harnessx.Engine, openapi *opena
 	if len(operations) == 0 {
 		return nil, errors.New("no operations found in the OpenAPI document")
 	}
-	if err := operations[0].IsReachable(ctx); err != nil {
+	if err := checkHostsReachable(ctx, openapi.BaseUrl(), operations, client); err != nil {
 		return nil, err
 	}
 
@@ -49,4 +53,29 @@ func NewOpenAPIScan(ctx context.Context, engine *harnessx.Engine, openapi *opena
 	WithAllCommonScans(openapiScan)
 
 	return openapiScan, nil
+}
+
+// checkHostsReachable probes once each host the operations are on.
+func checkHostsReachable(ctx context.Context, baseUrl *url.URL, operations operation.Operations, client *request.Client) error {
+	probed := map[string]bool{}
+	for _, op := range operations {
+		host := op.URL.Scheme + "://" + op.URL.Host
+		if probed[host] {
+			continue
+		}
+		probed[host] = true
+
+		target := host + "/"
+		if baseUrl != nil && baseUrl.Scheme == op.URL.Scheme && baseUrl.Host == op.URL.Host {
+			target = baseUrl.String()
+		}
+		probe, err := operation.NewOperation(http.MethodHead, target, nil, client)
+		if err != nil {
+			return err
+		}
+		if err := probe.IsReachable(ctx); err != nil {
+			return fmt.Errorf("%s is unreachable: %w", host, err)
+		}
+	}
+	return nil
 }
