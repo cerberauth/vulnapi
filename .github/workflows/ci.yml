@@ -23,11 +23,19 @@ jobs:
       checks: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: cerberauth/ci/actions/go-build-test@main
+      # runs golangci-lint, the build and the tests
+      - uses: cerberauth/ci/actions/go-build-test@12938a7d222ea5c4141d04d7021c6d68902992f2 # main
         with:
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Vulnerability check
+        uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
+        with:
+          repo-checkout: false
+          go-version-file: go.mod
+          go-version-input: ""
 
   publish:
     needs: build
@@ -43,13 +51,13 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - run: git fetch --force --tags
 
-      - uses: cerberauth/ci/actions/releaser@main
+      - uses: cerberauth/ci/actions/releaser@12938a7d222ea5c4141d04d7021c6d68902992f2 # main
         with:
           package-name: vulnapi
           dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}

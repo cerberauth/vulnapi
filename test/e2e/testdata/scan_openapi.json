@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schemas.cerberauth.com/reportx/v0.5.0/report.schema.json",
+  "coverage": {
+    "errored": 0,
+    "run": 1,
+    "skipped": 0
+  },
+  "findings": [
+    {
+      "cvss40_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N",
+      "cwe_id": "CWE-16",
+      "cwe_name": "Configuration",
+      "description": "Responses lack X-Content-Type-Options: nosniff, so clients may guess their content type.",
+      "extra": {
+        "finding_id": "missing-x-content-type-options",
+        "operation_id": "getUsers",
+        "operation_method": "GET",
+        "security_scheme_name": "no_auth",
+        "security_scheme_scheme": "None",
+        "security_scheme_type": "none"
+      },
+      "id": "misconfiguration.http_headers_content_options_missing",
+      "owasp_top10": "API8:2023",
+      "parameter": "X-Content-Type-Options",
+      "references": [
+        "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-16-configuration/missing-x-content-type-options/"
+      ],
+      "severity": "info",
+      "status": "active",
+      "tags": [
+        "input-validation",
+        "security-headers"
+      ],
+      "title": "X-Content-Type-Options Header is missing",
+      "url": "http://stub/users"
+    }
+  ],
+  "metadata": {
+    "by_severity": {
+      "info": 1
+    },
+    "generated_by": "cerberauth/reportx",
+    "target": "http://stub/users",
+    "title": "OpenAPI Scan",
+    "tool": "vulnapi",
+    "total": 1
+  }
+}

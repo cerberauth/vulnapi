@@ -7,7 +7,7 @@ on:
 
 jobs:
   stale:
-    uses: cerberauth/ci/.github/workflows/stale.yml@main
+    uses: cerberauth/ci/.github/workflows/stale.yml@12938a7d222ea5c4141d04d7021c6d68902992f2 # main
     permissions:
       contents: write
       issues: write
