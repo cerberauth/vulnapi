@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schemas.cerberauth.com/reportx/v0.5.0/report.schema.json",
+  "coverage": {
+    "errored": 0,
+    "run": 1,
+    "skipped": 0
+  },
+  "findings": [
+    {
+      "cvss40_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N",
+      "cwe_id": "CWE-1021",
+      "cwe_name": "Clickjacking",
+      "description": "Responses carry no Content-Security-Policy.",
+      "extra": {
+        "finding_id": "missing-content-security-policy",
+        "operation_id": "getRoot",
+        "operation_method": "GET",
+        "security_scheme_name": "no_auth",
+        "security_scheme_scheme": "None",
+        "security_scheme_type": "none"
+      },
+      "id": "misconfiguration.http_headers_csp_missing",
+      "owasp_top10": "API8:2023",
+      "parameter": "Content-Security-Policy",
+      "references": [
+        "https://www.cerberauth.com/docs/security-testing/vulnerabilities/cwe-693-protection-mechanism-failure/missing-content-security-policy/"
+      ],
+      "severity": "info",
+      "status": "active",
+      "tags": [
+        "security-headers"
+      ],
+      "title": "CSP Header is not set",
+      "url": "http://stub"
+    }
+  ],
+  "metadata": {
+    "by_severity": {
+      "info": 1
+    },
+    "generated_by": "cerberauth/reportx",
+    "target": "http://stub",
+    "title": "cURL Scan",
+    "tool": "vulnapi",
+    "total": 1
+  }
+}
