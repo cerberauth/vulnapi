@@ -42,8 +42,14 @@ func RegisterFlags(cmd *cobra.Command) *Options {
 	cobrareportx.RegisterTransportFlags(cmd)
 
 	flags.BoolVar(&o.NoProgress, "no-progress", false, "Disable progress output")
-	flags.Float64Var(&o.SeverityThreshold, "severity-threshold", 1, "Threshold to trigger stderr output if at least one vulnerability CVSS is higher")
-	flags.BoolVar(&o.OnlyScansAboveThreshold, "only-scans-above-threshold", false, "Only run checks that could reach --severity-threshold; exits on any finding since all of them do")
+	flags.Float64Var(&o.SeverityThreshold, "severity-threshold", 1, "CVSS score from which a finding makes the command exit with status 1")
+	if err := flags.MarkDeprecated("severity-threshold", "use --fail-on instead"); err != nil {
+		panic(err)
+	}
+	flags.StringVar(&o.FailOn, "fail-on", "", "Exit with status 1 on a finding of this severity or higher: none, low, medium, high or critical (default: CVSS 1; any finding with --scans or --only-scans-above-threshold)")
+	flags.StringVar(&o.MinSeverityLevel, "min-severity", "", "Lowest severity shown in the terminal report: low, medium, high or critical; files and --report-url get every finding")
+	flags.BoolVar(&o.FailOnError, "fail-on-error", false, "Exit with status 2 when checks errored")
+	flags.BoolVar(&o.OnlyScansAboveThreshold, "only-scans-above-threshold", false, "Only run checks that could reach the --fail-on level; exits on any finding since all of them do")
 	flags.BoolVar(&o.AllowUnsafeMethods, "allow-unsafe-methods", false, "Allow checks to send unsafe HTTP methods (POST, PUT, PATCH, DELETE) with valid credentials")
 	flags.StringVar((*string)(&o.ShortCircuit), "short-circuit", "off", "Skip checks whose findings are already found on the operation: off, shadow (run every check and record what would be skipped) or on")
 	flags.IntVar(&o.Budget, "budget", 0, "Maximum number of requests the scan may send, cheapest and most useful checks first (0 = unlimited)")

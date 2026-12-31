@@ -67,7 +67,8 @@ jobs:
         id: vulnapi
         run: |
           chmod +x vulnapi
-          ./vulnapi discover api http://localhost:8080 --rate 500/s --no-progress --sqa-opt-out
+          # exit status 1 only means there are findings
+          ./vulnapi discover api http://localhost:8080 --rate 500/s --no-progress --sqa-opt-out || [ $? -eq 1 ]
 
       - name: Stop Server
         if: ${{ always() }}
@@ -112,9 +113,9 @@ jobs:
       - name: VulnAPI
         run: |
           chmod +x vulnapi
-          ./vulnapi discover api http://localhost:8080/api/v1/ --scans "${{ matrix.checkID }}" --rate 500/s --report-format json --output report.json --no-progress --sqa-opt-out
+          ./vulnapi discover api http://localhost:8080/api/v1/ --scans "${{ matrix.checkID }}" --rate 500/s --output report.json --output-format json --no-progress --sqa-opt-out || [ $? -eq 1 ]
 
-      # discover exits successfully whatever it finds, so read the report
+      # the exit status does not tell which check found something, so read the report
       - name: Check for vulnerabilities
         run: |
           found=$(jq '[.findings[]? | select(.id == "${{ matrix.checkID }}" and .status != "mitigated")] | length' report.json)

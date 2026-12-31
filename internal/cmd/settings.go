@@ -34,8 +34,11 @@ type Options struct {
 	Budget                  int
 	JWT                     scan.JWTOptions
 
-	// ExitOnFindings exits with status 1 when the report has findings.
-	ExitOnFindings bool
+	// FailOn and MinSeverityLevel are the --fail-on and --min-severity levels.
+	FailOn           string
+	MinSeverityLevel string
+	FailOnError      bool
+	minSeverityScore float64
 	// ReportTarget names the target of the report merging several scans.
 	ReportTarget string
 }
@@ -52,6 +55,22 @@ func (o *Options) Validate(cmd *cobra.Command) error {
 	default:
 		return errors.New("--short-circuit must be one of: off, shadow, on")
 	}
+
+	if o.FailOn != "" {
+		if cmd.Flags().Changed("severity-threshold") {
+			return errors.New("use --fail-on or --severity-threshold, not both")
+		}
+		threshold, err := ParseFailOn(o.FailOn)
+		if err != nil {
+			return err
+		}
+		o.SeverityThreshold = threshold
+	}
+	minSeverity, err := ParseMinSeverity(o.MinSeverityLevel)
+	if err != nil {
+		return err
+	}
+	o.minSeverityScore = minSeverity
 
 	// only the scan commands take --jwt-public-key
 	if location, _ := cmd.Flags().GetString("jwt-public-key"); location != "" {
@@ -110,7 +129,7 @@ func (s *Options) applyConfig(cmd *cobra.Command, cfg *config.Config) error {
 			}
 		}
 	}
-	if r := cfg.Report; r != nil && r.FailOn != "" && !flags.Changed("severity-threshold") {
+	if r := cfg.Report; r != nil && r.FailOn != "" && !flags.Changed("severity-threshold") && !flags.Changed("fail-on") {
 		threshold, err := config.ParseFailOn(r.FailOn)
 		if err != nil {
 			return err

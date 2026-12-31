@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -30,14 +29,7 @@ var (
 var name = "vulnapi"
 
 func NewRootCmd(projectVersion, commit, date string) (cmd *cobra.Command) {
-	versionCmd := &cobra.Command{
-		Use:   "version",
-		Short: "Print the version number of this application",
-		Long:  "Print the version, commit and build date of this application",
-		Run: func(cmd *cobra.Command, args []string) {
-			fmt.Println(projectVersion + " (commit=" + commit + ", built=" + date + ")")
-		},
-	}
+	versionCmd := newVersionCmd(projectVersion, commit, date)
 
 	rootCmd := &cobra.Command{
 		Use:     name,
@@ -92,6 +84,21 @@ func Execute(projectVersion, commit, date string) {
 
 		_, _ = os.Stderr.WriteString(err.Error() + "\n")
 		// nolint: gocritic // false positive
-		os.Exit(1)
+		os.Exit(exitCode(c, os.Args[1:]))
 	}
+}
+
+// exitCode returns the exit status of a command which failed: a scan which
+// could not run is told apart from one which found issues.
+func exitCode(root *cobra.Command, args []string) int {
+	command, _, err := root.Find(args)
+	if err != nil {
+		return 1
+	}
+	for ; command.HasParent(); command = command.Parent() {
+		if parent := command.Parent(); !parent.HasParent() && (command.Name() == "scan" || command.Name() == "discover") {
+			return internalCmd.ExitFailure
+		}
+	}
+	return 1
 }

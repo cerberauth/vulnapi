@@ -97,7 +97,7 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, opt
 
 	var outputMessage string
 	switch {
-	case activeFindings(r) == 0:
+	case highestCVSSScore(r) == 0:
 		outputMessage = "Success: No issue detected!"
 	case highestCVSSScore(r) >= 7.0:
 		outputMessage = "Error: There are some high-risk issues. It's advised to take immediate action."
@@ -114,6 +114,13 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, opt
 	}
 	defer cleanup()
 
+	// --min-severity narrows the terminal view only: files and endpoints
+	// always get every finding
+	var terminal []harnessreport.Sink
+	if quiet, _ := cmd.Flags().GetBool("quiet"); !quiet && options.minSeverityScore > 0 && isTerminalFormat(cmd) {
+		terminal, sinks = sinks[:1], sinks[1:]
+	}
+
 	reportURL, _ := cmd.Flags().GetString("report-url")
 	if cfg != nil && cfg.Report != nil {
 		configSinks, configCleanup, err := configReportSinks(ctx, cmd, cfg.Report)
@@ -127,12 +134,35 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, opt
 		}
 	}
 
+	if err := atLeast(r, options.minSeverityScore).DeliverAll(ctx, terminal); err != nil {
+		return err
+	}
 	if err := r.DeliverAll(ctx, sinks); err != nil {
 		return err
+	}
+	if summary := errorSummary(r); summary != "" {
+		cmd.PrintErrln(summary)
 	}
 
 	recordReport(ctx, cmd, reportURL != "")
 	return nil
+}
+
+func isTerminalFormat(cmd *cobra.Command) bool {
+	name, _ := cmd.Flags().GetString("format")
+	return normalizeFormat(name) == string(format.FormatTerminal)
+}
+
+// atLeast returns r with only the findings whose CVSS score reaches score.
+func atLeast(r *reportx.Report, score float64) *reportx.Report {
+	view := *r
+	view.Findings = nil
+	for _, finding := range r.Findings {
+		if finding.CVSS40Score >= score {
+			view.Findings = append(view.Findings, finding)
+		}
+	}
+	return &view
 }
 
 func applySuppressions(cmd *cobra.Command, r *reportx.Report, suppressions []config.Suppression) {
@@ -207,19 +237,9 @@ func configReportSinks(ctx context.Context, cmd *cobra.Command, report *config.R
 	return sinks, cleanup, nil
 }
 
-// ExitIfFindings exits cmd with status 1 if r has findings. When the caller
-// selected the scans to run, any finding exits,
-// ignoring the severity threshold. Otherwise, only findings meeting the
-// severity threshold exit.
+// ExitIfFindings exits cmd with the ExitCode of r, when it is not 0.
 func ExitIfFindings(cmd *cobra.Command, r *reportx.Report, options *Options) {
-	if options.ScansFiltered(cmd) {
-		if activeFindings(r) > 0 {
-			telemetryx.Exit(cmd, 1)
-		}
-		return
-	}
-
-	if highestCVSSScore(r) >= options.SeverityThreshold {
-		telemetryx.Exit(cmd, 1)
+	if code := ExitCode(r, options, options.ScansFiltered(cmd)); code != 0 {
+		telemetryx.Exit(cmd, code)
 	}
 }
