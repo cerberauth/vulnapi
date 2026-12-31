@@ -1,0 +1,153 @@
+openapi: "3.0.3"
+info:
+  title: VulnAPI Scan Server
+  version: "1.0.0"
+  description: Run security scans of APIs, started with `vulnapi serve`.
+servers:
+  - url: http://127.0.0.1:8080
+security:
+  - bearer: []
+paths:
+  /scans:
+    post:
+      operationId: createScan
+      summary: Submit a scan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanRequest"
+      responses:
+        "202":
+          description: The scan is queued
+          headers:
+            Location:
+              schema: {type: string}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scan"
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "403": {$ref: "#/components/responses/Error"}
+        "415": {$ref: "#/components/responses/Error"}
+        "429": {$ref: "#/components/responses/Error"}
+  /scans/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ScanID"
+    get:
+      operationId: getScan
+      summary: Status and coverage of a scan
+      responses:
+        "200":
+          description: The scan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scan"
+        "401": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+    delete:
+      operationId: cancelScan
+      summary: Cancel a scan
+      responses:
+        "204":
+          description: The scan will not run further
+        "401": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /scans/{id}/report:
+    parameters:
+      - $ref: "#/components/parameters/ScanID"
+    get:
+      operationId: getScanReport
+      summary: Report of a completed scan
+      parameters:
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, yaml, jsonl, sarif, markdown, html, terminal, junit, gitlab]
+            default: json
+      responses:
+        "200":
+          description: The report, in the requested format
+          content:
+            "*/*": {}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  parameters:
+    ScanID:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, maxLength: 64}
+  responses:
+    Error:
+      description: The request was refused
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: {type: string}
+  schemas:
+    ScanRequest:
+      type: object
+      required: [type, target]
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum: [curl, openapi, graphql]
+        target:
+          type: string
+          format: uri
+          description: URL to scan, the base URL of the API for an openapi scan
+          maxLength: 2048
+        method: {type: string, maxLength: 16}
+        data: {type: string}
+        document:
+          type: string
+          description: OpenAPI document, as JSON or YAML text, for openapi scans
+        credential:
+          type: string
+          description: Name of a credential of the server
+          maxLength: 128
+        scans:
+          type: array
+          items: {type: string}
+        exclude_scans:
+          type: array
+          items: {type: string}
+        rate: {type: string, example: 5/s}
+        budget: {type: integer, minimum: 0}
+    Scan:
+      type: object
+      required: [id, status, created_at]
+      properties:
+        id: {type: string}
+        status:
+          type: string
+          enum: [queued, running, completed, failed, cancelled]
+        created_at: {type: string, format: date-time}
+        started_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time}
+        coverage:
+          type: object
+          properties:
+            run: {type: integer}
+            skipped: {type: integer}
+            errored: {type: integer}
+        findings:
+          type: object
+          additionalProperties: {type: integer}
+        error: {type: string}
