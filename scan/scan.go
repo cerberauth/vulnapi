@@ -74,6 +74,14 @@ type ScanOptions struct {
 	// Logger receives the outcome of each check, discarded when nil.
 	Logger *slog.Logger
 
+	// DryRun builds a scan to plan it: nothing is sent, not even to check
+	// that the target is reachable.
+	DryRun bool
+
+	// RequiredOperationMatches holds the parts of Operations which must each
+	// match an operation, so that a mistyped one fails the scan.
+	RequiredOperationMatches *OperationFilter
+
 	// SkippedOperations counts the operations of the target left out of the
 	// scan, reported as skipped in its coverage.
 	SkippedOperations int
@@ -129,6 +137,13 @@ func NewScan(engine *harnessx.Engine, operations operation.Operations, opts *Sca
 		}
 	}
 
+	if unmatched := opts.RequiredOperationMatches.Unmatched(operations); len(unmatched) > 0 {
+		return nil, fmt.Errorf("no operation matches %s", strings.Join(unmatched, ", "))
+	}
+	if description := opts.Operations.String(); description != "" {
+		opts.Title += " (filtered: " + description + ")"
+	}
+
 	if opts.Operations != nil {
 		operations = opts.Operations.Filter(operations)
 		if len(operations) == 0 {
@@ -176,13 +191,15 @@ type TargetOptions struct {
 	AllowUnsafeMethods bool
 	JWT                JWTOptions
 	CrackCache         *CrackCache
-	Callback           callback.Collector
-	CallbackWait       time.Duration
-	PrimaryIdentity    Identity
-	Identities         []Identity
-	ObjectIDs          map[string]string
-	AllowIntrusive     bool
-	IntrusiveBudget    *RequestBudget
+	// DryRun tells the checks preparing data not to fetch any.
+	DryRun          bool
+	Callback        callback.Collector
+	CallbackWait    time.Duration
+	PrimaryIdentity Identity
+	Identities      []Identity
+	ObjectIDs       map[string]string
+	AllowIntrusive  bool
+	IntrusiveBudget *RequestBudget
 }
 
 // GetTargetOptions returns the TargetOptions of a target built by Execute,
@@ -283,22 +300,7 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 		CountFindings: countFindings,
 	})
 
-	target := harnessx.Target{
-		URL: reportTarget(s.Operations),
-		Data: &TargetOptions{
-			AllowUnsafeMethods: s.AllowUnsafeMethods,
-			JWT:                s.JWT,
-			CrackCache:         NewCrackCache(),
-			Callback:           s.Callback,
-			CallbackWait:       s.CallbackWait,
-			PrimaryIdentity:    s.PrimaryIdentity,
-			Identities:         s.Identities,
-			ObjectIDs:          s.ObjectIDs,
-			AllowIntrusive:     s.AllowIntrusive,
-			IntrusiveBudget:    NewRequestBudget(s.IntrusiveBudget, s.IntrusiveOperationBudget),
-		},
-		Identities: s.targetIdentities(),
-	}
+	target := s.target()
 	logReporter := newLogReporter(ctx, s)
 	scenario := harnessx.Scenario{
 		Checks:    checks,
@@ -563,4 +565,24 @@ func maxCVSSScore(c harnessx.Check) float64 {
 		highest = max(highest, f.CVSSScore)
 	}
 	return highest
+}
+
+// target returns the harnessx target of the scan.
+func (s *Scan) target() harnessx.Target {
+	return harnessx.Target{
+		URL: reportTarget(s.Operations),
+		Data: &TargetOptions{
+			AllowUnsafeMethods: s.AllowUnsafeMethods,
+			JWT:                s.JWT,
+			CrackCache:         NewCrackCache(),
+			Callback:           s.Callback,
+			CallbackWait:       s.CallbackWait,
+			PrimaryIdentity:    s.PrimaryIdentity,
+			Identities:         s.Identities,
+			ObjectIDs:          s.ObjectIDs,
+			AllowIntrusive:     s.AllowIntrusive,
+			IntrusiveBudget:    NewRequestBudget(s.IntrusiveBudget, s.IntrusiveOperationBudget),
+		},
+		Identities: s.targetIdentities(),
+	}
 }

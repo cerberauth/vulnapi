@@ -1,0 +1,62 @@
+{
+  "target": "http://127.0.0.1:1/v1",
+  "operations": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:1/v1/books",
+      "security_scheme": "bearer"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:1/v1/users/1",
+      "security_scheme": "bearer"
+    }
+  ],
+  "checks": [
+    {
+      "id": "jwt.alg_none",
+      "severity": "critical",
+      "operations": [
+        "GET /v1/users/1",
+        "POST /v1/books"
+      ]
+    },
+    {
+      "id": "jwt.no_verification",
+      "severity": "critical",
+      "operations": [
+        "GET /v1/users/1",
+        "POST /v1/books"
+      ]
+    },
+    {
+      "id": "jwt.null_signature",
+      "severity": "critical",
+      "operations": [
+        "GET /v1/users/1",
+        "POST /v1/books"
+      ]
+    },
+    {
+      "id": "misconfiguration.http_headers_hsts_missing",
+      "severity": "info",
+      "operations": [
+        "GET /v1/users/1",
+        "POST /v1/books"
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "id": "jwt.expired_accepted",
+      "operation": "GET /v1/users/1",
+      "reason": "token has no exp claim"
+    },
+    {
+      "id": "jwt.expired_accepted",
+      "operation": "POST /v1/books",
+      "reason": "token has no exp claim"
+    }
+  ],
+  "estimated_requests": 10
+}

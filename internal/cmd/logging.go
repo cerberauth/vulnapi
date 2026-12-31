@@ -12,7 +12,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const logFormatText = "text"
+const (
+	logFormatText = "text"
+	formatJSON    = "json"
+)
 
 // registerLogFlags registers --verbose, --debug and --log-format. scan curl and
 // graphql already have the --verbose flag of curl.
@@ -40,7 +43,7 @@ func newLogger(cmd *cobra.Command) (*slog.Logger, error) {
 	switch format, _ := cmd.Flags().GetString("log-format"); format {
 	case "", logFormatText:
 		return slog.New(slog.NewTextHandler(cmd.ErrOrStderr(), options)), nil
-	case "json":
+	case formatJSON:
 		return slog.New(slog.NewJSONHandler(cmd.ErrOrStderr(), options)), nil
 	default:
 		return nil, fmt.Errorf("--log-format must be one of: text, json")

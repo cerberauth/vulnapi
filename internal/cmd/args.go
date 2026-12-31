@@ -30,6 +30,7 @@ func RegisterFlags(cmd *cobra.Command) *Options {
 
 	RegisterMaxConcurrencyFlag(cmd)
 	registerLogFlags(cmd)
+	flags.BoolVar(&o.DryRun, "dry-run", false, "Print what the scan would do, without sending any request to the target")
 
 	flags.StringArrayVar(&o.IncludeScans, "scans", nil, "Include specific scans")
 	flags.StringArrayVar(&o.ExcludeScans, "exclude-scans", nil, "Exclude specific scans")
@@ -83,5 +84,8 @@ func (o *Options) ScanOptions() *scan.ScanOptions {
 		Budget:             o.Budget,
 		JWT:                o.JWT,
 		Logger:             o.Logger,
+		DryRun:             o.DryRun,
+
+		RequiredOperationMatches: o.FlagOperations,
 	}
 }

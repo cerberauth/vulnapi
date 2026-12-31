@@ -217,7 +217,9 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 				client = client.WithHeader(headers).WithCookies(cookies)
 
 				identityValues, err := identitySchemeValues(ctx, options.Config, doc, client)
-				if err != nil {
+				if err != nil && options.DryRun {
+					options.Logger.Warn("identity not planned, its credentials take requests", "error", err)
+				} else if err != nil {
 					return nil, telemetryx.Reason(err, "invalid-identity")
 				}
 				values := make(map[string]interface{}, len(identityValues)+len(securitySchemesValueArg))
@@ -236,7 +238,9 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 				securitySchemesValues := openapi.NewSecuritySchemeValues(values).WithDefault(validToken).WithCredentials(credentials)
 
 				scanOptions := options.ScanOptions()
-				if err := applyIdentities(ctx, options.Config, doc, client, scanOptions); err != nil {
+				if err := applyIdentities(ctx, options.Config, doc, client, scanOptions); err != nil && options.DryRun {
+					options.Logger.Warn("identity not planned, its credentials take requests", "error", err)
+				} else if err != nil {
 					return nil, telemetryx.Reason(err, "invalid-identity")
 				}
 				internalCmd.ApplyIdentityFlags(cmd, securitySchemeNames(doc), scanOptions)
@@ -265,5 +269,6 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 	scanCmd.Flags().Uint64Var(&seed, "seed", 0, "Seed of the generated values, to send the same requests again (random when 0, shown with --verbose)")
 	scanCmd.Flags().BoolVar(&allowExternalRefs, "allow-external-refs", false, "Resolve $ref to other files and URLs, for trusted documents")
 	scanCmd.Flags().StringVar(&preferMediaType, "prefer-media-type", "", "Request body media type to send when an operation offers it, e.g. application/xml")
+	internalCmd.RegisterOperationFlags(scanCmd)
 	return scanCmd
 }

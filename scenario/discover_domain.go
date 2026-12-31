@@ -153,6 +153,19 @@ func NewDiscoverDomainsScan(ctx context.Context, engine *harnessx.Engine, rootDo
 		client = request.NewClient(request.NewClientOptions{})
 	}
 
+	if opts != nil && opts.DryRun {
+		// finding subdomains takes requests: only the domain itself is planned
+		op, err := operation.NewOperation(http.MethodGet, "https://"+rootDomain, nil, client)
+		if err != nil {
+			return nil, err
+		}
+		domainScan, err := newDomainScan(engine, op, opts)
+		if err != nil {
+			return nil, err
+		}
+		return []*scan.Scan{domainScan}, nil
+	}
+
 	domains := getAllFQDNs(rootDomain)
 	if len(domains) == 0 {
 		return nil, errors.New("no subdomains found")
@@ -161,17 +174,24 @@ func NewDiscoverDomainsScan(ctx context.Context, engine *harnessx.Engine, rootDo
 	domainsScan := []*scan.Scan{}
 	for _, domain := range domains {
 		if op, err := testFqdnReachable(ctx, domain, client); op != nil && err == nil {
-			domainScan, err := scan.NewScan(engine, operation.Operations{op}, opts)
+			domainScan, err := newDomainScan(engine, op, opts)
 			if err != nil {
 				return nil, err
 			}
-
-			domainScan.AddCheck(fingerprint.Check)
-			domainScan.AddCheck(discoverableopenapi.Check)
-			domainScan.AddCheck(discoverablegraphql.Check)
 			domainsScan = append(domainsScan, domainScan)
 		}
 	}
 
 	return domainsScan, nil
+}
+
+func newDomainScan(engine *harnessx.Engine, op *operation.Operation, opts *scan.ScanOptions) (*scan.Scan, error) {
+	domainScan, err := scan.NewScan(engine, operation.Operations{op}, opts)
+	if err != nil {
+		return nil, err
+	}
+	domainScan.AddCheck(fingerprint.Check)
+	domainScan.AddCheck(discoverableopenapi.Check)
+	domainScan.AddCheck(discoverablegraphql.Check)
+	return domainScan, nil
 }

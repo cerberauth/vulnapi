@@ -13,11 +13,11 @@ import (
 
 // CheckOutcome is a check run on an operation which was skipped or failed.
 type CheckOutcome struct {
-	CheckID   string
-	Operation string
+	CheckID   string `json:"id"`
+	Operation string `json:"operation,omitempty"`
 	// Reason tells why the check was skipped, and Error why it failed.
-	Reason string
-	Error  string
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
 }
 
 // logReporter implements harnessx.Reporter: it logs the outcome of each check

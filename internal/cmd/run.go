@@ -44,6 +44,11 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 	client.SetLogger(logger, redactor)
 	options.Logger = logger
 
+	if options.DryRun {
+		// whatever tries to send a request fails instead
+		client.Transport = dryRunTransport{}
+	}
+
 	scans, err := build(ctx, client)
 	if err != nil {
 		return err
@@ -52,6 +57,9 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 		return nil
 	}
 	redactCredentials(redactor, client, scans)
+	if options.DryRun {
+		return writePlans(ctx, cmd, scans)
+	}
 
 	var callback scan.ScanOptions
 	closeCallback, err := StartCallback(ctx, cmd, &callback)
@@ -76,7 +84,7 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 		reports = append(reports, report)
 		verbose, _ := cmd.Flags().GetBool("verbose")
 		format, _ := cmd.Flags().GetString("log-format")
-		if debug, _ := cmd.Flags().GetBool("debug"); (verbose || debug) && format != "json" {
+		if debug, _ := cmd.Flags().GetBool("debug"); (verbose || debug) && format != formatJSON {
 			printNotRun(cmd.ErrOrStderr(), redactor, s.NotRun)
 		}
 		unknownScans = append(unknownScans, s.UnknownScans...)

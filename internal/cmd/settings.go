@@ -40,6 +40,10 @@ type Options struct {
 	MinSeverityLevel string
 	FailOnError      bool
 	minSeverityScore float64
+	DryRun           bool
+	// FlagOperations holds the operation filters set with flags.
+	FlagOperations *scan.OperationFilter
+
 	// Logger is set by RunScan from the log flags.
 	Logger *slog.Logger
 
@@ -77,7 +81,7 @@ func (o *Options) Validate(cmd *cobra.Command) error {
 	o.minSeverityScore = minSeverity
 
 	// only the scan commands take --jwt-public-key
-	if location, _ := cmd.Flags().GetString("jwt-public-key"); location != "" {
+	if location, _ := cmd.Flags().GetString("jwt-public-key"); location != "" && !o.DryRun {
 		publicKeyPEM, err := readKey(location)
 		if err != nil {
 			return fmt.Errorf("reading --jwt-public-key: %w", err)
@@ -97,10 +101,53 @@ func (o *Options) Resolve(cmd *cobra.Command) error {
 		return err
 	}
 	o.Config = cfg
-	if cfg == nil {
-		return nil
+	if cfg != nil {
+		if err := o.applyConfig(cmd, cfg); err != nil {
+			return err
+		}
 	}
-	return o.applyConfig(cmd, cfg)
+	o.applyOperationFlags(cmd)
+	return nil
+}
+
+// RegisterOperationFlags registers the flags selecting the operations to scan.
+func RegisterOperationFlags(cmd *cobra.Command) {
+	cmd.Flags().StringArray("include-path", nil, "Only scan the operations whose path matches this pattern, e.g. /users/** (repeatable)")
+	cmd.Flags().StringArray("exclude-path", nil, "Do not scan the operations whose path matches this pattern (repeatable)")
+	cmd.Flags().StringArray("tag", nil, "Only scan the operations with this tag (repeatable)")
+	cmd.Flags().StringArray("operation-id", nil, "Only scan the operation with this ID (repeatable)")
+	cmd.Flags().StringArray("method", nil, "Only scan the operations with this method (repeatable)")
+}
+
+// applyOperationFlags overrides the operation filters of the configuration
+// file with the ones set by flags, kind by kind.
+func (o *Options) applyOperationFlags(cmd *cobra.Command) {
+	var flags scan.OperationFilter
+	for name, values := range map[string]*[]string{
+		"include-path": &flags.Paths, "exclude-path": &flags.ExcludePaths, "tag": &flags.Tags,
+		"operation-id": &flags.OperationIDs, "method": &flags.Methods,
+	} {
+		flagValues, _ := cmd.Flags().GetStringArray(name)
+		*values = FilterScans(flagValues)
+	}
+	if flags.String() == "" {
+		return
+	}
+
+	o.FlagOperations = &flags
+	if o.Operations == nil {
+		o.Operations = &scan.OperationFilter{}
+	}
+	override := func(target *[]string, values []string) {
+		if len(values) > 0 {
+			*target = values
+		}
+	}
+	override(&o.Operations.Paths, flags.Paths)
+	override(&o.Operations.ExcludePaths, flags.ExcludePaths)
+	override(&o.Operations.Tags, flags.Tags)
+	override(&o.Operations.OperationIDs, flags.OperationIDs)
+	override(&o.Operations.Methods, flags.Methods)
 }
 
 func (s *Options) applyConfig(cmd *cobra.Command, cfg *config.Config) error {

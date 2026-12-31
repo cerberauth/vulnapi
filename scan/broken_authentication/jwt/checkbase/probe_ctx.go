@@ -57,7 +57,7 @@ func tokenLocation(securityScheme *auth.SecurityScheme) checkbase.TokenLocation 
 // jwtop check (see Adapt) reads and mutates as it runs — the same scratch
 // state jwtop's own single-target ProbeAll builds before running its
 // checks.
-func buildProbeCtx(resource harnessx.Resource, options Options) (*checkbase.ProbeCtx, error) {
+func buildProbeCtx(resource harnessx.Resource, options Options, dryRun bool) (*checkbase.ProbeCtx, error) {
 	op, ok := Operation(resource)
 	if !ok {
 		return nil, errors.New("jwt: resource missing *operation.Operation")
@@ -73,6 +73,16 @@ func buildProbeCtx(resource harnessx.Resource, options Options) (*checkbase.Prob
 		tokenString = emptyEditor.GetToken().Raw
 	}
 
+	var publicKeyPEM []byte
+	var expectedStatus int
+	if dryRun {
+		// the baseline then records this status instead of requesting one
+		expectedStatus = http.StatusUnauthorized
+	} else {
+		// the key may have to be fetched from the JWKS of the server
+		publicKeyPEM = resolvePublicKeyPEM(&op.URL, securityScheme, tokenString, options.PublicKeyPEM)
+	}
+
 	return &checkbase.ProbeCtx{
 		TokenString:      tokenString,
 		Probe:            probe.New(probe.WithTransport(op.Transport()), probe.WithTimeout(0), probe.WithMaxRetries(0), probe.WithUserAgent(op.UserAgent()), probe.WithNoRedirects()),
@@ -83,7 +93,8 @@ func buildProbeCtx(resource harnessx.Resource, options Options) (*checkbase.Prob
 		FuzzMaxStringLen: fuzz.DefaultMaxStringLen,
 
 		CrackedHMACSecret:  options.HMACSecret,
-		PublicKeyPEM:       resolvePublicKeyPEM(&op.URL, securityScheme, tokenString, options.PublicKeyPEM),
+		PublicKeyPEM:       publicKeyPEM,
+		ExpectedStatus:     expectedStatus,
 		OtherAudienceToken: options.OtherAudienceToken,
 		OtherIssuerToken:   options.OtherIssuerToken,
 		MaxTokenLifetime:   options.MaxTokenLifetime,

@@ -51,7 +51,7 @@ func NewGraphQLScan(ctx context.Context, engine *harnessx.Engine, u *url.URL, cl
 	}
 	op.SetSecuritySchemes(securitySchemes)
 
-	if err := op.IsReachable(ctx); err != nil {
+	if err := reachable(ctx, op, opts); err != nil {
 		return nil, err
 	}
 

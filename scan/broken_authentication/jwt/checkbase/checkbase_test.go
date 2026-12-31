@@ -85,7 +85,7 @@ func TestChecks_RunPerJWTResource(t *testing.T) {
 func TestBuildProbeCtx_MissingOperation(t *testing.T) {
 	resource := harnessx.Resource{ID: "no-op"}
 
-	_, err := buildProbeCtx(resource, Options{})
+	_, err := buildProbeCtx(resource, Options{}, false)
 
 	require.Error(t, err)
 }
@@ -96,7 +96,7 @@ func TestBuildProbeCtx(t *testing.T) {
 	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("Authorization", &token)})
 	resource := harnessx.Resource{ID: op.ID, URL: op.URL.String(), Method: op.Method, Data: op}
 
-	pctx, err := buildProbeCtx(resource, Options{})
+	pctx, err := buildProbeCtx(resource, Options{}, false)
 
 	require.NoError(t, err)
 	assert.Equal(t, token, pctx.TokenString)
@@ -116,7 +116,7 @@ func TestBuildProbeCtx_DoesNotFollowRedirects(t *testing.T) {
 	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("Authorization", &token)})
 	resource := harnessx.Resource{ID: op.ID, URL: op.URL.String(), Method: op.Method, Data: op}
 
-	pctx, err := buildProbeCtx(resource, Options{})
+	pctx, err := buildProbeCtx(resource, Options{}, false)
 	require.NoError(t, err)
 	req, err := pctx.NewRequest(context.Background(), token)
 	require.NoError(t, err)
