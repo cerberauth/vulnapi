@@ -4,9 +4,9 @@ import (
 	"context"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/harnessx/embed"
 	"github.com/cerberauth/jwtop/jwt/crack"
 	jwtopcheckbase "github.com/cerberauth/jwtop/jwt/crack/checkbase"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 )
 
@@ -38,29 +38,30 @@ var packIDs = []harnessx.CheckID{
 // weakSecretCheckID is the check cracking the secret of the token offline.
 const weakSecretCheckID harnessx.CheckID = "jwt.weak_secret"
 
-var checks = func() []harnessx.Check {
-	pack, err := embed.Select(crack.Checks(), packIDs...)
-	if err != nil {
-		panic(err)
+// embedded are the registrations of the jwtop checks.
+var embedded = func() []scan.Registration {
+	expose := make([]scan.PackCheck, 0, len(packIDs))
+	for _, id := range packIDs {
+		expose = append(expose, scan.PackCheck{Source: id})
 	}
-	checks := embed.MustChecks(pack, embed.Options{
-		Scope:     harnessx.ScopePerResource,
+	pack := scan.Pack{
+		Checks:    crack.Checks(),
+		Expose:    expose,
 		ContextID: ProbeCtxCheckID,
-		Skip:      SkipUnlessJWT(),
-		Context: func(_ context.Context, target harnessx.Target, resource *harnessx.Resource) (any, error) {
+		Context: func(_ context.Context, target harnessx.Target, op *operation.Operation) (any, error) {
 			options := scan.GetTargetOptions(target)
-			return buildProbeCtx(*resource, options.JWT, options.DryRun)
+			return buildProbeCtx(op, options.JWT, options.DryRun)
 		},
-	})
-	for i, check := range checks {
-		switch check.ID {
-		case ProbeCtxCheckID, jwtopcheckbase.CheckIDBaseline:
-			checks[i].Internal = true
-		case weakSecretCheckID:
-			checks[i] = crackOncePerToken(check)
+		Targets: scan.KindAPI,
+		Auth:    scan.AuthJWT,
+	}
+	registrations := pack.MustRegistrations()
+	for i, registration := range registrations {
+		if registration.Check.ID == weakSecretCheckID {
+			registrations[i].Check = crackOncePerToken(registration.Check)
 		}
 	}
-	return checks
+	return registrations
 }()
 
 // crackOncePerToken reuses the result of check between the operations of a scan
@@ -89,17 +90,28 @@ func crackOncePerToken(check harnessx.Check) harnessx.Check {
 // Checks returns the embedded jwtop checks, with the internal context and
 // baseline checks first.
 func Checks() []harnessx.Check {
-	return append([]harnessx.Check(nil), checks...)
+	checks := make([]harnessx.Check, 0, len(embedded))
+	for _, registration := range embedded {
+		checks = append(checks, registration.Check)
+	}
+	return checks
+}
+
+// Registration returns the registration of the embedded jwtop check with id,
+// formerly known as aliases.
+func Registration(id harnessx.CheckID, aliases ...string) scan.Registration {
+	for _, registration := range embedded {
+		if registration.Check.ID == id {
+			registration.Aliases = aliases
+			return registration
+		}
+	}
+	panic("jwt: no embedded check " + string(id))
 }
 
 // Check returns the embedded jwtop check with id.
 func Check(id harnessx.CheckID) harnessx.Check {
-	for _, c := range checks {
-		if c.ID == id {
-			return c
-		}
-	}
-	panic("jwt: no embedded check " + string(id))
+	return Registration(id).Check
 }
 
 // ProbeCtxCheck builds the pack context of each JWT-bearing resource.
@@ -107,3 +119,6 @@ var ProbeCtxCheck = Check(ProbeCtxCheckID)
 
 // BaselineCheck captures the baseline response of each JWT-bearing resource.
 var BaselineCheck = Check(jwtopcheckbase.CheckIDBaseline)
+
+// Registrations declares the internal checks the JWT checks depend on.
+var Registrations = []scan.Registration{Registration(ProbeCtxCheckID), Registration(jwtopcheckbase.CheckIDBaseline)}

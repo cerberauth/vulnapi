@@ -8,9 +8,9 @@ import (
 	"net/url"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 )
 
@@ -35,9 +35,7 @@ func NewOpenAPIScan(ctx context.Context, engine *harnessx.Engine, openapi *opena
 	if len(operations) == 0 {
 		return nil, errors.New("no operations found in the OpenAPI document")
 	}
-	if opts == nil {
-		opts = &scan.ScanOptions{}
-	}
+	opts = opts.Clone()
 	if !opts.DryRun {
 		if err := checkHostsReachable(ctx, openapi.BaseUrl(), operations, client); err != nil {
 			return nil, err

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cerberauth/vulnapi/internal/auth"
+	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/getargvio/argvio-go"
 	"github.com/getkin/kin-openapi/openapi3"

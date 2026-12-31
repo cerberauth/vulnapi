@@ -1,6 +1,6 @@
 package openapi
 
-import "github.com/cerberauth/vulnapi/internal/auth"
+import "github.com/cerberauth/vulnapi/auth"
 
 type SecuritySchemeValues struct {
 	Default     interface{}

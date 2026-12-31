@@ -8,9 +8,9 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
-	"github.com/cerberauth/vulnapi/internal/auth"
+	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 // ScanContext is the embed context of the proxyaudit checks sending requests:

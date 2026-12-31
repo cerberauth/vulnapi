@@ -3,7 +3,7 @@ package checkutil
 
 import (
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 // Operation returns the *operation.Operation carried by resource.

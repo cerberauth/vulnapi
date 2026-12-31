@@ -14,9 +14,9 @@ import (
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/reportx/enrich"
 	"github.com/cerberauth/reportx/score"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/finding"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 const OperationsLoaderCheckID harnessx.CheckID = "_operations"
@@ -67,7 +67,9 @@ type harnessxReporter struct {
 	report    *reportx.Report
 	reportErr error
 
-	callback func(*OperationScan)
+	// callbackMu serialises callback, as checks complete concurrently
+	callbackMu sync.Mutex
+	callback   func(*OperationScan)
 }
 
 func (a *harnessxReporter) OnScanStart(target harnessx.Target, _ int) {
@@ -123,6 +125,8 @@ func (a *harnessxReporter) progress(result harnessx.Result) {
 	if op == nil && len(a.operations) > 0 {
 		op = a.operations[0]
 	}
+	a.callbackMu.Lock()
+	defer a.callbackMu.Unlock()
 	a.callback(&OperationScan{Operation: op, CheckID: string(result.CheckID), CheckName: a.check(result.CheckID).Name})
 }
 

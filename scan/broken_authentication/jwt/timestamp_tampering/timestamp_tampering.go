@@ -15,6 +15,5 @@ var Def = timestamptampering.Def
 // --jwt-secret.
 var Check = checkbase.Check(timestamptampering.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "timestamptampering")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "timestamptampering")}

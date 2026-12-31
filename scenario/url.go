@@ -7,9 +7,9 @@ import (
 	"net/url"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 )
 
@@ -51,9 +51,7 @@ func NewURLScan(ctx context.Context, engine *harnessx.Engine, method string, u *
 		return nil, err
 	}
 
-	if opts == nil {
-		opts = &scan.ScanOptions{}
-	}
+	opts = opts.Clone()
 	if opts.Title == "" {
 		opts.Title = "cURL Scan"
 	}

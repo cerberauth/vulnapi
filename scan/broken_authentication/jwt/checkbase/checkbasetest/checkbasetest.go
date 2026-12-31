@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/finding"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 	jwtlib "github.com/golang-jwt/jwt/v5"

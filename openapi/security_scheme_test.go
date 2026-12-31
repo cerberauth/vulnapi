@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	jwtop "github.com/cerberauth/jwtop/jwt"
-	"github.com/cerberauth/vulnapi/internal/auth"
+	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/openapi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

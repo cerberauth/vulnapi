@@ -12,6 +12,5 @@ var Def = noverification.Def
 
 var Check = checkbase.Check(noverification.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "jwt.not_verified", "no_verification")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "jwt.not_verified", "no_verification")}

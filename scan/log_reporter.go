@@ -8,7 +8,7 @@ import (
 	"sync"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 // CheckOutcome is a check run on an operation which was skipped or failed.

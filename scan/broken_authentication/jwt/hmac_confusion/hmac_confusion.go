@@ -12,6 +12,5 @@ var Def = hmacconfusion.Def
 
 var Check = checkbase.Check(hmacconfusion.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "jwt.algorithm_confusion", "hmacconfusion")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "jwt.algorithm_confusion", "hmacconfusion")}

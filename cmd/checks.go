@@ -26,8 +26,8 @@ type checkEntry struct {
 	Aliases []string `json:"aliases"`
 }
 
-func checkEntries() ([]checkEntry, error) {
-	engine, err := scenario.NewCatalogEngine()
+func checkEntries(registry *scan.Registry) ([]checkEntry, error) {
+	engine, err := scenario.NewCatalogEngine(registry)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +51,7 @@ func checkEntries() ([]checkEntry, error) {
 				entry.OWASP = append(entry.OWASP, owasp)
 			}
 		}
-		for _, alias := range scan.LegacyCheckIDAliases(check.ID) {
+		for _, alias := range registry.Aliases(check.ID) {
 			if alias != check.ID && !slices.Contains(entry.Aliases, alias) {
 				entry.Aliases = append(entry.Aliases, alias)
 			}
@@ -64,14 +64,14 @@ func checkEntries() ([]checkEntry, error) {
 	return entries, nil
 }
 
-func newChecksCmd() *cobra.Command {
+func newChecksCmd(registry *scan.Registry) *cobra.Command {
 	var format string
 	checksCmd := &cobra.Command{
 		Use:   "checks",
 		Short: "List the check IDs, with their classification and former IDs",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			entries, err := checkEntries()
+			entries, err := checkEntries(registry)
 			if err != nil {
 				return err
 			}

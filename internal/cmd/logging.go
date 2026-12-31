@@ -7,7 +7,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/spf13/cobra"
 )

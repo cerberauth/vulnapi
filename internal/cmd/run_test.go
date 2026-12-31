@@ -13,7 +13,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/reportx"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/spf13/cobra"

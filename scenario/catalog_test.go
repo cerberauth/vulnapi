@@ -4,12 +4,13 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
+	"github.com/cerberauth/vulnapi/scan/checks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestNewCatalogEngine(t *testing.T) {
-	engine, err := NewCatalogEngine()
+	engine, err := NewCatalogEngine(checks.NewRegistry())
 	require.NoError(t, err)
 
 	listed := map[harnessx.CheckID]bool{}

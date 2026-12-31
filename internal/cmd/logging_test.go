@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"

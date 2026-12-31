@@ -9,9 +9,9 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 //go:embed check.yaml
@@ -30,6 +30,5 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 	return harnessx.Result{Data: &finding.Finding{}}, nil
 })
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "discover.api")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI, Aliases: []string{"discover.api"}}}

@@ -5,7 +5,6 @@ package checkbase
 
 import (
 	"context"
-	"errors"
 	"net/http"
 
 	"github.com/cerberauth/harnessx"
@@ -14,7 +13,8 @@ import (
 	"github.com/cerberauth/jwtop/jwt/editor"
 	"github.com/cerberauth/jwtop/jwt/exploit"
 	"github.com/cerberauth/jwtop/jwt/fuzz"
-	"github.com/cerberauth/vulnapi/internal/auth"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 )
 
@@ -57,11 +57,7 @@ func tokenLocation(securityScheme *auth.SecurityScheme) checkbase.TokenLocation 
 // jwtop check (see Adapt) reads and mutates as it runs — the same scratch
 // state jwtop's own single-target ProbeAll builds before running its
 // checks.
-func buildProbeCtx(resource harnessx.Resource, options Options, dryRun bool) (*checkbase.ProbeCtx, error) {
-	op, ok := Operation(resource)
-	if !ok {
-		return nil, errors.New("jwt: resource missing *operation.Operation")
-	}
+func buildProbeCtx(op *operation.Operation, options Options, dryRun bool) (*checkbase.ProbeCtx, error) {
 	securityScheme := op.PrimarySecurityScheme()
 
 	tokenString := securityScheme.GetToken()

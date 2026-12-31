@@ -20,8 +20,8 @@ import (
 	"github.com/cerberauth/proxyaudit/proxy/checks/tls/robot"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/finding"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 )
 
@@ -181,3 +181,6 @@ func NewCodeCheck(def checkdef.CheckDef, source harnessx.CheckID, codes ...strin
 		})),
 	)
 }
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

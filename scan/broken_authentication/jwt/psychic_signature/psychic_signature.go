@@ -12,6 +12,5 @@ var Def = psychicsignature.Def
 
 var Check = checkbase.Check(psychicsignature.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "psychicsig")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "psychicsig")}

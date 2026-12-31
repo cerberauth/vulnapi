@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/getargvio/argvio-go"
 	"github.com/getkin/kin-openapi/openapi3"

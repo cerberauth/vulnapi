@@ -12,6 +12,8 @@ import (
 	"github.com/cerberauth/vulnapi/cmd/scan"
 	"github.com/cerberauth/vulnapi/cmd/serve"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
+	vulnapiscan "github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/vulnapi/scan/checks"
 	"github.com/cerberauth/x/telemetryx"
 )
 
@@ -28,7 +30,10 @@ var (
 
 var name = "vulnapi"
 
-func NewRootCmd(projectVersion, commit, date string) (cmd *cobra.Command) {
+// NewRootCmd returns the vulnapi command. Its scans run the checks of vulnapi
+// and extensions.
+func NewRootCmd(projectVersion, commit, date string, extensions ...vulnapiscan.Registration) (cmd *cobra.Command) {
+	registry := checks.NewRegistry(extensions...)
 	versionCmd := newVersionCmd(projectVersion, commit, date)
 
 	rootCmd := &cobra.Command{
@@ -51,13 +56,13 @@ func NewRootCmd(projectVersion, commit, date string) (cmd *cobra.Command) {
 		},
 	}
 	rootCmd.AddCommand(versionCmd)
-	rootCmd.AddCommand(discover.NewDiscoverCmd())
-	rootCmd.AddCommand(scan.NewScanCmd())
+	rootCmd.AddCommand(discover.NewDiscoverCmd(extensions...))
+	rootCmd.AddCommand(scan.NewScanCmd(extensions...))
 	rootCmd.AddCommand(jwt.NewJWTCmd())
-	rootCmd.AddCommand(serve.NewServeCmd())
+	rootCmd.AddCommand(serve.NewServeCmd(extensions...))
 	rootCmd.AddCommand(configcmd.NewConfigCmd())
-	rootCmd.AddCommand(newCatalogCmd())
-	rootCmd.AddCommand(newChecksCmd())
+	rootCmd.AddCommand(newCatalogCmd(registry))
+	rootCmd.AddCommand(newChecksCmd(registry))
 
 	internalCmd.AddConfigFlags(rootCmd.PersistentFlags())
 	rootCmd.PersistentFlags().BoolVarP(&sqaOptOut, "sqa-opt-out", "", false, "Opt out of sending anonymous usage statistics and crash reports to help improve the tool")
@@ -65,8 +70,10 @@ func NewRootCmd(projectVersion, commit, date string) (cmd *cobra.Command) {
 	return rootCmd
 }
 
-func Execute(projectVersion, commit, date string) {
-	c := NewRootCmd(projectVersion, commit, date)
+// Execute runs the vulnapi command, with the checks of extensions on top of its
+// own, and exits with its status.
+func Execute(projectVersion, commit, date string, extensions ...vulnapiscan.Registration) {
+	c := NewRootCmd(projectVersion, commit, date, extensions...)
 	argvioShutdown := telemetryx.Instrument(c, projectVersion, argvioAPIKey)
 	defer func() {
 		_ = argvioShutdown(context.Background())

@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/finding"
+	"github.com/cerberauth/vulnapi/operation"
 	httpdirectorylisting "github.com/cerberauth/vulnapi/scan/misconfiguration/http_directory_listing"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

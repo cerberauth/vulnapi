@@ -8,9 +8,10 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/injection"
 )
 
@@ -55,3 +56,6 @@ func redirectsToPayload(attempt *finding.Attempt) bool {
 	}
 	return attempt.Request.URL.ResolveReference(location).Hostname() == host
 }
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

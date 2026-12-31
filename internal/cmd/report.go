@@ -87,7 +87,7 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, opt
 		cfg = options.Config
 	}
 	if cfg != nil {
-		applySuppressions(cmd, r, cfg.Suppressions)
+		applySuppressions(cmd, r, cfg.Suppressions, options.Registry)
 	}
 
 	outputStream := os.Stdout
@@ -165,8 +165,8 @@ func atLeast(r *reportx.Report, score float64) *reportx.Report {
 	return &view
 }
 
-func applySuppressions(cmd *cobra.Command, r *reportx.Report, suppressions []config.Suppression) {
-	result := config.ApplySuppressions(r, suppressions, time.Now(), scan.MatchesScanID)
+func applySuppressions(cmd *cobra.Command, r *reportx.Report, suppressions []config.Suppression, registry *scan.Registry) {
+	result := config.ApplySuppressions(r, suppressions, time.Now(), registry.Matches)
 	for _, s := range result.Expired {
 		target := s.Check
 		if s.Operation != "" {

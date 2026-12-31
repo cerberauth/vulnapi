@@ -15,6 +15,7 @@ import (
 	"sort"
 
 	"github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/vulnapi/scan/checks"
 	_ "github.com/cerberauth/vulnapi/scenario"
 	"gopkg.in/yaml.v3"
 )
@@ -159,8 +160,8 @@ type ScanResult struct {
 	Err        error
 }
 
-func (i Issue) matches(f Finding) bool {
-	if i.Check == "" || !scan.MatchesScanID(i.Check, f.ID) {
+func (i Issue) matches(registry *scan.Registry, f Finding) bool {
+	if i.Check == "" || !registry.Matches(i.Check, f.ID) {
 		return false
 	}
 	return i.Operation == "" || i.Operation == f.Extra["operation_id"]
@@ -175,6 +176,7 @@ func isActive(f Finding) bool {
 // candidates.
 func Compare(target string, s Scan, report *Report) ScanResult {
 	result := ScanResult{Target: target, Scan: s.Name, Unexpected: map[string]int{}}
+	registry := checks.NewRegistry()
 	var findings []Finding
 	for _, f := range report.Findings {
 		if isActive(f) {
@@ -182,7 +184,7 @@ func Compare(target string, s Scan, report *Report) ScanResult {
 		}
 	}
 	for _, issue := range s.Issues {
-		found := slices.ContainsFunc(findings, issue.matches)
+		found := slices.ContainsFunc(findings, func(f Finding) bool { return issue.matches(registry, f) })
 		status := StatusNotCovered
 		switch {
 		case issue.Check == "":
@@ -198,7 +200,7 @@ func Compare(target string, s Scan, report *Report) ScanResult {
 		result.Issues = append(result.Issues, IssueResult{Issue: issue, Status: status})
 	}
 	for _, f := range findings {
-		if f.CVSS40Score > 0 && !slices.ContainsFunc(s.Issues, func(issue Issue) bool { return issue.matches(f) }) {
+		if f.CVSS40Score > 0 && !slices.ContainsFunc(s.Issues, func(issue Issue) bool { return issue.matches(registry, f) }) {
 			result.Unexpected[f.ID]++
 		}
 	}

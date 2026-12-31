@@ -12,6 +12,5 @@ var Def = jwkinjection.Def
 
 var Check = checkbase.Check(jwkinjection.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "jwkinjection")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "jwkinjection")}

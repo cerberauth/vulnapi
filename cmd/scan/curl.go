@@ -7,7 +7,7 @@ import (
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/cerberauth/x/telemetryx"
@@ -28,7 +28,7 @@ func applyConfigRequest(cmd *cobra.Command, options *internalCmd.Options) string
 	return target.Request.URL
 }
 
-func NewCURLScanCmd() (scanCmd *cobra.Command) {
+func NewCURLScanCmd(registry *scan.Registry) (scanCmd *cobra.Command) {
 	var options *internalCmd.Options
 
 	scanCmd = &cobra.Command{
@@ -82,6 +82,7 @@ func NewCURLScanCmd() (scanCmd *cobra.Command) {
 
 	cobracurl.RegisterFlags(scanCmd.Flags())
 	options = internalCmd.RegisterFlags(scanCmd)
+	options.Registry = registry
 	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddIdentityFlags(scanCmd)
 	internalCmd.AddIntrusiveFlags(scanCmd)

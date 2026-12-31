@@ -12,6 +12,5 @@ var Def = x5cinjection.Def
 
 var Check = checkbase.Check(x5cinjection.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "x5cinjection")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "x5cinjection")}

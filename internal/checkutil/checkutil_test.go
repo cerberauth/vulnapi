@@ -6,7 +6,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/stretchr/testify/assert"
 )
 

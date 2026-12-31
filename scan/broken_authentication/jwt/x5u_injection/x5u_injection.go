@@ -51,6 +51,5 @@ func forge(token string, method jwtlib.SigningMethod, key any, keyURL string) (s
 	return forged, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certificate}), nil
 }
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "x5uinjection")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI, Auth: scan.AuthJWT, Aliases: []string{"x5uinjection"}}}

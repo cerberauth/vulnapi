@@ -35,7 +35,7 @@ The findings are defined apart, one file each in `findings/`, with their classif
 
 Requests shared by several checks are made once, by a fetch check marked `Internal`, which the others depend on: `misconfiguration.http_headers_fetch` keeps the response every header check reads. Helpers in `internal/checkutil` give a check its operation and the result of its dependencies.
 
-Checks are registered in the lists of the `scenario` package.
+The `Registrations` variable of the package declares the check to the scans, with the kinds of scans running it (`Targets`), the authentication it needs (`Auth`) and its former IDs (`Aliases`). `go generate ./scan/checks` lists the packages which have one, so nothing else has to know about the check.
 
 Checks on JWT, TLS, CORS, caching and HTTP behaviour live in [jwtop](https://github.com/cerberauth/jwtop), [proxyaudit](https://github.com/cerberauth/proxyaudit) and [cache-detective](https://github.com/cerberauth/cache-detective), and vulnapi adapts them: fix or add those there.
 
@@ -89,9 +89,10 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/scan"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
 )
 
@@ -113,6 +114,9 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(_ context.Context, _ harnessx.
 	}
 	return harnessx.Result{Data: &finding.Finding{Parameter: header, Attempt: data.Attempt}}, nil
 })
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}
 ```
 
 ### 4. Test it
@@ -129,7 +133,7 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	httpheaderscorpmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_corp_missing"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
@@ -173,7 +177,7 @@ func TestCheck(t *testing.T) {
 
 ### 5. Register and document it
 
-1. Add `httpheaderscorpmissing.Check` to the list of `CommonChecks` in `scenario/scans.go`, with its import. Discovery checks go to `DiscoverAPIChecks`.
+1. Run `go generate ./scan/checks`. Discovery checks use `scan.KindDiscovery` as their `Targets`.
 2. Check it is listed: `go run . checks`.
 3. Update the golden file of that list: `go test ./cmd -update`.
 4. Add the vulnerable and fixed cases to `.github/workflows/scans.yml` when a challenge covers the check.
@@ -184,7 +188,7 @@ func TestCheck(t *testing.T) {
 - **No false positive.** A finding must rest on a response which a secure API would not give. Compare with a baseline rather than trusting a status code, and test the fixed case as well as the vulnerable one.
 - **A request budget.** Declare the cost in `check.yaml`, reuse fetch checks, and bound loops over dictionaries or parameters.
 - **Intrusive and unsafe behaviour is opt-in.** Sending crafted input needs `--allow-intrusive`, and methods the operation does not declare need `--allow-unsafe-methods`.
-- **Stable output.** Keep flag names and check IDs; when an ID must change, register the former one with `scan.RegisterLegacyCheckIDAlias`. Packages other than the commands log through the scan logger and never print.
+- **Stable output.** Keep flag names and check IDs; when an ID must change, keep the former one in the `Aliases` of its registration. Packages other than the commands log through the scan logger and never print.
 - **Tests and lint pass**: `go test -race ./...` and `golangci-lint run ./...`. Golden files are regenerated with `go test ./cmd/... ./test/e2e -update`; review their diff.
 
 One pull request per issue, with a one-line [conventional](https://www.conventionalcommits.org/) commit message.

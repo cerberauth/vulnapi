@@ -17,8 +17,9 @@ import (
 	referrerpolicy "github.com/cerberauth/proxyaudit/proxy/checks/headers/referrer_policy"
 	"github.com/cerberauth/proxyaudit/proxy/checks/tls/hsts"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/scan"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
 )
 
@@ -75,6 +76,15 @@ func silence(check harnessx.Check) harnessx.Check {
 func Checks() []harnessx.Check {
 	return slices.Clone(checks)
 }
+
+// Registrations declares the internal checks the adapters depend on.
+var Registrations = func() []scan.Registration {
+	var registrations []scan.Registration
+	for _, check := range checks {
+		registrations = append(registrations, scan.Registration{Check: check, Targets: scan.KindAPI})
+	}
+	return registrations
+}()
 
 // NewCheck reports, for header, what the proxyaudit check source observed
 // with one of codes.

@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

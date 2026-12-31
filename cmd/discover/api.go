@@ -9,14 +9,14 @@ import (
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/spf13/cobra"
 )
 
-func NewAPICmd() (apiCmd *cobra.Command) {
+func NewAPICmd(registry *scan.Registry) (apiCmd *cobra.Command) {
 	var options *internalCmd.Options
 
 	apiCmd = &cobra.Command{
@@ -57,6 +57,7 @@ func NewAPICmd() (apiCmd *cobra.Command) {
 
 	internalCmd.RegisterClientFlags(apiCmd)
 	options = internalCmd.RegisterFlags(apiCmd)
+	options.Registry = registry
 
 	return apiCmd
 }

@@ -14,8 +14,8 @@ import (
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/config"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
-	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/cerberauth/x/telemetryx"
@@ -105,7 +105,7 @@ func securitySchemeNames(doc *openapi.OpenAPI) []string {
 	return slices.Sorted(maps.Keys(doc.Doc.Components.SecuritySchemes))
 }
 
-func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
+func NewOpenAPIScanCmd(registry *scan.Registry) (scanCmd *cobra.Command) {
 	var (
 		securitySchemesValueArg map[string]string
 		tokenStdin              bool
@@ -256,6 +256,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 
 	internalCmd.RegisterClientFlags(scanCmd)
 	options = internalCmd.RegisterFlags(scanCmd)
+	options.Registry = registry
 	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddIdentityFlags(scanCmd)
 	internalCmd.AddIntrusiveFlags(scanCmd)

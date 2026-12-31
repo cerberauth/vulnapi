@@ -8,9 +8,10 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/injection"
 )
 
@@ -80,3 +81,6 @@ func same(a, b *finding.Attempt) bool {
 	return a.Response.GetStatusCode() == b.Response.GetStatusCode() &&
 		bytes.Equal(a.Response.GetBody().Bytes(), b.Response.GetBody().Bytes())
 }
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}
