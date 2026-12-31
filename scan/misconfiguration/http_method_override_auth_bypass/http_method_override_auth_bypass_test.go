@@ -47,7 +47,7 @@ func TestHTTPMethodOverrideAuthBypass_Skip_WithoutSecurityScheme(t *testing.T) {
 }
 
 func TestHTTPMethodOverrideAuthBypass_Skip_WhenOverrideNotVulnerable(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -64,7 +64,7 @@ func TestHTTPMethodOverrideAuthBypass_Skip_WhenOverrideNotVulnerable(t *testing.
 }
 
 func TestHTTPMethodOverrideAuthBypass_Passed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -95,7 +95,7 @@ func TestHTTPMethodOverrideAuthBypass_Passed(t *testing.T) {
 }
 
 func TestHTTPMethodOverrideAuthBypass_Failed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

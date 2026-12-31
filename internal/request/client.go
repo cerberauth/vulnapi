@@ -1,7 +1,6 @@
 package request
 
 import (
-	"context"
 	"crypto/tls"
 	"net/http"
 	"net/url"
@@ -12,35 +11,14 @@ import (
 	"golang.org/x/time/rate"
 )
 
-var rl = rate.NewLimiter(rate.Every(100*time.Millisecond), 1) // 10 req/s default
-
-// Wait blocks until the package-level rate limiter allows another request.
-// Callers that send HTTP requests outside of a Client method (e.g. via
-// probe.Do) should call this first to keep proactive rate limiting.
-func Wait(ctx context.Context) error {
-	return rl.Wait(ctx)
-}
-
-var defaultClient *Client = nil
-
-func GetDefaultClient() *Client {
-	if defaultClient == nil {
-		defaultClient = NewClient(NewClientOptions{})
-	}
-
-	return defaultClient
-}
-
-func SetDefaultClient(client *Client) {
-	defaultClient = client
-}
-
 // DefaultUserAgent is sent when neither the client nor the request sets a
 // User-Agent.
 const DefaultUserAgent = "vulnapi"
 
 type Client struct {
 	*http.Client
+	transport *transport
+
 	Header  http.Header
 	Cookies []*http.Cookie
 
@@ -53,7 +31,8 @@ type Client struct {
 
 type NewClientOptions struct {
 	Timeout            time.Duration
-	RateLimit          int // requests per second
+	RateLimit          int // requests per second, DefaultRate when 0
+	MaxConcurrency     int // requests in flight per host, derived from the rate when 0
 	ProxyURL           *url.URL
 	InsecureSkipVerify bool
 
@@ -61,27 +40,30 @@ type NewClientOptions struct {
 	Cookies []*http.Cookie
 }
 
+// NewClientFromHTTPClient returns a client sending through a copy of
+// httpClient at the rate of limiter, DefaultRate when nil. The timeout of
+// httpClient applies to each request once the limiter lets it through.
 func NewClientFromHTTPClient(httpClient *http.Client, limiter *rate.Limiter) *Client {
-	if limiter != nil {
-		rl = limiter
-	}
+	limited := newTransport(httpClient.Transport, limiter, httpClient.Timeout)
+	client := *httpClient
+	client.Transport = limited
+	client.Timeout = 0
 
 	return &Client{
-		Client:  httpClient,
-		Header:  http.Header{},
-		Cookies: []*http.Cookie{},
+		Client:    &client,
+		transport: limited,
+		Header:    http.Header{},
+		Cookies:   []*http.Cookie{},
 	}
 }
 
 func NewClient(opts NewClientOptions) *Client {
-	var proxy func(*http.Request) (*url.URL, error)
+	proxy := http.ProxyFromEnvironment
 	if opts.ProxyURL != nil && opts.ProxyURL.String() != "" {
 		proxy = http.ProxyURL(opts.ProxyURL)
-	} else {
-		proxy = http.ProxyFromEnvironment
 	}
 
-	transport := &http.Transport{
+	base := &http.Transport{
 		Proxy: proxy,
 
 		MaxIdleConns:        100,
@@ -89,33 +71,48 @@ func NewClient(opts NewClientOptions) *Client {
 	}
 	if opts.InsecureSkipVerify {
 		//nolint:gosec
-		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+		base.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
 	if opts.Timeout == 0 {
 		opts.Timeout = 10 * time.Second
 	}
 
+	var limiter *rate.Limiter
 	if opts.RateLimit > 0 {
-		rl = rate.NewLimiter(rate.Every(time.Second/time.Duration(opts.RateLimit)), 1)
+		limiter = rate.NewLimiter(rate.Limit(opts.RateLimit), 1)
 	}
 
-	if opts.Header == nil {
-		opts.Header = http.Header{}
+	client := NewClientFromHTTPClient(&http.Client{Timeout: opts.Timeout, Transport: base}, limiter)
+	client.SetMaxConcurrency(opts.MaxConcurrency)
+	if opts.Header != nil {
+		client.Header = opts.Header
 	}
+	if opts.Cookies != nil {
+		client.Cookies = opts.Cookies
+	}
+	return client
+}
 
-	if opts.Cookies == nil {
-		opts.Cookies = []*http.Cookie{}
-	}
+// SetMaxConcurrency bounds the requests in flight per host, 0 to derive it
+// from the rate.
+func (c *Client) SetMaxConcurrency(n int) {
+	c.transport.setConcurrency(n)
+}
 
-	return &Client{
-		Client: &http.Client{
-			Timeout:   opts.Timeout,
-			Transport: transport,
-		},
-		Header:  opts.Header,
-		Cookies: opts.Cookies,
-	}
+// Concurrency returns how many requests to send at once under the limits.
+func (c *Client) Concurrency() int {
+	return c.transport.Concurrency()
+}
+
+// RequestTimeout is the timeout of each request, 0 for none.
+func (c *Client) RequestTimeout() time.Duration {
+	return c.transport.timeout
+}
+
+// Retries counts the requests sent again because the target throttled them.
+func (c *Client) Retries() int {
+	return int(c.transport.retries.Load())
 }
 
 func (c *Client) WithUserAgent(userAgent string) *Client {
@@ -161,16 +158,4 @@ func (c *Client) ClearSecuritySchemes(securitySchemes []*auth.SecurityScheme) *C
 		c.ClearSecurityScheme(securityScheme)
 	}
 	return c
-}
-
-// maxConcurrency bounds the requests a check sends at once.
-const maxConcurrency = 20
-
-// Concurrency returns how many requests to send at once under the rate limit.
-func Concurrency() int {
-	limit := rl.Limit()
-	if limit >= maxConcurrency {
-		return maxConcurrency
-	}
-	return max(int(limit), 1)
 }

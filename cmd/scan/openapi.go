@@ -175,7 +175,6 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-configuration"))
 			}
 			client = client.WithHeader(headers).WithCookies(cookies)
-			request.SetDefaultClient(client)
 
 			identityValues, err := identitySchemeValues(ctx, settings.Config, doc, client)
 			if err != nil {
@@ -208,7 +207,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 			if err != nil {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scenario"))
 			}
-			executeScan(cmd, s, settings)
+			executeScan(cmd, s, client, settings)
 		},
 	}
 

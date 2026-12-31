@@ -34,7 +34,7 @@ func runCheck(op *operation.Operation, store harnessx.ResultStore) (harnessx.Res
 }
 
 func TestHTTPCookiesNotHTTPOnly_Skipped_WhenNoCookies(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -50,7 +50,7 @@ func TestHTTPCookiesNotHTTPOnly_Skipped_WhenNoCookies(t *testing.T) {
 }
 
 func TestHTTPCookiesNotHTTPOnly_Passed_WhenNoUnsecurePractices(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -79,7 +79,7 @@ func TestHTTPCookiesNotHTTPOnly_Passed_WhenNoUnsecurePractices(t *testing.T) {
 }
 
 func TestHTTPCookiesNotHTTPOnly_Failed_WhenNotHttpOnly(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

@@ -4,7 +4,6 @@ import (
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
-	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/scenario"
 	cobrareportx "github.com/cerberauth/x/cobrax/reportx"
 	"github.com/cerberauth/x/telemetryx"
@@ -45,19 +44,19 @@ func NewGraphQLScanCmd() (scanCmd *cobra.Command) {
 			if _, err := internalCmd.ApplyAuthFlags(cmd, client); err != nil {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-auth-flags"))
 			}
-			request.SetDefaultClient(client)
 
 			internalCmd.ApplyJWTFlags(cmd)
 
-			s, err := scenario.NewGraphQLScan(harnessx.New(), req.URL, client, settings.ScanOptions())
+			s, err := scenario.NewGraphQLScan(ctx, harnessx.New(), req.URL, client, settings.ScanOptions())
 			if err != nil {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scenario"))
 			}
-			executeScan(cmd, s, settings)
+			executeScan(cmd, s, client, settings)
 		},
 	}
 
 	cobracurl.RegisterFlags(scanCmd.Flags())
+	internalCmd.RegisterMaxConcurrencyFlag(scanCmd)
 
 	scanCmd.Flags().StringArray("scans", nil, "Include specific scans")
 	scanCmd.Flags().StringArray("exclude-scans", nil, "Exclude specific scans")

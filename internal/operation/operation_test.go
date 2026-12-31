@@ -2,6 +2,7 @@ package operation_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -63,7 +64,7 @@ func TestOperation_IsReachable(t *testing.T) {
 
 	url := server.URL
 	operation, _ := operation.NewOperation(http.MethodGet, url, nil, nil)
-	err := operation.IsReachable()
+	err := operation.IsReachable(context.Background())
 
 	assert.NoError(t, err)
 }
@@ -71,7 +72,7 @@ func TestOperation_IsReachable(t *testing.T) {
 func TestOperation_IsReachableWhenNotReachable(t *testing.T) {
 	operation := operation.MustNewOperation(http.MethodGet, "http://localhost:8009", nil, nil)
 
-	err := operation.IsReachable()
+	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), ":8009: connect: connection refused")
@@ -80,7 +81,7 @@ func TestOperation_IsReachableWhenNotReachable(t *testing.T) {
 func TestOperation_IsReachableWhenHTTPs(t *testing.T) {
 	operation := operation.MustNewOperation(http.MethodGet, "https://localhost:443", nil, nil)
 
-	err := operation.IsReachable()
+	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "connect: connection refused")
@@ -89,7 +90,7 @@ func TestOperation_IsReachableWhenHTTPs(t *testing.T) {
 func TestOperation_IsReachableWhenHTTPsAndNoPort(t *testing.T) {
 	operation := operation.MustNewOperation(http.MethodGet, "https://localhost", nil, nil)
 
-	err := operation.IsReachable()
+	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), ":443: connect: connection refused")
@@ -98,7 +99,7 @@ func TestOperation_IsReachableWhenHTTPsAndNoPort(t *testing.T) {
 func TestOperation_IsReachableWhenHTTPAndNoPort(t *testing.T) {
 	operation := operation.MustNewOperation(http.MethodGet, "http://localhost", nil, nil)
 
-	err := operation.IsReachable()
+	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), ":80: connect: connection refused")
@@ -107,7 +108,7 @@ func TestOperation_IsReachableWhenHTTPAndNoPort(t *testing.T) {
 func TestOperation_IsReachableWhenUnsupportedScheme(t *testing.T) {
 	operation := operation.MustNewOperation(http.MethodGet, "ftp://localhost", nil, nil)
 
-	err := operation.IsReachable()
+	err := operation.IsReachable(context.Background())
 
 	assert.Error(t, err)
 	assert.Equal(t, "unsupported scheme: ftp", err.Error())
@@ -284,7 +285,7 @@ func TestOperation_IsReachableWithWrappedTransport(t *testing.T) {
 	}, nil)
 	op := operation.MustNewOperation(http.MethodGet, "https://example.com", nil, client)
 
-	err := op.IsReachable()
+	err := op.IsReachable(context.Background())
 
 	assert.NoError(t, err)
 	assert.True(t, called)
@@ -297,7 +298,7 @@ func TestOperation_IsReachableWhenMethodNotAllowed(t *testing.T) {
 	defer server.Close()
 	op := operation.MustNewOperation(http.MethodGet, server.URL, nil, nil)
 
-	err := op.IsReachable()
+	err := op.IsReachable(context.Background())
 
 	assert.NoError(t, err)
 }

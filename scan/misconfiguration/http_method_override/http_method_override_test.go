@@ -62,7 +62,7 @@ func TestHTTPMethodOverrideScanHandler(t *testing.T) {
 }
 
 func TestHTTPMethodOverrideScanHandler_When_Error(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -79,7 +79,7 @@ func TestHTTPMethodOverrideScanHandler_When_Error(t *testing.T) {
 }
 
 func TestHTTPMethodOverrideScanHandler_Skipped_WhenInitialMethodNotAllowed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -95,7 +95,7 @@ func TestHTTPMethodOverrideScanHandler_Skipped_WhenInitialMethodNotAllowed(t *te
 }
 
 func TestHTTPMethodOverrideScanHandler_Passed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -114,7 +114,7 @@ func TestHTTPMethodOverrideScanHandler_Passed(t *testing.T) {
 }
 
 func TestHTTPMethodOverrideScanHandler_Failed_With_Header(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -141,7 +141,7 @@ func TestHTTPMethodOverrideScanHandler_Failed_With_Header(t *testing.T) {
 }
 
 func TestHTTPMethodOverrideScanHandler_Failed_With_Query_Parameter(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -169,7 +169,7 @@ func TestHTTPMethodOverrideScanHandler_Failed_With_Query_Parameter(t *testing.T)
 }
 
 func TestHTTPMethodOverrideScanHandler_DoesNotSendUnsafeMethodsByDefault(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -191,7 +191,7 @@ func TestHTTPMethodOverrideScanHandler_DoesNotSendUnsafeMethodsByDefault(t *test
 }
 
 func TestHTTPMethodOverrideScanHandler_Failed_With_UnsafeMethodsAllowed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -220,7 +220,7 @@ func TestHTTPMethodOverrideScanHandler_Failed_With_UnsafeMethodsAllowed(t *testi
 }
 
 func TestHTTPMethodOverrideScanHandler_Failed_When_Wire_Method_Answers_Differently_Without_405(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

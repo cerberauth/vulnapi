@@ -36,7 +36,7 @@ func TestAuthBypassScanHandler_Skip_WithoutSecurityScheme(t *testing.T) {
 }
 
 func TestAuthBypassScanHandler_Failed_WhenOKResponse(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -54,7 +54,7 @@ func TestAuthBypassScanHandler_Failed_WhenOKResponse(t *testing.T) {
 }
 
 func TestAuthBypassScanHandler_Passed_WhenUnauthorizedResponse(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

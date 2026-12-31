@@ -1,6 +1,7 @@
 package scenario_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -19,7 +20,7 @@ func TestNewDiscoverScan(t *testing.T) {
 	defer server.Close()
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewDiscoverAPIScan(harnessx.New(), http.MethodGet, u, nil, nil)
+	s, err := scenario.NewDiscoverAPIScan(context.Background(), harnessx.New(), http.MethodGet, u, nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, server.URL, s.Operations[0].URL.String())
@@ -34,7 +35,7 @@ func TestNewDiscoverScanWithoutURLProto(t *testing.T) {
 	u, _ := url.Parse(server.URL)
 	u.Scheme = ""
 
-	s, err := scenario.NewDiscoverAPIScan(harnessx.New(), http.MethodGet, u, nil, nil)
+	s, err := scenario.NewDiscoverAPIScan(context.Background(), harnessx.New(), http.MethodGet, u, nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, "http", s.Operations[0].URL.Scheme)
@@ -51,7 +52,7 @@ func TestNewDiscoverScanWithHostPortURL(t *testing.T) {
 	u, err := url.Parse("localhost:" + serverURL.Port())
 	require.NoError(t, err)
 
-	s, err := scenario.NewDiscoverAPIScan(harnessx.New(), http.MethodGet, u, nil, nil)
+	s, err := scenario.NewDiscoverAPIScan(context.Background(), harnessx.New(), http.MethodGet, u, nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, "http://localhost:"+serverURL.Port(), s.Operations[0].URL.String())
@@ -60,14 +61,14 @@ func TestNewDiscoverScanWithHostPortURL(t *testing.T) {
 func TestNewDiscoverScanWhenNotReachable(t *testing.T) {
 	u, _ := url.Parse("http://localhost:8009")
 
-	_, err := scenario.NewDiscoverAPIScan(harnessx.New(), http.MethodGet, u, nil, nil)
+	_, err := scenario.NewDiscoverAPIScan(context.Background(), harnessx.New(), http.MethodGet, u, nil, nil)
 
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), ":8009: connect: connection refused")
 }
 
 func TestNewDiscoverScanWithMissingHost(t *testing.T) {
-	_, err := scenario.NewDiscoverAPIScan(harnessx.New(), http.MethodGet, &url.URL{}, nil, nil)
+	_, err := scenario.NewDiscoverAPIScan(context.Background(), harnessx.New(), http.MethodGet, &url.URL{}, nil, nil)
 
 	assert.Error(t, err)
 }

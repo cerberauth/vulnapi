@@ -56,7 +56,7 @@ func TestScanSecList_Failed_WhenUnknownSeclist(t *testing.T) {
 }
 
 func TestScanURLs_Passed_WhenNotFoundURLs(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	t.Cleanup(httpmock.DeactivateAndReset)
 
@@ -76,7 +76,7 @@ func TestScanURLs_Passed_WhenNotFoundURLs(t *testing.T) {
 }
 
 func TestScanURLs_Failed_WhenFoundExposedURLs(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	t.Cleanup(httpmock.DeactivateAndReset)
 

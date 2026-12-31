@@ -26,7 +26,7 @@ func TestApplyIdentities(t *testing.T) {
 	}}
 	options := &scan.ScanOptions{}
 
-	err := applyIdentities(t.Context(), cfg, doc, request.GetDefaultClient(), options)
+	err := applyIdentities(t.Context(), cfg, doc, request.NewClient(request.NewClientOptions{}), options)
 
 	require.NoError(t, err)
 	assert.Equal(t, scan.Identity{Name: "default", Role: "admin"}, options.PrimaryIdentity)
@@ -40,8 +40,8 @@ func TestApplyIdentities_Errors(t *testing.T) {
 		"member":  identity("", "UNSET_VARIABLE"),
 	}}
 
-	assert.Error(t, applyIdentities(t.Context(), cfg, doc, request.GetDefaultClient(), &scan.ScanOptions{}))
-	assert.NoError(t, applyIdentities(t.Context(), nil, doc, request.GetDefaultClient(), &scan.ScanOptions{}))
+	assert.Error(t, applyIdentities(t.Context(), cfg, doc, request.NewClient(request.NewClientOptions{}), &scan.ScanOptions{}))
+	assert.NoError(t, applyIdentities(t.Context(), nil, doc, request.NewClient(request.NewClientOptions{}), &scan.ScanOptions{}))
 }
 
 func TestSecuritySchemeNames(t *testing.T) {

@@ -9,7 +9,6 @@ import (
 	"github.com/cerberauth/harnessx/probe"
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/google/uuid"
 )
 
@@ -72,11 +71,6 @@ func fetch(ctx context.Context, client *http.Client, op *operation.Operation, se
 		ID:          op.GetID() + "-" + uuid.New().String(),
 		Request:     req,
 		RequestBody: op.Body,
-	}
-
-	if err := request.Wait(ctx); err != nil {
-		attempt.Err = err
-		return attempt, err
 	}
 
 	resp, doErr := probe.DoResponse(ctx, client, req)

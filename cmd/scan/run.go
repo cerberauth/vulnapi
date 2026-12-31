@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
+	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/schollz/progressbar/v3"
@@ -31,7 +32,7 @@ func targetArg(cmd *cobra.Command, args []string, fromConfig func(settings *inte
 	return ""
 }
 
-func executeScan(cmd *cobra.Command, s *scan.Scan, settings *internalCmd.ScanSettings) {
+func executeScan(cmd *cobra.Command, s *scan.Scan, client *request.Client, settings *internalCmd.ScanSettings) {
 	ctx := cmd.Context()
 	internalCmd.ApplyIntrusiveFlags(cmd, s.ScanOptions)
 
@@ -55,6 +56,7 @@ func executeScan(cmd *cobra.Command, s *scan.Scan, settings *internalCmd.ScanSet
 		telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-executing-scenario"))
 	}
 	settings.PrintUnknownScans(cmd, s.UnknownScans)
+	internalCmd.PrintRetries(cmd, client)
 
 	if err := internalCmd.WriteReport(ctx, cmd, reporter, settings); err != nil {
 		telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-printing-report"))

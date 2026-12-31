@@ -11,7 +11,6 @@ import (
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
 )
 
 // ScanContext is the embed context of the proxyaudit checks sending requests:
@@ -30,10 +29,6 @@ func ScanContext(_ context.Context, _ harnessx.Target, resource *harnessx.Resour
 
 func requestFactory(op *operation.Operation) scanctx.RequestFactory {
 	return func(ctx context.Context, method, target string) (*http.Request, error) {
-		// proxyaudit sends through the client, past the --rate limiter
-		if err := request.Wait(ctx); err != nil {
-			return nil, err
-		}
 		u, err := url.Parse(target)
 		if err != nil {
 			return nil, err
