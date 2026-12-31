@@ -36,6 +36,14 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 	if err != nil {
 		return telemetryx.Reason(err, "invalid-client")
 	}
+	logger, err := newLogger(cmd)
+	if err != nil {
+		return telemetryx.Reason(err, "invalid-flags")
+	}
+	redactor := newRedactor(cmd)
+	client.SetLogger(logger, redactor)
+	options.Logger = logger
+
 	scans, err := build(ctx, client)
 	if err != nil {
 		return err
@@ -43,6 +51,7 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 	if len(scans) == 0 {
 		return nil
 	}
+	redactCredentials(redactor, client, scans)
 
 	var callback scan.ScanOptions
 	closeCallback, err := StartCallback(ctx, cmd, &callback)
@@ -65,6 +74,11 @@ func RunScan(cmd *cobra.Command, options *Options, build BuildFunc) error {
 			return telemetryx.Reason(err, "error-executing-scenario")
 		}
 		reports = append(reports, report)
+		verbose, _ := cmd.Flags().GetBool("verbose")
+		format, _ := cmd.Flags().GetString("log-format")
+		if debug, _ := cmd.Flags().GetBool("debug"); (verbose || debug) && format != "json" {
+			printNotRun(cmd.ErrOrStderr(), redactor, s.NotRun)
+		}
 		unknownScans = append(unknownScans, s.UnknownScans...)
 	}
 

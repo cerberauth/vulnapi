@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"log/slog"
 	"maps"
 	"path"
 	"slices"
@@ -70,6 +71,9 @@ type ScanOptions struct {
 	// JWT holds the inputs the JWT checks need beyond the token.
 	JWT JWTOptions
 
+	// Logger receives the outcome of each check, discarded when nil.
+	Logger *slog.Logger
+
 	// Title names the report (e.g. "cURL Scan", "OpenAPI Scan"). Defaults to
 	// "Scan" when empty.
 	Title string
@@ -85,6 +89,8 @@ type Scan struct {
 	Operations operation.Operations
 
 	UnknownScans []string
+	// NotRun lists the checks the last Execute skipped or failed to run.
+	NotRun []CheckOutcome
 
 	harnessxChecks []harnessx.Check
 	checks         map[harnessx.CheckID]harnessx.Check
@@ -288,9 +294,10 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 		},
 		Identities: s.targetIdentities(),
 	}
+	logReporter := newLogReporter(ctx, s)
 	scenario := harnessx.Scenario{
 		Checks:    checks,
-		Reporters: []harnessx.Reporter{otelReporter, adapter, metricsReporter, newCheckMetricsReporter(ctx, s.internal)},
+		Reporters: []harnessx.Reporter{otelReporter, adapter, metricsReporter, newCheckMetricsReporter(ctx, s.internal), logReporter},
 	}
 	summary, err := s.Engine.RunScenario(ctx, target, scenario,
 		harnessx.WithShortCircuit(cmp.Or(s.ShortCircuit, harnessx.ShortCircuitOff)),
@@ -306,6 +313,8 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 			errs = append(errs, result.Err)
 		}
 	}
+
+	s.NotRun = logReporter.outcomes()
 
 	report, err := adapter.Report()
 	if err != nil {

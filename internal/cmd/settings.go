@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -39,6 +40,9 @@ type Options struct {
 	MinSeverityLevel string
 	FailOnError      bool
 	minSeverityScore float64
+	// Logger is set by RunScan from the log flags.
+	Logger *slog.Logger
+
 	// ReportTarget names the target of the report merging several scans.
 	ReportTarget string
 }

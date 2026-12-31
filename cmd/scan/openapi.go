@@ -165,6 +165,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 			}
 
 			return internalCmd.RunScan(cmd, options, func(ctx context.Context, client *request.Client) ([]*scan.Scan, error) {
+				doc.Logger = options.Logger
 				credentials, err := internalCmd.ApplyAuthFlags(cmd, client)
 				if err != nil {
 					return nil, telemetryx.Reason(err, "invalid-auth-flags")
