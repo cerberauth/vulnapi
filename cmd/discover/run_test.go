@@ -39,3 +39,13 @@ func TestDiscoverAPIReturnsErrors(t *testing.T) {
 	assert.Error(t, execute("api", ""))
 	assert.Error(t, execute("api", "http://127.0.0.1:1"))
 }
+
+func TestDryRun(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("dry run sent %s %s", r.Method, r.URL)
+	}))
+	defer server.Close()
+
+	require.NoError(t, execute("api", server.URL, "--dry-run"))
+	require.NoError(t, execute("domain", "example.invalid", "--dry-run", "--format", "json"))
+}

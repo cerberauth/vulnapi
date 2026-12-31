@@ -85,3 +85,54 @@ func matchSegments(pattern, segments []string) bool {
 	}
 	return matchSegments(pattern[1:], segments[1:])
 }
+
+// kinds lists the values of the filter with the flag setting each of them.
+func (f *OperationFilter) kinds() []struct {
+	flag   string
+	values []string
+	only   func(value string) *OperationFilter
+} {
+	return []struct {
+		flag   string
+		values []string
+		only   func(value string) *OperationFilter
+	}{
+		{"include-path", f.Paths, func(v string) *OperationFilter { return &OperationFilter{Paths: []string{v}} }},
+		{"exclude-path", f.ExcludePaths, func(v string) *OperationFilter { return &OperationFilter{Paths: []string{v}} }},
+		{"tag", f.Tags, func(v string) *OperationFilter { return &OperationFilter{Tags: []string{v}} }},
+		{"operation-id", f.OperationIDs, func(v string) *OperationFilter { return &OperationFilter{OperationIDs: []string{v}} }},
+		{"method", f.Methods, func(v string) *OperationFilter { return &OperationFilter{Methods: []string{v}} }},
+	}
+}
+
+// Unmatched returns the values of the filter matching none of the operations,
+// written as the flags setting them.
+func (f *OperationFilter) Unmatched(operations operation.Operations) []string {
+	if f == nil {
+		return nil
+	}
+	var unmatched []string
+	for _, kind := range f.kinds() {
+		for _, value := range kind.values {
+			if !slices.ContainsFunc(operations, kind.only(value).Match) {
+				unmatched = append(unmatched, "--"+kind.flag+" "+value)
+			}
+		}
+	}
+	return unmatched
+}
+
+// String describes the filter as the flags setting it, empty when it does not
+// filter anything.
+func (f *OperationFilter) String() string {
+	if f == nil {
+		return ""
+	}
+	var flags []string
+	for _, kind := range f.kinds() {
+		for _, value := range kind.values {
+			flags = append(flags, "--"+kind.flag+" "+value)
+		}
+	}
+	return strings.Join(flags, " ")
+}

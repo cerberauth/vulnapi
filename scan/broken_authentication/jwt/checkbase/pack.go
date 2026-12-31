@@ -48,7 +48,8 @@ var checks = func() []harnessx.Check {
 		ContextID: ProbeCtxCheckID,
 		Skip:      SkipUnlessJWT(),
 		Context: func(_ context.Context, target harnessx.Target, resource *harnessx.Resource) (any, error) {
-			return buildProbeCtx(*resource, scan.GetTargetOptions(target).JWT)
+			options := scan.GetTargetOptions(target)
+			return buildProbeCtx(*resource, options.JWT, options.DryRun)
 		},
 	})
 	for i, check := range checks {

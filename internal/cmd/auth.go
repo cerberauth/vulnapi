@@ -84,6 +84,11 @@ func ApplyAuthFlags(cmd *cobra.Command, client *request.Client) (*auth.Credentia
 		return nil, fmt.Errorf("--client-id is required for the OAuth2 flows")
 	}
 
+	// obtaining credentials takes requests, which a dry run does not send
+	if dryRun, _ := cmd.Flags().GetBool("dry-run"); dryRun {
+		return nil, nil
+	}
+
 	registry := auth.NewCredentialRegistry(options)
 	client.Credentials = registry
 	client.Transport = registry.Transport(client.Transport)

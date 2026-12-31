@@ -1,0 +1,19 @@
+openapi: "3.0.3"
+info: {title: test, version: "1"}
+servers: [{url: "http://127.0.0.1:1/v1"}]
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+security: [{bearer: []}]
+paths:
+  /users/{id}:
+    get:
+      tags: [users]
+      operationId: getUser
+      parameters: [{name: id, in: path, required: true, schema: {type: integer, example: 1}}]
+      responses: {"200": {description: ok}}
+  /books:
+    post:
+      tags: [books]
+      operationId: createBook
+      responses: {"200": {description: ok}}

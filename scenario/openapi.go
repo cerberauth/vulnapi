@@ -35,12 +35,13 @@ func NewOpenAPIScan(ctx context.Context, engine *harnessx.Engine, openapi *opena
 	if len(operations) == 0 {
 		return nil, errors.New("no operations found in the OpenAPI document")
 	}
-	if err := checkHostsReachable(ctx, openapi.BaseUrl(), operations, client); err != nil {
-		return nil, err
-	}
-
 	if opts == nil {
 		opts = &scan.ScanOptions{}
+	}
+	if !opts.DryRun {
+		if err := checkHostsReachable(ctx, openapi.BaseUrl(), operations, client); err != nil {
+			return nil, err
+		}
 	}
 	if opts.Title == "" {
 		opts.Title = "OpenAPI Scan"
@@ -79,4 +80,12 @@ func checkHostsReachable(ctx context.Context, baseUrl *url.URL, operations opera
 		}
 	}
 	return nil
+}
+
+// reachable probes op, unless the scan is only planned.
+func reachable(ctx context.Context, op *operation.Operation, opts *scan.ScanOptions) error {
+	if opts != nil && opts.DryRun {
+		return nil
+	}
+	return op.IsReachable(ctx)
 }
