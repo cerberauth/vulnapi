@@ -46,6 +46,7 @@ func NewOpenAPIScan(ctx context.Context, engine *harnessx.Engine, openapi *opena
 		opts.Title = "OpenAPI Scan"
 	}
 
+	opts.SkippedOperations = len(openapi.SkippedOperations())
 	openapiScan, err := scan.NewScan(engine, operations, opts)
 	if err != nil {
 		return nil, err

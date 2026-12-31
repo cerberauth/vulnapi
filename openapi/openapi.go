@@ -15,6 +15,12 @@ type OpenAPI struct {
 
 	Doc *openapi3.T
 
+	// PreferredMediaType is the request body media type used when an operation
+	// offers it.
+	PreferredMediaType string
+
+	skipped []SkippedOperation
+
 	// IncludeOptionalParams also sends the parameters which are not required.
 	IncludeOptionalParams bool
 
@@ -41,4 +47,16 @@ func (openapi *OpenAPI) Seed() uint64 {
 		openapi.seed = uint64(rand.Uint32()) //nolint:gosec // reproducibility, not secrecy
 	}
 	return openapi.seed
+}
+
+// SkippedOperation is an operation of the document which cannot be scanned.
+type SkippedOperation struct {
+	Method string
+	Path   string
+	Reason string
+}
+
+// SkippedOperations lists the operations the last call to Operations left out.
+func (openapi *OpenAPI) SkippedOperations() []SkippedOperation {
+	return openapi.skipped
 }

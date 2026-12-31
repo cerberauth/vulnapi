@@ -58,6 +58,7 @@ type harnessxReporter struct {
 	checks      map[harnessx.CheckID]harnessx.Check
 	internal    map[harnessx.CheckID]bool
 	operations  operation.Operations
+	skipped     int
 
 	mu        sync.Mutex
 	target    string
@@ -151,7 +152,7 @@ func (a *harnessxReporter) OnScanComplete(summary harnessx.ScanSummary) {
 		Target(target).
 		Findings(findings).
 		Errors(scanErrors).
-		Coverage(coverage.Run, coverage.Skipped, coverage.Errored).
+		Coverage(coverage.Run, coverage.Skipped+a.skipped, coverage.Errored).
 		Enrich(enrich.EnrichAll).
 		Build(cmp.Or(a.ctx, context.Background()))
 
