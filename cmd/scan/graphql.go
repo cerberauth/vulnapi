@@ -1,76 +1,67 @@
 package scan
 
 import (
+	"context"
+
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
+	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
-	cobrareportx "github.com/cerberauth/x/cobrax/reportx"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/spf13/cobra"
 )
 
 func NewGraphQLScanCmd() (scanCmd *cobra.Command) {
-	var allowUnsafeMethods bool
+	var options *internalCmd.Options
 
 	scanCmd = &cobra.Command{
 		Use:   "graphql [endpoint]",
 		Short: "GraphQL scan",
 		Args:  cobra.MaximumNArgs(1),
-		Run: func(cmd *cobra.Command, args []string) {
-			ctx := cmd.Context()
-			settings := resolveSettings(cmd)
-			endpoint := targetArg(cmd, args, func(s *internalCmd.ScanSettings) string {
-				if target := s.Target(); target != nil {
-					return target.GraphQL
-				}
-				return ""
-			}, settings, "GraphQL endpoint")
+		RunE: internalCmd.RunE(func(cmd *cobra.Command, args []string) error {
+			if err := resolveOptions(cmd, options); err != nil {
+				return err
+			}
+			var configTarget string
+			if target := options.Target(); target != nil {
+				configTarget = target.GraphQL
+			}
+			endpoint, err := targetArg(args, configTarget, "GraphQL endpoint")
+			if err != nil {
+				return err
+			}
 
 			req, err := cobracurl.BuildRequest(cmd, []string{endpoint})
 			if err != nil {
-				telemetryx.Fatal(cmd, err)
+				return err
 			}
 
-			headers, err := settings.TargetHeaders(ctx, req.Header)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-configuration"))
-			}
-			client, err := internalCmd.NewHTTPClientFromCmd(cmd)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-client"))
-			}
-			client = client.WithHeader(headers).WithCookies(req.Cookies())
-			if _, err := internalCmd.ApplyAuthFlags(cmd, client); err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-auth-flags"))
-			}
+			return internalCmd.RunScan(cmd, options, func(ctx context.Context, client *request.Client) ([]*scan.Scan, error) {
+				headers, err := options.TargetHeaders(ctx, req.Header)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-configuration")
+				}
+				client = client.WithHeader(headers).WithCookies(req.Cookies())
+				if _, err := internalCmd.ApplyAuthFlags(cmd, client); err != nil {
+					return nil, telemetryx.Reason(err, "invalid-auth-flags")
+				}
 
-			internalCmd.ApplyJWTFlags(cmd)
-
-			s, err := scenario.NewGraphQLScan(ctx, harnessx.New(), req.URL, client, settings.ScanOptions())
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scenario"))
-			}
-			executeScan(cmd, s, client, settings)
-		},
+				s, err := scenario.NewGraphQLScan(ctx, harnessx.New(), req.URL, client, options.ScanOptions())
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-scenario")
+				}
+				return []*scan.Scan{s}, nil
+			})
+		}),
 	}
 
 	cobracurl.RegisterFlags(scanCmd.Flags())
-	internalCmd.RegisterMaxConcurrencyFlag(scanCmd)
-
-	scanCmd.Flags().StringArray("scans", nil, "Include specific scans")
-	scanCmd.Flags().StringArray("exclude-scans", nil, "Exclude specific scans")
-	internalCmd.AddJWTFlags(scanCmd)
+	options = internalCmd.RegisterFlags(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddIntrusiveFlags(scanCmd)
 	internalCmd.AddAuthFlags(scanCmd)
-	cobrareportx.RegisterFormatFlags(scanCmd)
-	cobrareportx.RegisterTransportFlags(scanCmd)
-	scanCmd.Flags().Bool("no-progress", false, "Disable progress output")
-	scanCmd.Flags().Float64("severity-threshold", 1, "Threshold to trigger stderr output if at least one vulnerability CVSS is higher")
-	scanCmd.Flags().Bool("only-scans-above-threshold", false, "Only run checks that could reach --severity-threshold; exits on any finding since all of them do")
-	internalCmd.RegisterAllowUnsafeMethodsFlag(scanCmd, &allowUnsafeMethods)
-	internalCmd.RegisterShortCircuitFlags(scanCmd)
 
 	return scanCmd
 }

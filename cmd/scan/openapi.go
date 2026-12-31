@@ -103,25 +103,31 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 		serverUrl               string
 	)
 
+	var options *internalCmd.Options
+
 	scanCmd = &cobra.Command{
 		Use:   "openapi [OpenAPIPath]",
 		Short: "OpenAPI Operations Scan",
 		Args:  cobra.MaximumNArgs(1),
-		Run: func(cmd *cobra.Command, args []string) {
+		RunE: internalCmd.RunE(func(cmd *cobra.Command, args []string) error {
 			ctx := cmd.Context()
-			settings := resolveSettings(cmd)
-			target := settings.Target()
+			if err := resolveOptions(cmd, options); err != nil {
+				return err
+			}
+			target := options.Target()
 
-			openapiUrlOrPath := targetArg(cmd, args, func(s *internalCmd.ScanSettings) string {
-				if target != nil {
-					return target.OpenAPI
-				}
-				return ""
-			}, settings, "OpenAPI")
+			var configTarget string
+			if target != nil {
+				configTarget = target.OpenAPI
+			}
+			openapiUrlOrPath, err := targetArg(args, configTarget, "OpenAPI")
+			if err != nil {
+				return err
+			}
 
 			doc, err := openapi.LoadOpenAPI(ctx, openapiUrlOrPath)
 			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-loading-openapi"))
+				return telemetryx.Reason(err, "error-loading-openapi")
 			}
 
 			if serverUrl == "" && target != nil {
@@ -130,7 +136,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 			if serverUrl != "" {
 				baseUrl, err := url.Parse(serverUrl)
 				if err != nil || baseUrl.Scheme == "" || baseUrl.Host == "" {
-					telemetryx.Fatal(cmd, telemetryx.Reason(fmt.Errorf("invalid --server-url %q: an absolute URL is required", serverUrl), "invalid-server-url"))
+					return telemetryx.Reason(fmt.Errorf("invalid --server-url %q: an absolute URL is required", serverUrl), "invalid-server-url")
 				}
 				if baseUrl.Path == "" {
 					baseUrl.Path = "/"
@@ -139,7 +145,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 			}
 
 			if err := doc.Validate(ctx); err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-openapi"))
+				return telemetryx.Reason(err, "invalid-openapi")
 			}
 
 			var validToken *string
@@ -147,7 +153,7 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 			case tokenStdin:
 				validToken, err = readToken(os.Stdin)
 				if err != nil {
-					telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-reading-token-from-stdin"))
+					return telemetryx.Reason(err, "error-reading-token-from-stdin")
 				}
 			case !cmd.Flags().Changed("token-stdin") && isStdinOpen():
 				// Deprecated: reading a piped token without --token-stdin.
@@ -158,60 +164,57 @@ func NewOpenAPIScanCmd() (scanCmd *cobra.Command) {
 				}
 			}
 
-			client, err := internalCmd.NewHTTPClientFromCmd(cmd)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-creating-http-client"))
-			}
-			credentials, err := internalCmd.ApplyAuthFlags(cmd, client)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-auth-flags"))
-			}
-			flagHeaders, cookies, err := cobracurl.BuildRequestHeaders(cmd)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-building-request-headers"))
-			}
-			headers, err := settings.TargetHeaders(ctx, flagHeaders)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-configuration"))
-			}
-			client = client.WithHeader(headers).WithCookies(cookies)
-
-			identityValues, err := identitySchemeValues(ctx, settings.Config, doc, client)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-identity"))
-			}
-			values := make(map[string]interface{}, len(identityValues)+len(securitySchemesValueArg))
-			for key, value := range identityValues {
-				if key == config.AllSchemes {
-					if validToken == nil {
-						validToken = &value
-					}
-					continue
+			return internalCmd.RunScan(cmd, options, func(ctx context.Context, client *request.Client) ([]*scan.Scan, error) {
+				credentials, err := internalCmd.ApplyAuthFlags(cmd, client)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-auth-flags")
 				}
-				values[key] = &value
-			}
-			for key, value := range securitySchemesValueArg {
-				values[key] = &value
-			}
-			securitySchemesValues := openapi.NewSecuritySchemeValues(values).WithDefault(validToken).WithCredentials(credentials)
+				flagHeaders, cookies, err := cobracurl.BuildRequestHeaders(cmd)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "error-building-request-headers")
+				}
+				headers, err := options.TargetHeaders(ctx, flagHeaders)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-configuration")
+				}
+				client = client.WithHeader(headers).WithCookies(cookies)
 
-			internalCmd.ApplyJWTFlags(cmd)
+				identityValues, err := identitySchemeValues(ctx, options.Config, doc, client)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-identity")
+				}
+				values := make(map[string]interface{}, len(identityValues)+len(securitySchemesValueArg))
+				for key, value := range identityValues {
+					if key == config.AllSchemes {
+						if validToken == nil {
+							validToken = &value
+						}
+						continue
+					}
+					values[key] = &value
+				}
+				for key, value := range securitySchemesValueArg {
+					values[key] = &value
+				}
+				securitySchemesValues := openapi.NewSecuritySchemeValues(values).WithDefault(validToken).WithCredentials(credentials)
 
-			options := settings.ScanOptions()
-			if err := applyIdentities(ctx, settings.Config, doc, client, options); err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-identity"))
-			}
-			internalCmd.ApplyIdentityFlags(cmd, securitySchemeNames(doc), options)
+				scanOptions := options.ScanOptions()
+				if err := applyIdentities(ctx, options.Config, doc, client, scanOptions); err != nil {
+					return nil, telemetryx.Reason(err, "invalid-identity")
+				}
+				internalCmd.ApplyIdentityFlags(cmd, securitySchemeNames(doc), scanOptions)
 
-			s, err := scenario.NewOpenAPIScan(ctx, harnessx.New(), doc, securitySchemesValues, client, options)
-			if err != nil {
-				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scenario"))
-			}
-			executeScan(cmd, s, client, settings)
-		},
+				s, err := scenario.NewOpenAPIScan(ctx, harnessx.New(), doc, securitySchemesValues, client, scanOptions)
+				if err != nil {
+					return nil, telemetryx.Reason(err, "invalid-scenario")
+				}
+				return []*scan.Scan{s}, nil
+			})
+		}),
 	}
 
-	internalCmd.AddCommonArgs(scanCmd)
+	internalCmd.RegisterClientFlags(scanCmd)
+	options = internalCmd.RegisterFlags(scanCmd)
 	internalCmd.AddCallbackFlags(scanCmd)
 	internalCmd.AddIdentityFlags(scanCmd)
 	internalCmd.AddIntrusiveFlags(scanCmd)

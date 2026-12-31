@@ -7,6 +7,7 @@ import (
 	"github.com/cerberauth/harnessx/embed"
 	"github.com/cerberauth/jwtop/jwt/crack"
 	jwtopcheckbase "github.com/cerberauth/jwtop/jwt/crack/checkbase"
+	"github.com/cerberauth/vulnapi/scan"
 )
 
 // packIDs are the jwtop checks vulnapi runs; their dependencies come along.
@@ -43,8 +44,8 @@ var checks = func() []harnessx.Check {
 		Scope:     harnessx.ScopePerResource,
 		ContextID: ProbeCtxCheckID,
 		Skip:      SkipUnlessJWT(),
-		Context: func(_ context.Context, _ harnessx.Target, resource *harnessx.Resource) (any, error) {
-			return buildProbeCtx(*resource)
+		Context: func(_ context.Context, target harnessx.Target, resource *harnessx.Resource) (any, error) {
+			return buildProbeCtx(*resource, scan.GetTargetOptions(target).JWT)
 		},
 	})
 }()

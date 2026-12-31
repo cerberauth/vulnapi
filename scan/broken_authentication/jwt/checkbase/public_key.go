@@ -13,12 +13,6 @@ import (
 	jwtlib "github.com/golang-jwt/jwt/v5"
 )
 
-var knownPublicKeyPEM []byte
-
-func SetPublicKeyPEM(publicKeyPEM []byte) {
-	knownPublicKeyPEM = publicKeyPEM
-}
-
 var jwksCache sync.Map
 
 var defaultFetchJWKS = jwtop.FetchJWKS
@@ -49,9 +43,9 @@ func keyfuncFor(jwksURL string) jwtlib.Keyfunc {
 	return keyfunc
 }
 
-func resolvePublicKeyPEM(operationURL *url.URL, securityScheme *auth.SecurityScheme, token string) []byte {
-	if len(knownPublicKeyPEM) > 0 {
-		return knownPublicKeyPEM
+func resolvePublicKeyPEM(operationURL *url.URL, securityScheme *auth.SecurityScheme, token string, known []byte) []byte {
+	if len(known) > 0 {
+		return known
 	}
 	te, err := editor.NewTokenEditor(token)
 	if err != nil {

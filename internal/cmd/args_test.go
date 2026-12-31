@@ -3,113 +3,58 @@ package cmd_test
 import (
 	"testing"
 
+	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/vulnapi/internal/cmd"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func TestAddCommonArgs(t *testing.T) {
-	tests := []struct {
-		name     string
-		args     []string
-		expected struct {
-			includeScans      []string
-			excludeScans      []string
-			outputFormat      string
-			reportURL         string
-			noProgress        bool
-			severityThreshold float64
-		}
-	}{
-		{
-			name: "default values",
-			args: []string{},
-			expected: struct {
-				includeScans      []string
-				excludeScans      []string
-				outputFormat      string
-				reportURL         string
-				noProgress        bool
-				severityThreshold float64
-			}{
-				includeScans:      nil,
-				excludeScans:      nil,
-				outputFormat:      "terminal",
-				reportURL:         "",
-				noProgress:        false,
-				severityThreshold: 1,
-			},
-		},
-		{
-			name: "custom values",
-			args: []string{
-				"--proxy=http://proxy.example.com",
-				"--header=Authorization: Bearer token",
-				"--cookie=sessionid=12345",
-				"--scans=scan1",
-				"--scans=scan2",
-				"--format=json",
-				"--report-url=http://example.com/output",
-				"--no-progress",
-				"--severity-threshold=5",
-			},
-			expected: struct {
-				includeScans      []string
-				excludeScans      []string
-				outputFormat      string
-				reportURL         string
-				noProgress        bool
-				severityThreshold float64
-			}{
-				includeScans:      []string{"scan1", "scan2"},
-				excludeScans:      nil,
-				outputFormat:      "json",
-				reportURL:         "http://example.com/output",
-				noProgress:        true,
-				severityThreshold: 5,
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			cmd.ClearValues()
-			testCmd := &cobra.Command{}
-			cmd.AddCommonArgs(testCmd)
-			testCmd.SetArgs(tt.args)
-			testCmd.Execute()
-
-			format, _ := testCmd.Flags().GetString("format")
-			reportURL, _ := testCmd.Flags().GetString("report-url")
-
-			assert.Equal(t, tt.expected.includeScans, cmd.GetIncludeScans())
-			assert.Equal(t, tt.expected.excludeScans, cmd.GetExcludeScans())
-			assert.Equal(t, tt.expected.outputFormat, format)
-			assert.Equal(t, tt.expected.reportURL, reportURL)
-			assert.Equal(t, tt.expected.noProgress, cmd.GetNoProgress())
-			assert.Equal(t, tt.expected.severityThreshold, cmd.GetSeverityThreshold())
-		})
-	}
+func newOptionsCmd(t *testing.T, args ...string) (*cobra.Command, *cmd.Options) {
+	t.Helper()
+	c := &cobra.Command{Use: "test", Run: func(*cobra.Command, []string) {}}
+	cmd.RegisterClientFlags(c)
+	options := cmd.RegisterFlags(c)
+	require.NoError(t, c.ParseFlags(args))
+	return c, options
 }
 
-func TestAllowUnsafeMethodsFlag(t *testing.T) {
-	c := &cobra.Command{}
-	var allow bool
-	cmd.RegisterAllowUnsafeMethodsFlag(c, &allow)
+func TestRegisterFlagsDefaults(t *testing.T) {
+	c, options := newOptionsCmd(t)
+	require.NoError(t, options.Validate(c))
 
-	flag := c.Flags().Lookup("allow-unsafe-methods")
-	if assert.NotNil(t, flag) {
-		assert.Equal(t, "false", flag.DefValue)
-	}
-	assert.NoError(t, c.Flags().Parse([]string{"--allow-unsafe-methods"}))
-	assert.True(t, allow)
+	format, _ := c.Flags().GetString("format")
+	assert.Equal(t, "terminal", format)
+	assert.Empty(t, options.IncludeScans)
+	assert.Empty(t, options.ExcludeScans)
+	assert.False(t, options.NoProgress)
+	assert.False(t, options.AllowUnsafeMethods)
+	assert.Equal(t, float64(1), options.SeverityThreshold)
+	assert.Equal(t, harnessx.ShortCircuitOff, options.ShortCircuit)
 }
 
-func TestGetAllowUnsafeMethodsDefaultsToFalse(t *testing.T) {
-	c := &cobra.Command{}
-	cmd.AddCommonArgs(c)
+func TestRegisterFlagsDoesNotShareValues(t *testing.T) {
+	first, firstOptions := newOptionsCmd(t, "--scans=scan1", "--scans=", "--scans=scan2", "--no-progress", "--severity-threshold=5", "--allow-unsafe-methods", "--jwt-secret=secret")
+	second, secondOptions := newOptionsCmd(t, "--exclude-scans=scan3")
+	require.NoError(t, firstOptions.Validate(first))
+	require.NoError(t, secondOptions.Validate(second))
 
-	assert.False(t, cmd.GetAllowUnsafeMethods())
-	assert.NoError(t, c.Flags().Parse([]string{"--allow-unsafe-methods"}))
-	assert.True(t, cmd.GetAllowUnsafeMethods())
+	assert.Equal(t, []string{"scan1", "scan2"}, firstOptions.IncludeScans)
+	assert.True(t, firstOptions.NoProgress)
+	assert.True(t, firstOptions.AllowUnsafeMethods)
+	assert.Equal(t, float64(5), firstOptions.SeverityThreshold)
+	assert.Equal(t, "secret", firstOptions.ScanOptions().JWT.HMACSecret)
+
+	assert.Empty(t, secondOptions.IncludeScans)
+	assert.Equal(t, []string{"scan3"}, secondOptions.ExcludeScans)
+	assert.False(t, secondOptions.NoProgress)
+	assert.False(t, secondOptions.AllowUnsafeMethods)
+	assert.Equal(t, float64(1), secondOptions.SeverityThreshold)
+	assert.Empty(t, secondOptions.ScanOptions().JWT.HMACSecret)
+}
+
+func TestValidateRejectsUnknownShortCircuit(t *testing.T) {
+	c, options := newOptionsCmd(t, "--short-circuit=maybe")
+
+	assert.ErrorContains(t, options.Validate(c), "--short-circuit")
 }

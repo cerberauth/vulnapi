@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"time"
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/harnessx/probe"
@@ -16,6 +15,7 @@ import (
 	"github.com/cerberauth/jwtop/jwt/exploit"
 	"github.com/cerberauth/jwtop/jwt/fuzz"
 	"github.com/cerberauth/vulnapi/internal/auth"
+	"github.com/cerberauth/vulnapi/scan"
 )
 
 // ProbeCtxCheckID is the internal check building the *checkbase.ProbeCtx of
@@ -35,26 +35,8 @@ var KidSQLTableCandidates = []string{
 	"users",
 }
 
-type Options struct {
-	HMACSecret         string
-	OtherAudienceToken string
-	OtherIssuerToken   string
-	MaxTokenLifetime   time.Duration
-}
-
-var options Options
-
-func SetOptions(o Options) {
-	options = o
-}
-
-// SetKnownHMACSecret records a known JWT HMAC secret. buildProbeCtx seeds it
-// as ProbeCtx.CrackedHMACSecret so checks that need a genuinely valid
-// signature to reach a handler that verifies it (e.g. fuzz) can re-sign
-// mutated tokens even when the weak_secret check can't crack the secret.
-func SetKnownHMACSecret(secret string) {
-	options.HMACSecret = secret
-}
+// Options is what the checks are told about the token under test.
+type Options = scan.JWTOptions
 
 func tokenLocation(securityScheme *auth.SecurityScheme) checkbase.TokenLocation {
 	if securityScheme.GetType() != auth.ApiKey || securityScheme.GetIn() == nil {
@@ -75,7 +57,7 @@ func tokenLocation(securityScheme *auth.SecurityScheme) checkbase.TokenLocation 
 // jwtop check (see Adapt) reads and mutates as it runs — the same scratch
 // state jwtop's own single-target ProbeAll builds before running its
 // checks.
-func buildProbeCtx(resource harnessx.Resource) (*checkbase.ProbeCtx, error) {
+func buildProbeCtx(resource harnessx.Resource, options Options) (*checkbase.ProbeCtx, error) {
 	op, ok := Operation(resource)
 	if !ok {
 		return nil, errors.New("jwt: resource missing *operation.Operation")
@@ -101,7 +83,7 @@ func buildProbeCtx(resource harnessx.Resource) (*checkbase.ProbeCtx, error) {
 		FuzzMaxStringLen: fuzz.DefaultMaxStringLen,
 
 		CrackedHMACSecret:  options.HMACSecret,
-		PublicKeyPEM:       resolvePublicKeyPEM(&op.URL, securityScheme, tokenString),
+		PublicKeyPEM:       resolvePublicKeyPEM(&op.URL, securityScheme, tokenString, options.PublicKeyPEM),
 		OtherAudienceToken: options.OtherAudienceToken,
 		OtherIssuerToken:   options.OtherIssuerToken,
 		MaxTokenLifetime:   options.MaxTokenLifetime,

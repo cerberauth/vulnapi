@@ -12,6 +12,7 @@ import (
 
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/internal/cmd"
+	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -44,11 +45,12 @@ suppressions:
     expires: 2999-01-01
 `)
 	require.NoError(t, os.Mkdir(filepath.Join(dir, "reports"), 0o700))
-	c := newReportCmd(t, "--quiet")
+	c := &cobra.Command{Use: "test"}
+	cmd.RegisterClientFlags(c)
+	settings := cmd.RegisterFlags(c)
 	cmd.AddConfigFlags(c.Flags())
-	require.NoError(t, c.ParseFlags([]string{"--config", path}))
-	settings, err := cmd.ResolveScanSettings(c)
-	require.NoError(t, err)
+	require.NoError(t, c.ParseFlags([]string{"--quiet", "--config", path}))
+	require.NoError(t, settings.Resolve(c))
 
 	r := newReport(t)
 	require.NoError(t, cmd.WriteReport(context.Background(), c, r, settings))
