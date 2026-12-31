@@ -49,7 +49,7 @@ func TestNewOpenAPIScanWithHttpBearer(t *testing.T) {
 	assert.Equal(t, 1, len(s.Operations))
 	assert.Equal(t, baseUrl.String(), s.Operations[0].URL.String())
 	assert.Equal(t, http.MethodGet, s.Operations[0].Method)
-	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("bearer_auth", &token)}, s.Operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("bearer_auth", &token)}, s.Operations[0].Schemes)
 }
 
 func TestNewOpenAPIScanWithJWTHttpBearer(t *testing.T) {
@@ -66,7 +66,7 @@ func TestNewOpenAPIScanWithJWTHttpBearer(t *testing.T) {
 	assert.Equal(t, 1, len(s.Operations))
 	assert.Equal(t, baseUrl.String(), s.Operations[0].URL.String())
 	assert.Equal(t, http.MethodGet, s.Operations[0].Method)
-	assert.Equal(t, []*auth.SecurityScheme{expectedSecurityScheme}, s.Operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{expectedSecurityScheme}, s.Operations[0].Schemes)
 }
 
 func TestNewOpenAPIScanWithMultipleOperations(t *testing.T) {
@@ -84,7 +84,7 @@ func TestNewOpenAPIScanWithMultipleOperations(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 2, len(s.Operations))
 	for _, s := range s.Operations {
-		assert.Equal(t, s.SecuritySchemes, securitySchemes)
+		assert.Equal(t, s.Schemes, securitySchemes)
 	}
 }
 
@@ -103,7 +103,7 @@ func TestNewOpenAPIScanWithoutParamsExample(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 2, len(s.Operations))
 	for _, s := range s.Operations {
-		assert.Equal(t, s.SecuritySchemes, securitySchemes)
+		assert.Equal(t, s.Schemes, securitySchemes)
 	}
 }
 

@@ -46,7 +46,7 @@ func skipped(reason string) (harnessx.Result, error) {
 }
 
 func run(ctx context.Context, target scan.TargetOptions, op *operation.Operation, kind Kind) (harnessx.Result, error) {
-	scheme := op.GetSecurityScheme()
+	scheme := op.PrimarySecurityScheme()
 	switch {
 	case len(target.Identities) == 0:
 		return skipped("no second identity configured")

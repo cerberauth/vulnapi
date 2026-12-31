@@ -26,7 +26,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 	}
 
 	var baseline *finding.Response
-	if op.GetSecurityScheme().HasValidValue() {
+	if op.PrimarySecurityScheme().HasValidValue() {
 		if baselineAttempt, err := finding.FetchWithoutRedirect(ctx, op, nil); err == nil {
 			baseline = baselineAttempt.Response
 		}
@@ -49,7 +49,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 		if !ok {
 			return "resource is missing operation data"
 		}
-		if op.GetSecurityScheme().GetType() == auth.None {
+		if op.PrimarySecurityScheme().GetType() == auth.None {
 			return "operation has no authentication to bypass"
 		}
 		if op.AcceptsUnauthenticated() {

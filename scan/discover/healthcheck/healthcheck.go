@@ -28,7 +28,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	if !ok {
 		return harnessx.Result{Err: errors.New("healthcheck: resource missing *operation.Operation")}, nil
 	}
-	securityScheme := op.GetSecurityScheme()
+	securityScheme := op.PrimarySecurityScheme()
 
 	f, err := discover.ScanSecList(ctx, "HealthCheck", healthcheckSeclist, op, securityScheme)
 	if err != nil {

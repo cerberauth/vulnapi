@@ -50,6 +50,6 @@ func requestFactory(op *operation.Operation) scanctx.RequestFactory {
 			probe.Header.Del("Authorization")
 			return probe.NewHTTPRequest(ctx)
 		}
-		return probe.NewHTTPRequest(ctx, auth.RequestMutators(op.GetSecurityScheme())...)
+		return probe.NewHTTPRequest(ctx, auth.RequestMutators(op.PrimarySecurityScheme())...)
 	}
 }

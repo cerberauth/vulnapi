@@ -23,7 +23,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 	if !ok {
 		return harnessx.Result{Err: errors.New("http_trace: resource missing *operation.Operation")}, nil
 	}
-	securityScheme := op.GetSecurityScheme()
+	securityScheme := op.PrimarySecurityScheme()
 
 	newOperation, err := op.Clone()
 	if err != nil {

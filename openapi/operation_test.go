@@ -87,7 +87,7 @@ func TestOperations_AndSecurityRequirementSendsCompanionCredentials(t *testing.T
 	require.NoError(t, err)
 	// "api_key" sorts first, so it is the scheme under test and the bearer
 	// token is sent along with every request
-	assert.Equal(t, []*auth.SecurityScheme{securitySchemes["api_key"]}, operations[0].SecuritySchemes)
+	assert.Equal(t, []*auth.SecurityScheme{securitySchemes["api_key"]}, operations[0].Schemes)
 }
 
 func TestOperations_RequestBodies(t *testing.T) {
@@ -174,9 +174,9 @@ func TestOperations_OptionalSecurityRequirementAcceptsUnauthenticated(t *testing
 	operations, err := openapiContract.Operations(t.Context(), nil, securitySchemes)
 
 	require.NoError(t, err)
-	require.Len(t, operations[0].SecuritySchemes, 2)
-	assert.Equal(t, securitySchemes["bearer_auth"], operations[0].GetSecurityScheme())
-	assert.Equal(t, auth.None, operations[0].SecuritySchemes[1].GetType())
+	require.Len(t, operations[0].Schemes, 2)
+	assert.Equal(t, securitySchemes["bearer_auth"], operations[0].PrimarySecurityScheme())
+	assert.Equal(t, auth.None, operations[0].Schemes[1].GetType())
 	assert.True(t, operations[0].AcceptsUnauthenticated())
 }
 

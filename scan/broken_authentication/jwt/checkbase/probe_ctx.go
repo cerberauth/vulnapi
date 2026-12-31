@@ -80,7 +80,7 @@ func buildProbeCtx(resource harnessx.Resource) (*checkbase.ProbeCtx, error) {
 	if !ok {
 		return nil, errors.New("jwt: resource missing *operation.Operation")
 	}
-	securityScheme := op.GetSecurityScheme()
+	securityScheme := op.PrimarySecurityScheme()
 
 	tokenString := securityScheme.GetToken()
 	if !securityScheme.HasValidValue() {
@@ -93,7 +93,7 @@ func buildProbeCtx(resource harnessx.Resource) (*checkbase.ProbeCtx, error) {
 
 	return &checkbase.ProbeCtx{
 		TokenString:      tokenString,
-		Probe:            probe.New(probe.WithTransport(op.Transport), probe.WithTimeout(op.Timeout), probe.WithUserAgent(op.UserAgent()), probe.WithNoRedirects()),
+		Probe:            probe.New(probe.WithTransport(op.Transport()), probe.WithTimeout(op.Timeout()), probe.WithUserAgent(op.UserAgent()), probe.WithNoRedirects()),
 		Candidates:       exploit.WeakSecrets(),
 		TokenLocation:    tokenLocation(securityScheme),
 		KidSQLTables:     KidSQLTableCandidates,

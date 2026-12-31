@@ -63,7 +63,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 	if !ok {
 		return harnessx.Result{Err: errors.New("http_method_override: resource missing *operation.Operation")}, nil
 	}
-	securityScheme := op.GetSecurityScheme()
+	securityScheme := op.PrimarySecurityScheme()
 
 	newOperation, err := op.Clone()
 	if err != nil {

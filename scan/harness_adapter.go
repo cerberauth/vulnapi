@@ -265,7 +265,7 @@ func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op
 		rf.URL = op.URL.String()
 		extra["operation_id"] = op.GetID()
 		extra["operation_method"] = op.Method
-		if ss := op.GetSecurityScheme(); ss != nil {
+		if ss := op.PrimarySecurityScheme(); ss != nil {
 			extra["security_scheme_type"] = string(ss.GetType())
 			extra["security_scheme_scheme"] = string(ss.GetScheme())
 			extra["security_scheme_name"] = ss.GetName()
@@ -291,7 +291,7 @@ func toFinding(check harnessx.Check, hf harnessx.Finding, f *finding.Finding, op
 // are redacted from evidence along with the standard credential headers.
 func apiKeyHeaderNames(op *operation.Operation) []string {
 	var names []string
-	for _, ss := range op.GetSecuritySchemes() {
+	for _, ss := range op.SecuritySchemes() {
 		if ss.GetType() == auth.ApiKey && ss.GetIn() != nil && *ss.GetIn() == auth.InHeader {
 			names = append(names, ss.GetName())
 		}

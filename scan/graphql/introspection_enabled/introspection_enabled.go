@@ -50,7 +50,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	if !ok {
 		return harnessx.Result{Err: errors.New("introspection_enabled: resource missing *operation.Operation")}, nil
 	}
-	securityScheme := op.GetSecurityScheme()
+	securityScheme := op.PrimarySecurityScheme()
 	securitySchemes := []*auth.SecurityScheme{securityScheme}
 
 	newRequest, err := newPostGraphqlIntrospectionRequest(ctx, op.URL)
@@ -62,7 +62,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 		return harnessx.Result{}, err
 	}
 
-	newOperation.Client = op.Client
+	newOperation.WithClientOf(op)
 	newOperation.SetSecuritySchemes(securitySchemes)
 	attempt, err := finding.Fetch(ctx, newOperation, securityScheme)
 	if err != nil {
@@ -82,7 +82,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 		return harnessx.Result{}, err
 	}
 
-	newOperation.Client = op.Client
+	newOperation.WithClientOf(op)
 	newOperation.SetSecuritySchemes(securitySchemes)
 	attempt, err = finding.Fetch(ctx, newOperation, securityScheme)
 	if err != nil {
