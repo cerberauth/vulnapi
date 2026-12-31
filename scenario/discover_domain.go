@@ -2,6 +2,7 @@ package scenario
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"net"
 	"net/http"
@@ -20,7 +21,33 @@ import (
 
 var commonHostnames = []string{"www", "api", "graphql", "graph", "app", "auth", "login", "oauth", "admin", "dashboard", "dev", "staging", "test", "stage", "prod", "production", "uat", "qa", "sandbox", "old", "demo", "blog", "forum", "community", "calendar", "contacts", "chat", "support", "help", "docs"}
 
-func searchByCommonHostnames(domain string) []string {
+type lookupFunc func(host string) ([]net.IP, error)
+
+// wildcardAddresses returns the addresses a name which cannot exist resolves
+// to, empty unless the domain has a wildcard record. It asks twice, as such a
+// record may answer with different addresses of a pool.
+func wildcardAddresses(domain string, lookup lookupFunc) map[string]bool {
+	addresses := map[string]bool{}
+	for range 2 {
+		ips, err := lookup("vulnapi-" + strings.ToLower(rand.Text()) + "." + domain)
+		if err != nil {
+			continue
+		}
+		for _, ip := range ips {
+			addresses[ip.String()] = true
+		}
+	}
+	return addresses
+}
+
+// isWildcardAnswer reports whether ips are only the ones of the wildcard
+// record, so that the name does not tell of a host of its own.
+func isWildcardAnswer(ips []net.IP, wildcard map[string]bool) bool {
+	return len(wildcard) > 0 && !slices.ContainsFunc(ips, func(ip net.IP) bool { return !wildcard[ip.String()] })
+}
+
+func searchByCommonHostnames(domain string, lookup lookupFunc) []string {
+	wildcard := wildcardAddresses(domain, lookup)
 	subdomains := []string{}
 	var mu sync.Mutex
 	var wg sync.WaitGroup
@@ -30,8 +57,8 @@ func searchByCommonHostnames(domain string) []string {
 		go func(hostname string) {
 			defer wg.Done()
 			subdomain := hostname + "." + domain
-			_, err := net.LookupIP(subdomain)
-			if err != nil {
+			ips, err := lookup(subdomain)
+			if err != nil || isWildcardAnswer(ips, wildcard) {
 				return
 			}
 
@@ -109,7 +136,7 @@ func filterFQDNs(fqdns []string, rootDomain string) []string {
 func getAllFQDNs(domain string) []string {
 	fqdns := []string{domain}
 
-	subdomains := searchByCommonHostnames(domain)
+	subdomains := searchByCommonHostnames(domain, net.LookupIP)
 	slices.Sort(subdomains)
 	fqdns = append(fqdns, subdomains...)
 

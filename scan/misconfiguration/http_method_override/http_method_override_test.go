@@ -108,7 +108,7 @@ func TestHTTPMethodOverrideScanHandler_Passed(t *testing.T) {
 	result, err := runHTTPMethodOverrideCheck(op)
 
 	require.NoError(t, err)
-	assert.Equal(t, 12, httpmock.GetTotalCallCount())
+	assert.Equal(t, 10, httpmock.GetTotalCallCount())
 	_, ok := harnessx.DataAs[*finding.Finding](result)
 	assert.False(t, ok)
 }
@@ -160,7 +160,7 @@ func TestHTTPMethodOverrideScanHandler_Failed_With_Query_Parameter(t *testing.T)
 	result, err := runHTTPMethodOverrideCheck(op)
 
 	require.NoError(t, err)
-	assert.Equal(t, 9, httpmock.GetTotalCallCount())
+	assert.Equal(t, 7, httpmock.GetTotalCallCount())
 	f, ok := harnessx.DataAs[*finding.Finding](result)
 	require.True(t, ok)
 	winningOp, ok := f.Data.(*operation.Operation)
@@ -243,4 +243,31 @@ func TestHTTPMethodOverrideScanHandler_Failed_When_Wire_Method_Answers_Different
 	assert.Equal(t, 4, httpmock.GetTotalCallCount())
 	_, ok := harnessx.DataAs[*finding.Finding](result)
 	assert.True(t, ok)
+}
+
+func TestHTTPMethodOverrideIgnoresAnotherKindOfAnswer(t *testing.T) {
+	client := request.NewClient(request.NewClientOptions{})
+	httpmock.ActivateNonDefault(client.Client)
+	defer httpmock.DeactivateAndReset()
+
+	op := operation.MustNewOperation(http.MethodGet, "http://localhost:8080/", nil, client)
+	op.SetSecuritySchemes([]*auth.SecurityScheme{auth.MustNewNoAuthSecurityScheme()})
+	answer := func(contentType string, status int) httpmock.Responder {
+		return httpmock.NewStringResponder(status, "body").HeaderSet(http.Header{"Content-Type": {contentType}})
+	}
+	httpmock.RegisterResponder(http.MethodGet, op.URL.String(), answer("application/json", http.StatusOK))
+	httpmock.RegisterResponder(http.MethodHead, op.URL.String(), answer("application/json", http.StatusOK))
+	httpmock.RegisterResponder(http.MethodOptions, op.URL.String(), func(req *http.Request) (*http.Response, error) {
+		if req.Header.Get("X-HTTP-Method-Override") != "" {
+			return answer("text/html", http.StatusOK)(req)
+		}
+		return answer("text/html", http.StatusMethodNotAllowed)(req)
+	})
+	httpmock.RegisterNoResponder(answer("text/html", http.StatusMethodNotAllowed))
+
+	result, err := runHTTPMethodOverrideCheck(op)
+
+	require.NoError(t, err)
+	_, ok := harnessx.DataAs[*finding.Finding](result)
+	assert.False(t, ok)
 }

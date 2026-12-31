@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"errors"
+	"mime"
 	"net/http"
 	"slices"
 
@@ -43,11 +44,10 @@ func wireMethods(target harnessx.Target) []string {
 	return safeHTTPMethods
 }
 
+// header names are canonicalised, so spellings differing by case only are one
 var methodOverrideHeaders = []string{
 	"X-HTTP-Method-Override",
-	"X-Http-Method-Override",
 	"X-HTTP-Method",
-	"X-Http-Method",
 	"X-Method-Override",
 }
 
@@ -56,6 +56,22 @@ var methodOverrideQueryParams = []string{
 	"method",
 	"httpMethod",
 	"_httpMethod",
+}
+
+// sameAnswer reports whether an overridden request got the answer of the
+// operation: a matching status alone is not enough when the body is of another
+// kind, such as an error page.
+func sameAnswer(overridden, operation *finding.Response) bool {
+	return overridden.GetStatusCode() == operation.GetStatusCode() &&
+		mediaType(overridden) == mediaType(operation)
+}
+
+func mediaType(response *finding.Response) string {
+	mt, _, err := mime.ParseMediaType(response.GetHeader().Get("Content-Type"))
+	if err != nil {
+		return ""
+	}
+	return mt
 }
 
 var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target harnessx.Target, resource harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
@@ -129,7 +145,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 			return harnessx.Result{}, err
 		}
 
-		if attempt.Response.GetStatusCode() == initialAttempt.Response.GetStatusCode() {
+		if sameAnswer(attempt.Response, initialAttempt.Response) {
 			overrideAccepted = true
 			winningOperation = newOperation
 			break
@@ -152,7 +168,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 				return harnessx.Result{}, err
 			}
 
-			if attempt.Response.GetStatusCode() == initialAttempt.Response.GetStatusCode() {
+			if sameAnswer(attempt.Response, initialAttempt.Response) {
 				overrideAccepted = true
 				winningOperation = newOperation
 				break
