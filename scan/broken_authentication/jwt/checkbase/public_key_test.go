@@ -13,7 +13,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/cerberauth/vulnapi/internal/auth"
+	"github.com/cerberauth/vulnapi/auth"
 	jwtlib "github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

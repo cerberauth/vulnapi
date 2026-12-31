@@ -8,9 +8,10 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/scan"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
 )
 
@@ -61,3 +62,6 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 		Attempt:   attempt,
 	}}, nil
 })
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

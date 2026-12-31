@@ -12,6 +12,5 @@ var Def = kidpathtraversal.Def
 
 var Check = checkbase.Check(kidpathtraversal.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "jwt.kid_injection", "kid_path_traversal", "kidinjection (path)")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "jwt.kid_injection", "kid_path_traversal", "kidinjection (path)")}

@@ -12,6 +12,5 @@ var Def = blanksecret.Def
 
 var Check = checkbase.Check(blanksecret.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "blank_secret", "blanksecret")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "blank_secret", "blanksecret")}

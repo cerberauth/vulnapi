@@ -14,6 +14,8 @@ import (
 
 	"github.com/cerberauth/cobracurl"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
+	"github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/vulnapi/scan/checks"
 	"github.com/cerberauth/vulnapi/server"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/spf13/cobra"
@@ -40,7 +42,9 @@ func credentials(flags []string) (map[string]string, error) {
 	return values, nil
 }
 
-func NewServeCmd() (serveCmd *cobra.Command) {
+// NewServeCmd returns the command, running the checks of vulnapi and of
+// extensions.
+func NewServeCmd(extensions ...scan.Registration) (serveCmd *cobra.Command) {
 	var (
 		listen          string
 		allowedTargets  []string
@@ -66,6 +70,7 @@ func NewServeCmd() (serveCmd *cobra.Command) {
 		Args: cobra.NoArgs,
 		RunE: internalCmd.RunE(func(cmd *cobra.Command, args []string) error {
 			config := server.Config{
+				Registry:       checks.NewRegistry(extensions...),
 				AllowedTargets: allowedTargets,
 				Token:          os.Getenv(TokenEnv),
 				Workers:        workers,

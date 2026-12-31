@@ -21,6 +21,8 @@ import (
 // the file, which overrides the defaults.
 type Options struct {
 	Config *config.Config
+	// Registry holds the checks scans choose from.
+	Registry *scan.Registry
 
 	ToolVersion             string
 	IncludeScans            []string

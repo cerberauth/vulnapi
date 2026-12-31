@@ -8,13 +8,10 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/reportx/score"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 const jwtBaselineCheckID harnessx.CheckID = "jwt.baseline"
-
-// preparationChecks only build data and send no request.
-var preparationChecks = []harnessx.CheckID{OperationsLoaderCheckID, "jwt.probe_ctx", "proxy.cors.context"}
 
 // Plan is what a scan would do.
 type Plan struct {
@@ -57,10 +54,10 @@ func (r *planReporter) OnCheckComplete(result harnessx.Result) {
 
 // withoutProbes returns check deciding whether it applies as usual, but doing
 // nothing when it does.
-func withoutProbes(check harnessx.Check) harnessx.Check {
+func (s *Scan) withoutProbes(check harnessx.Check) harnessx.Check {
 	// the baseline reads the token, which other checks need to know about, and
 	// sends nothing in a dry run
-	if check.ID == jwtBaselineCheckID || slices.Contains(preparationChecks, check.ID) {
+	if check.ID == jwtBaselineCheckID || s.preparation[check.ID] {
 		return check
 	}
 	if check.RunResource != nil {
@@ -85,7 +82,7 @@ func (s *Scan) Plan(ctx context.Context) (*Plan, error) {
 
 	checks := s.filterChecks(append([]harnessx.Check{newOperationsLoaderCheck(s.Operations)}, s.harnessxChecks...))
 	for i := range checks {
-		checks[i] = withoutProbes(checks[i])
+		checks[i] = s.withoutProbes(checks[i])
 	}
 
 	reporter := &planReporter{}
@@ -113,7 +110,7 @@ func (s *Scan) Plan(ctx context.Context) (*Plan, error) {
 		check := definitions[result.CheckID]
 		if s.internal[result.CheckID] {
 			// plumbing fetching a response costs a request of its own
-			if !result.Skipped && !slices.Contains(preparationChecks, result.CheckID) {
+			if !result.Skipped && !s.preparation[result.CheckID] {
 				plan.EstimatedRequests += max(check.Cost.Requests, 1)
 			}
 			continue

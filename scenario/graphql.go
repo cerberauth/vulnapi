@@ -7,17 +7,11 @@ import (
 	"net/url"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
-	introspectionenabled "github.com/cerberauth/vulnapi/scan/graphql/introspection_enabled"
 )
-
-// GraphQLChecks returns the checks a GraphQL scan runs on top of CommonChecks.
-func GraphQLChecks() []harnessx.Check {
-	return []harnessx.Check{introspectionenabled.Check}
-}
 
 func NewGraphQLScan(ctx context.Context, engine *harnessx.Engine, u *url.URL, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
 	if u == nil {
@@ -55,9 +49,7 @@ func NewGraphQLScan(ctx context.Context, engine *harnessx.Engine, u *url.URL, cl
 		return nil, err
 	}
 
-	if opts == nil {
-		opts = &scan.ScanOptions{}
-	}
+	opts = opts.Clone()
 	if opts.Title == "" {
 		opts.Title = "GraphQL Scan"
 	}
@@ -68,10 +60,5 @@ func NewGraphQLScan(ctx context.Context, engine *harnessx.Engine, u *url.URL, cl
 		return nil, err
 	}
 
-	WithAllCommonScans(graphqlScan)
-	for _, check := range GraphQLChecks() {
-		graphqlScan.AddCheck(check)
-	}
-
-	return graphqlScan, nil
+	return AddChecks(graphqlScan, scan.KindGraphQL), nil
 }

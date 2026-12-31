@@ -7,8 +7,8 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan/internal/proxypack"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

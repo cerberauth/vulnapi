@@ -11,12 +11,9 @@ import (
 	"sync"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
-	discoverablegraphql "github.com/cerberauth/vulnapi/scan/discover/discoverable_graphql"
-	discoverableopenapi "github.com/cerberauth/vulnapi/scan/discover/discoverable_openapi"
-	"github.com/cerberauth/vulnapi/scan/discover/fingerprint"
 )
 
 var commonHostnames = []string{"www", "api", "graphql", "graph", "app", "auth", "login", "oauth", "admin", "dashboard", "dev", "staging", "test", "stage", "prod", "production", "uat", "qa", "sandbox", "old", "demo", "blog", "forum", "community", "calendar", "contacts", "chat", "support", "help", "docs"}
@@ -217,8 +214,5 @@ func newDomainScan(engine *harnessx.Engine, op *operation.Operation, opts *scan.
 	if err != nil {
 		return nil, err
 	}
-	domainScan.AddCheck(fingerprint.Check)
-	domainScan.AddCheck(discoverableopenapi.Check)
-	domainScan.AddCheck(discoverablegraphql.Check)
-	return domainScan, nil
+	return AddChecks(domainScan, scan.KindDomain), nil
 }

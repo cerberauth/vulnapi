@@ -7,10 +7,13 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/reportx"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
+	hstsmaxage "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_hsts_max_age_too_short"
 	hstsmissing "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_hsts_missing"
+	proxyheaders "github.com/cerberauth/vulnapi/scan/misconfiguration/proxy_headers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -60,4 +63,27 @@ func TestErrorsOfPlumbingChecksAreReported(t *testing.T) {
 	assert.Equal(t, "misconfiguration.http_headers_fetch", report.Errors[0].CheckID)
 	assert.Zero(t, report.Coverage.Errored)
 	assert.Zero(t, report.Coverage.Run)
+}
+
+func TestObservationsOfPlumbingChecksAreNotReported(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
+	}))
+	defer server.Close()
+	op := operation.MustNewOperation(http.MethodGet, server.URL, nil, nil)
+	s, err := scan.NewScan(harnessx.New(), operation.Operations{op}, nil)
+	require.NoError(t, err)
+	for _, check := range proxyheaders.Checks() {
+		s.AddCheck(check)
+	}
+	s.AddCheck(httpheadersfetch.Check).AddCheck(hstsmaxage.Check)
+
+	report, errs, err := s.Execute(t.Context(), nil)
+
+	require.NoError(t, err)
+	require.Empty(t, errs)
+	for _, f := range report.Findings {
+		assert.NotEqual(t, reportx.StatusActive, f.Status, f.ID)
+	}
+	assert.Equal(t, 1, report.Coverage.Run)
 }

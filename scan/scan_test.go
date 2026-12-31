@@ -10,9 +10,9 @@ import (
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/reportx/enrich"
 	"github.com/cerberauth/reportx/evidence"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/finding"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -260,20 +260,18 @@ func TestScanExecuteWithWrongMatchStringExcludeScans(t *testing.T) {
 }
 
 func TestScanExecuteWithLegacyAliasExcludeScans(t *testing.T) {
-	scan.RegisterLegacyCheckIDAlias("new-handler-id-exclude", "old-handler-id-exclude")
-
 	op := operation.MustNewOperation(http.MethodGet, "http://localhost:8080/", nil, nil)
 	operations := operation.Operations{op}
 	s, _ := scan.NewScan(harnessx.New(), operations, &scan.ScanOptions{
 		ExcludeScans: []string{"old-handler-id-exclude"},
 	})
-	s.AddCheck(harnessx.Check{
+	s.Add(scan.Registration{Check: harnessx.Check{
 		ID:    "new-handler-id-exclude",
 		Scope: harnessx.ScopePerResource,
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	})
+	}, Aliases: []string{"old-handler-id-exclude"}})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -283,20 +281,18 @@ func TestScanExecuteWithLegacyAliasExcludeScans(t *testing.T) {
 }
 
 func TestScanExecuteWithLegacyAliasIncludeScans(t *testing.T) {
-	scan.RegisterLegacyCheckIDAlias("new-handler-id-include", "old-handler-id-include")
-
 	op := operation.MustNewOperation(http.MethodGet, "http://localhost:8080/", nil, nil)
 	operations := operation.Operations{op}
 	s, _ := scan.NewScan(harnessx.New(), operations, &scan.ScanOptions{
 		IncludeScans: []string{"old-handler-id-include"},
 	})
-	s.AddCheck(harnessx.Check{
+	s.Add(scan.Registration{Check: harnessx.Check{
 		ID:    "new-handler-id-include",
 		Scope: harnessx.ScopePerResource,
 		RunResource: func(_ context.Context, _ harnessx.Target, _ harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 			return harnessx.Result{Data: &finding.Finding{Parameter: "test-finding"}}, nil
 		},
-	})
+	}, Aliases: []string{"old-handler-id-include"}})
 
 	report, errs, err := s.Execute(context.TODO(), nil)
 
@@ -619,7 +615,7 @@ func TestNewScan_OperationFilter(t *testing.T) {
 }
 
 func TestMatchesScanID(t *testing.T) {
-	assert.True(t, scan.MatchesScanID("misconfiguration.http_headers", "misconfiguration.http_headers_hsts_missing"))
-	assert.True(t, scan.MatchesScanID("misconfiguration.*", "misconfiguration.http_trace"))
-	assert.False(t, scan.MatchesScanID("http", "misconfiguration.http_trace"))
+	assert.True(t, scan.NewRegistry().Matches("misconfiguration.http_headers", "misconfiguration.http_headers_hsts_missing"))
+	assert.True(t, scan.NewRegistry().Matches("misconfiguration.*", "misconfiguration.http_trace"))
+	assert.False(t, scan.NewRegistry().Matches("http", "misconfiguration.http_trace"))
 }

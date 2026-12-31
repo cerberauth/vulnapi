@@ -15,7 +15,7 @@ import (
 	"github.com/cerberauth/harnessx/callback"
 	"github.com/cerberauth/harnessx/reporters"
 	"github.com/cerberauth/reportx"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/cerberauth/x/telemetryx/scanmetrics"
 	"github.com/getargvio/argvio-go"
@@ -23,6 +23,10 @@ import (
 )
 
 type ScanOptions struct {
+	// Registry holds the checks the scenarios choose from, the ones of vulnapi
+	// when nil.
+	Registry *Registry
+
 	IncludeScans []string
 	ExcludeScans []string
 
@@ -93,6 +97,15 @@ type ScanOptions struct {
 	ToolVersion string
 }
 
+// Clone returns a copy of o, or new options when o is nil.
+func (o *ScanOptions) Clone() *ScanOptions {
+	if o == nil {
+		return &ScanOptions{}
+	}
+	clone := *o
+	return &clone
+}
+
 type Scan struct {
 	*ScanOptions
 
@@ -109,6 +122,10 @@ type Scan struct {
 	// internal holds the plumbing checks: they only run for the checks
 	// depending on them and are not counted.
 	internal map[harnessx.CheckID]bool
+	// preparation holds the internal checks sending no request, and aliases
+	// the former IDs of the checks.
+	preparation map[harnessx.CheckID]bool
+	aliases     map[harnessx.CheckID][]string
 }
 
 const otelName = "github.com/cerberauth/vulnapi/scan"
@@ -121,9 +138,8 @@ func NewScan(engine *harnessx.Engine, operations operation.Operations, opts *Sca
 		return nil, fmt.Errorf("a scan must have at least one operation")
 	}
 
-	if opts == nil {
-		opts = &ScanOptions{}
-	}
+	// the scan completes its own copy, so that several can share opts
+	opts = opts.Clone()
 	if opts.Title == "" {
 		opts.Title = "Scan"
 	}
@@ -160,6 +176,8 @@ func NewScan(engine *harnessx.Engine, operations operation.Operations, opts *Sca
 		harnessxChecks: []harnessx.Check{},
 		checks:         map[harnessx.CheckID]harnessx.Check{},
 		internal:       map[harnessx.CheckID]bool{OperationsLoaderCheckID: true},
+		preparation:    map[harnessx.CheckID]bool{OperationsLoaderCheckID: true},
+		aliases:        map[harnessx.CheckID][]string{},
 	}, nil
 }
 
@@ -236,6 +254,19 @@ func (s *Scan) GetOperationsScans() []OperationScan {
 	return operationsScans
 }
 
+// Add registers the check of registration with the scan, with what its
+// registration declares. See AddCheck.
+func (s *Scan) Add(registration Registration) *Scan {
+	id := registration.Check.ID
+	if len(registration.Aliases) > 0 {
+		s.aliases[id] = slices.Clone(registration.Aliases)
+	}
+	if registration.Preparation {
+		s.preparation[id] = true
+	}
+	return s.AddCheck(registration.check())
+}
+
 // AddCheck registers check with the scan. A check reports the findings it
 // declares; one marked Internal only fetches data for others, so it is neither
 // selectable with --scans nor counted.
@@ -264,6 +295,9 @@ func (s *Scan) Checks() map[harnessx.CheckID]harnessx.Check {
 	return maps.Clone(s.checks)
 }
 
+// Execute runs the checks and reports what they found. scanCallback, when not
+// nil, is called after each run listed by GetOperationsScans, one call at a
+// time.
 func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *OperationScan)) (*reportx.Report, []error, error) {
 	if scanCallback == nil {
 		scanCallback = func(operationScan *OperationScan) {}
@@ -299,7 +333,7 @@ func (s *Scan) Execute(ctx context.Context, scanCallback func(operationScan *Ope
 	)
 	metricsReporter := scanmetrics.New(ctx, scanmetrics.Config{
 		Checks:        slices.Collect(maps.Values(s.checks)),
-		CountFindings: countFindings,
+		CountFindings: s.countFindings,
 	})
 
 	target := s.target()
@@ -360,7 +394,10 @@ func (s *Scan) recordCheckRuns(ctx context.Context, checks []harnessx.Check) {
 // countFindings counts a vulnapi check's finding for scanmetrics: checks
 // report one *finding.Finding, or embedded checks observations, per
 // vulnerable operation.
-func countFindings(result harnessx.Result) (int, bool) {
+func (s *Scan) countFindings(result harnessx.Result) (int, bool) {
+	if s.internal[result.CheckID] {
+		return 0, true
+	}
 	findings := resultFindings(result)
 	if len(findings) > 0 {
 		return len(findings), true
@@ -371,51 +408,17 @@ func countFindings(result harnessx.Result) (int, bool) {
 	return 0, false
 }
 
-// legacyCheckIDAliases maps a check's current ID to IDs it was previously
-// known under, so renamed/split checks keep matching users' existing
-// --include-scans/--exclude-scans values. Populated at init time by the
-// check packages that renamed their IDs (see RegisterLegacyCheckIDAlias).
-var legacyCheckIDAliases = map[string][]string{}
-
-// RegisterLegacyCheckIDAlias records that newID was previously known as one
-// or more oldIDs, so shouldAddScan keeps matching the old IDs after a check
-// is renamed or split. Intended to be called from a check package's init().
-func RegisterLegacyCheckIDAlias(newID string, oldIDs ...string) {
-	legacyCheckIDAliases[newID] = append(legacyCheckIDAliases[newID], oldIDs...)
-}
-
-func LegacyCheckIDAliases(id string) []string {
-	return slices.Clone(legacyCheckIDAliases[id])
-}
-
 func (s *Scan) shouldAddScan(scanID string) bool {
-	if len(s.ExcludeScans) > 0 && s.matchesExcludeScans(scanID) {
+	ids := s.idsOf(scanID)
+	if matchesAny(s.ExcludeScans, ids) {
 		return false
 	}
-	if len(s.IncludeScans) > 0 {
-		return s.matchesIncludeScans(scanID)
-	}
-	return true
+	return len(s.IncludeScans) == 0 || matchesAny(s.IncludeScans, ids)
 }
 
-func (s *Scan) matchesExcludeScans(scanID string) bool {
-	ids := append([]string{scanID}, legacyCheckIDAliases[scanID]...)
-	for _, id := range ids {
-		if contains(s.ExcludeScans, id) {
-			return true
-		}
-	}
-	return false
-}
-
-func (s *Scan) matchesIncludeScans(scanID string) bool {
-	ids := append([]string{scanID}, legacyCheckIDAliases[scanID]...)
-	for _, id := range ids {
-		if contains(s.IncludeScans, id) {
-			return true
-		}
-	}
-	return false
+// idsOf returns the ID of a check and the former ones it was added with.
+func (s *Scan) idsOf(id string) []string {
+	return append([]string{id}, s.aliases[harnessx.CheckID(id)]...)
 }
 
 // filterChecks translates --scans/--exclude-scans/MinSeverity into the
@@ -518,20 +521,11 @@ func matchScanPattern(pattern string, id string) bool {
 	return strings.HasPrefix(id, pattern+".") || strings.HasPrefix(id, pattern+"_")
 }
 
-// MatchesScanID reports whether pattern selects the check id, or one of
-// the legacy IDs it was known under.
-func MatchesScanID(pattern string, id string) bool {
-	ids := append([]string{id}, legacyCheckIDAliases[id]...)
-	return slices.ContainsFunc(ids, func(id string) bool { return matchScanPattern(pattern, id) })
-}
-
-func contains(patterns []string, id string) bool {
-	for _, pattern := range patterns {
-		if matchScanPattern(pattern, id) {
-			return true
-		}
-	}
-	return false
+// matchesAny reports whether one of patterns selects one of ids.
+func matchesAny(patterns []string, ids []string) bool {
+	return slices.ContainsFunc(patterns, func(pattern string) bool {
+		return slices.ContainsFunc(ids, func(id string) bool { return matchScanPattern(pattern, id) })
+	})
 }
 
 // checkIncludeScansMatch returns an error naming the --scans patterns that
@@ -541,8 +535,7 @@ func (s *Scan) checkIncludeScansMatch() error {
 	for _, pattern := range s.IncludeScans {
 		matched := false
 		for _, check := range s.harnessxChecks {
-			ids := append([]string{string(check.ID)}, legacyCheckIDAliases[string(check.ID)]...)
-			if slices.ContainsFunc(ids, func(id string) bool { return matchScanPattern(pattern, id) }) {
+			if matchesAny([]string{pattern}, s.idsOf(string(check.ID))) {
 				matched = true
 				break
 			}

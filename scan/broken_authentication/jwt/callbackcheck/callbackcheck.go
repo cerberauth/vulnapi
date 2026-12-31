@@ -18,7 +18,7 @@ import (
 	"github.com/cerberauth/harnessx/callback"
 	jwtpkg "github.com/cerberauth/jwtop/jwt"
 	jwtopcheckbase "github.com/cerberauth/jwtop/jwt/crack/checkbase"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
 	jwtlib "github.com/golang-jwt/jwt/v5"
@@ -52,7 +52,7 @@ func New(base harnessx.Check, injection Injection) harnessx.Check {
 		DependsOn:   []harnessx.CheckID{checkbase.ProbeCtxCheckID, jwtopcheckbase.CheckIDBaseline},
 	}
 
-	skipUnlessJWT := checkbase.SkipUnlessJWT()
+	skipUnlessJWT := scan.AuthJWT.Skip()
 	check.Skip = harnessx.SkipResourceWhen(func(ctx context.Context, target harnessx.Target, resource harnessx.Resource, store harnessx.ResultStore) string {
 		if reason := skipUnlessJWT.EvalResource(ctx, target, resource, store); reason != "" {
 			return reason

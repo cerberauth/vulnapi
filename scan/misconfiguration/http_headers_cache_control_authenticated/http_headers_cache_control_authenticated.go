@@ -10,10 +10,11 @@ import (
 	"github.com/cerberauth/cache-detective/cache/checks/cacheability"
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/scan"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
 )
 
@@ -70,3 +71,6 @@ func sharedCacheable(value string) bool {
 	cc := cacheability.ParseCacheControl(value)
 	return cc.Public || (!cc.NoStore && !cc.Private && !cc.NoCache)
 }
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

@@ -41,6 +41,5 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 	return harnessx.Result{}, nil
 })
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "security_misconfiguration.http_cookies_without_same_site")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI, Aliases: []string{"security_misconfiguration.http_cookies_without_same_site"}}}

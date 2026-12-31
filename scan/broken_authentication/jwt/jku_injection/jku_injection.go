@@ -48,6 +48,5 @@ func forge(token string, method jwtlib.SigningMethod, key any, keyURL string) (s
 	return forged, document, err
 }
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "jkuinjection")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI, Auth: scan.AuthJWT, Aliases: []string{"jkuinjection"}}}

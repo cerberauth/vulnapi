@@ -8,7 +8,7 @@ import (
 	"github.com/cerberauth/harnessx"
 	configexposure "github.com/cerberauth/proxyaudit/proxy/checks/disclosure/config_exposure"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	discoverablegraphql "github.com/cerberauth/vulnapi/scan/discover/discoverable_graphql"
 	discoverableopenapi "github.com/cerberauth/vulnapi/scan/discover/discoverable_openapi"

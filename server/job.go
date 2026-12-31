@@ -12,9 +12,9 @@ import (
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/reportx"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"golang.org/x/time/rate"
@@ -213,6 +213,7 @@ func (s *Server) client(spec *spec) *request.Client {
 func (s *Server) execute(ctx context.Context, spec *spec) (*reportx.Report, error) {
 	client := s.client(spec)
 	options := &scan.ScanOptions{
+		Registry:     s.config.Registry,
 		ToolVersion:  s.config.Version,
 		IncludeScans: spec.Scans,
 		ExcludeScans: spec.ExcludeScans,

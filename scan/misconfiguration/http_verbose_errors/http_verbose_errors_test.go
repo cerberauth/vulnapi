@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/finding"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	httpverboseerrors "github.com/cerberauth/vulnapi/scan/misconfiguration/http_verbose_errors"
 	"github.com/getkin/kin-openapi/openapi3"

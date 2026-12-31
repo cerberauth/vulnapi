@@ -10,9 +10,10 @@ import (
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
 	directorylisting "github.com/cerberauth/proxyaudit/proxy/checks/disclosure/directory_listing"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/internal/proxypack"
 )
 
@@ -60,3 +61,6 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, target harnessx.T
 		Extra:     map[string]string{"paths": strings.Join(paths, ", ")},
 	}}, nil
 })
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

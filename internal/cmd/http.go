@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/cerberauth/cobracurl"
-	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/internal/telemetry"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/spf13/cobra"
 )
 

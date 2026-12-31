@@ -28,15 +28,24 @@ func TestHarnessxReporter_ObservationsBecomeFindings(t *testing.T) {
 }
 
 func TestCountFindings_Observations(t *testing.T) {
-	n, ok := countFindings(harnessx.Result{Observations: []harnessx.Observation{{}, {}}})
+	n, ok := (&Scan{}).countFindings(harnessx.Result{Observations: []harnessx.Observation{{}, {}}})
 	assert.True(t, ok)
 	assert.Equal(t, 1, n)
 
-	_, ok = countFindings(harnessx.Result{})
+	_, ok = (&Scan{}).countFindings(harnessx.Result{})
 	assert.False(t, ok)
 }
 
 func TestCountFindings_IgnoresInformationalObservations(t *testing.T) {
-	_, ok := countFindings(harnessx.Result{Observations: []harnessx.Observation{{Informational: true}}})
+	_, ok := (&Scan{}).countFindings(harnessx.Result{Observations: []harnessx.Observation{{Informational: true}}})
 	assert.False(t, ok)
+}
+
+func TestCountFindings_IgnoresPlumbingChecks(t *testing.T) {
+	s := &Scan{internal: map[harnessx.CheckID]bool{"plumbing": true}}
+
+	n, ok := s.countFindings(harnessx.Result{CheckID: "plumbing", Observations: []harnessx.Observation{{}}})
+
+	assert.True(t, ok)
+	assert.Zero(t, n)
 }

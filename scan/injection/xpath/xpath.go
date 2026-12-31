@@ -6,6 +6,7 @@ import (
 
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/injection"
 )
 
@@ -20,3 +21,6 @@ var Check = injection.NewCheck(Def, injection.Technique{
 	Locations: []openapi.Location{openapi.PathLocation, openapi.QueryLocation, openapi.BodyLocation},
 	Probe:     injection.SignatureProbe(signatures, "'", "\""),
 })
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

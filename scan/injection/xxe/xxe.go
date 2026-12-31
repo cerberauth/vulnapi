@@ -7,9 +7,10 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/injection"
 )
 
@@ -54,3 +55,6 @@ func probe(ctx context.Context, session *injection.Session, point openapi.Inject
 	}
 	return attempt, payload, nil
 }
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

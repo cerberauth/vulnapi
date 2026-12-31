@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/cerberauth/vulnapi/internal/auth"
+	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/openapi"
 	"github.com/getkin/kin-openapi/openapi3"
 )

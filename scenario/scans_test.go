@@ -7,7 +7,7 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/jwtop/jwt/crack/checkbase"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	x5cinjection "github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/x5c_injection"
 	"github.com/stretchr/testify/assert"

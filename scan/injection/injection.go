@@ -13,10 +13,10 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/openapi"
+	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/seclist"
 )
@@ -69,6 +69,9 @@ var BaselineCheck = harnessx.Check{
 		return harnessx.DataResult(attempt), nil
 	},
 }
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: BaselineCheck, Targets: scan.KindAPI}}
 
 // Session sends the injected requests of one check on one operation.
 type Session struct {

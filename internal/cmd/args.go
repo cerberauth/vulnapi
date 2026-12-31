@@ -73,6 +73,7 @@ func FilterScans(scans []string) []string {
 // ScanOptions returns the options of the scans to run.
 func (o *Options) ScanOptions() *scan.ScanOptions {
 	return &scan.ScanOptions{
+		Registry:           o.Registry,
 		ToolVersion:        o.ToolVersion,
 		AllowUnsafeMethods: o.AllowUnsafeMethods,
 		IncludeScans:       o.IncludeScans,

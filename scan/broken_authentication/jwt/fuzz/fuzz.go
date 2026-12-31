@@ -12,6 +12,5 @@ var Def = fuzz.Def
 
 var Check = checkbase.Check(fuzz.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "jwt.claim_fuzzing", "fuzz")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "jwt.claim_fuzzing", "fuzz")}

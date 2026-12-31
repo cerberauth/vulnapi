@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 type OperationFilter struct {

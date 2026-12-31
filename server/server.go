@@ -19,6 +19,7 @@ import (
 
 	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/reportx/format"
+	"github.com/cerberauth/vulnapi/scan"
 	"golang.org/x/time/rate"
 )
 
@@ -55,6 +56,9 @@ type Config struct {
 
 	Version string
 	Logger  *slog.Logger
+
+	// Registry holds the checks jobs choose from, the ones of vulnapi when nil.
+	Registry *scan.Registry
 }
 
 // Server keeps the jobs in memory and runs them on a bounded pool of workers.

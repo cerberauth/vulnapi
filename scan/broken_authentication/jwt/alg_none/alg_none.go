@@ -11,6 +11,5 @@ var Def = algnone.Def
 
 var Check = checkbase.Check(algnone.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "algnone")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "algnone")}

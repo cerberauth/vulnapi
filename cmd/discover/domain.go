@@ -6,14 +6,14 @@ import (
 	"github.com/cerberauth/cobracurl"
 	"github.com/cerberauth/harnessx"
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/spf13/cobra"
 )
 
-func NewDomainCmd() (domainCmd *cobra.Command) {
+func NewDomainCmd(registry *scan.Registry) (domainCmd *cobra.Command) {
 	var options *internalCmd.Options
 
 	domainCmd = &cobra.Command{
@@ -47,6 +47,7 @@ func NewDomainCmd() (domainCmd *cobra.Command) {
 
 	internalCmd.RegisterClientFlags(domainCmd)
 	options = internalCmd.RegisterFlags(domainCmd)
+	options.Registry = registry
 
 	return domainCmd
 }

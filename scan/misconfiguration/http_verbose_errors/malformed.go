@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 // invalidValue is sent where the API expects a number or an identifier.

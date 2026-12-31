@@ -4,6 +4,8 @@ import (
 	"slices"
 
 	internalCmd "github.com/cerberauth/vulnapi/internal/cmd"
+	"github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/vulnapi/scan/checks"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
@@ -19,7 +21,8 @@ func configFlagsFromArgs(cmd *cobra.Command, args []string) *cobra.Command {
 	return probe
 }
 
-func NewScanCmd() (scanCmd *cobra.Command) {
+// NewScanCmd returns the command, running the checks of vulnapi and of extensions.
+func NewScanCmd(extensions ...scan.Registration) (scanCmd *cobra.Command) {
 	scanCmd = &cobra.Command{
 		Use:                "scan [type]",
 		Short:              "API Scan",
@@ -56,9 +59,10 @@ func NewScanCmd() (scanCmd *cobra.Command) {
 		},
 	}
 
-	scanCmd.AddCommand(NewCURLScanCmd())
-	scanCmd.AddCommand(NewOpenAPIScanCmd())
-	scanCmd.AddCommand(NewGraphQLScanCmd())
+	registry := checks.NewRegistry(extensions...)
+	scanCmd.AddCommand(NewCURLScanCmd(registry))
+	scanCmd.AddCommand(NewOpenAPIScanCmd(registry))
+	scanCmd.AddCommand(NewGraphQLScanCmd(registry))
 
 	return scanCmd
 }

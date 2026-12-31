@@ -12,6 +12,5 @@ var Def = weaksecret.Def
 
 var Check = checkbase.Check(weaksecret.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "weak_secret", "secret")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "weak_secret", "secret")}

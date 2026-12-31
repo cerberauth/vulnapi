@@ -12,6 +12,5 @@ var Def = nullsignature.Def
 
 var Check = checkbase.Check(nullsignature.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "nullsig")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "nullsig")}

@@ -6,30 +6,10 @@ import (
 	"net/url"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
-	discoverablegraphql "github.com/cerberauth/vulnapi/scan/discover/discoverable_graphql"
-	discoverableopenapi "github.com/cerberauth/vulnapi/scan/discover/discoverable_openapi"
-	exposedfiles "github.com/cerberauth/vulnapi/scan/discover/exposed_files"
-	exposedmanagementendpoints "github.com/cerberauth/vulnapi/scan/discover/exposed_management_endpoints"
-	"github.com/cerberauth/vulnapi/scan/discover/fingerprint"
-	"github.com/cerberauth/vulnapi/scan/discover/healthcheck"
-	wellknown "github.com/cerberauth/vulnapi/scan/discover/well-known"
 )
-
-// DiscoverAPIChecks returns the checks an API discovery scan runs.
-func DiscoverAPIChecks() []harnessx.Check {
-	return []harnessx.Check{
-		fingerprint.Check,
-		discoverableopenapi.Check,
-		discoverablegraphql.Check,
-		exposedfiles.Check,
-		exposedmanagementendpoints.Check,
-		wellknown.Check,
-		healthcheck.Check,
-	}
-}
 
 func NewDiscoverAPIScan(ctx context.Context, engine *harnessx.Engine, method string, u *url.URL, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
 	if u == nil {
@@ -59,9 +39,5 @@ func NewDiscoverAPIScan(ctx context.Context, engine *harnessx.Engine, method str
 		return nil, err
 	}
 
-	for _, check := range DiscoverAPIChecks() {
-		urlScan.AddCheck(check)
-	}
-
-	return urlScan, nil
+	return AddChecks(urlScan, scan.KindDiscovery), nil
 }

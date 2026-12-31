@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/operation"
 )
 
 // reportTarget names what the operations belong to: the base URL of the API

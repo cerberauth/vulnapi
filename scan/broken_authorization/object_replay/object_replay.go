@@ -6,6 +6,7 @@ import (
 	_ "embed"
 
 	"github.com/cerberauth/vulnapi/findings"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/broken_authorization/replay"
 )
 
@@ -15,3 +16,6 @@ var checkYAML []byte
 var Def = findings.Catalog.MustParseCheckDefYAML("object_replay", checkYAML)
 
 var Check = replay.NewCheck(Def, replay.Objects)
+
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindAPI}}

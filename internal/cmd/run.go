@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/cerberauth/reportx"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/request"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/x/telemetryx"
 	"github.com/spf13/cobra"

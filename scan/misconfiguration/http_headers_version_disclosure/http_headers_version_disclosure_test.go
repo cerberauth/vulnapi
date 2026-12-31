@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/finding"
-	"github.com/cerberauth/vulnapi/internal/operation"
+	"github.com/cerberauth/vulnapi/finding"
+	"github.com/cerberauth/vulnapi/operation"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
 	httpheadersversiondisclosure "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_version_disclosure"
 	"github.com/stretchr/testify/assert"

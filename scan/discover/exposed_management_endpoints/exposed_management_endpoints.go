@@ -11,10 +11,10 @@ import (
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
 	exposedmanagement "github.com/cerberauth/proxyaudit/proxy/checks/disclosure/exposed_management"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
-	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/scan/discover"
 )
 
@@ -64,6 +64,5 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 	return harnessx.Result{Data: reported}, nil
 })
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "discover.api")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{{Check: Check, Targets: scan.KindDiscovery, Aliases: []string{"discover.api"}}}

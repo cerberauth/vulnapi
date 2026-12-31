@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/vulnapi/scan/checks"
 	"github.com/cerberauth/vulnapi/scenario"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,7 +17,7 @@ var update = flag.Bool("update", false, "update the golden files")
 
 func TestChecksJSON(t *testing.T) {
 	var out bytes.Buffer
-	cmd := newChecksCmd()
+	cmd := newChecksCmd(checks.NewRegistry())
 	cmd.SetOut(&out)
 	cmd.SetArgs([]string{"--format", "json"})
 	require.NoError(t, cmd.Execute())
@@ -33,7 +33,8 @@ func TestChecksJSON(t *testing.T) {
 
 // every ID once documented keeps selecting the checks it named
 func TestFormerCheckIDsSelectCurrentChecks(t *testing.T) {
-	entries, err := checkEntries()
+	registry := checks.NewRegistry()
+	entries, err := checkEntries(checks.NewRegistry())
 	require.NoError(t, err)
 	cookies := []string{
 		"misconfiguration.http_cookies_not_http_only",
@@ -63,7 +64,7 @@ func TestFormerCheckIDsSelectCurrentChecks(t *testing.T) {
 	for old, expected := range tests {
 		var selected []string
 		for _, entry := range entries {
-			if scan.MatchesScanID(old, entry.ID) {
+			if registry.Matches(old, entry.ID) {
 				selected = append(selected, entry.ID)
 			}
 		}
@@ -73,7 +74,7 @@ func TestFormerCheckIDsSelectCurrentChecks(t *testing.T) {
 }
 
 func TestEveryCheckAndFindingIsDescribed(t *testing.T) {
-	engine, err := scenario.NewCatalogEngine()
+	engine, err := scenario.NewCatalogEngine(checks.NewRegistry())
 	require.NoError(t, err)
 
 	for _, check := range engine.Checks() {

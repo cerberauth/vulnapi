@@ -15,6 +15,5 @@ var Def = kidsqlinjection.Def
 // proves vulnerable.
 var Check = checkbase.Check(kidsqlinjection.Check.ID)
 
-func init() {
-	scan.RegisterLegacyCheckIDAlias(string(Check.ID), "jwt.kid_injection", "kid_sql_injection", "kidinjection (sql)")
-}
+// Registrations declares the check to the scans.
+var Registrations = []scan.Registration{checkbase.Registration(Check.ID, "jwt.kid_injection", "kid_sql_injection", "kidinjection (sql)")}

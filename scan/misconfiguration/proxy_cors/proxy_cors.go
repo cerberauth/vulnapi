@@ -13,12 +13,16 @@ import (
 	"github.com/cerberauth/harnessx/embed"
 	"github.com/cerberauth/proxyaudit/proxy/checks/headers/cors"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
+	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/internal/proxypack"
 )
 
 const originHeader = "Access-Control-Allow-Origin"
+
+// contextID is the internal check building what the probes read.
+const contextID harnessx.CheckID = "proxy.cors.context"
 
 // misconfiguration is the most severe finding of the probes.
 const misconfiguration harnessx.FindingID = "cors-misconfiguration"
@@ -27,7 +31,7 @@ var checks = func() []harnessx.Check {
 	pack := embed.MustChecks([]harnessx.Check{cors.Check}, embed.Options{
 		Scope:     harnessx.ScopePerResource,
 		Context:   proxypack.ScanContext,
-		ContextID: "proxy.cors.context",
+		ContextID: contextID,
 	})
 	// the vulnapi checks report the observations, not proxyaudit's
 	for i := range pack {
@@ -53,6 +57,15 @@ func catalogFindings(declared []harnessx.Finding) []harnessx.Finding {
 func Checks() []harnessx.Check {
 	return slices.Clone(checks)
 }
+
+// Registrations declares the internal checks the adapters depend on.
+var Registrations = func() []scan.Registration {
+	var registrations []scan.Registration
+	for _, check := range checks {
+		registrations = append(registrations, scan.Registration{Check: check, Targets: scan.KindAPI, Preparation: check.ID == contextID})
+	}
+	return registrations
+}()
 
 // NewCheck reports what the CORS probes observed with one of codes. A check not
 // looking for missing headers is skipped when CORS is not configured.

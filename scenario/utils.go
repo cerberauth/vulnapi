@@ -11,8 +11,8 @@ import (
 
 	"github.com/cerberauth/cobracurl"
 	jwtop "github.com/cerberauth/jwtop/jwt"
-	"github.com/cerberauth/vulnapi/internal/auth"
-	"github.com/cerberauth/vulnapi/internal/request"
+	"github.com/cerberauth/vulnapi/auth"
+	"github.com/cerberauth/vulnapi/request"
 )
 
 // apiKeyHeaders are well-known API key header names, checked in this order

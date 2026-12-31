@@ -5,7 +5,7 @@ import (
 	"reflect"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/finding"
+	"github.com/cerberauth/vulnapi/finding"
 )
 
 // similarity is the share of the body two responses not in JSON must have in
