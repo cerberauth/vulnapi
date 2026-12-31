@@ -32,7 +32,7 @@ func TestNewScan(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, operations, s.Operations)
-	assert.Equal(t, []scan.OperationScan{}, s.OperationsScans)
+	assert.Equal(t, []scan.OperationScan{}, s.GetOperationsScans())
 }
 
 func TestNewScanWithOptions(t *testing.T) {
@@ -47,7 +47,7 @@ func TestNewScanWithOptions(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, operations, s.Operations)
 	assert.Equal(t, "custom title", s.Title)
-	assert.Equal(t, []scan.OperationScan{}, s.OperationsScans)
+	assert.Equal(t, []scan.OperationScan{}, s.GetOperationsScans())
 }
 
 func TestScanGetOperationsScansWhenEmpty(t *testing.T) {
@@ -57,7 +57,7 @@ func TestScanGetOperationsScansWhenEmpty(t *testing.T) {
 
 	operationsScans := s.GetOperationsScans()
 
-	assert.Equal(t, s.OperationsScans, operationsScans)
+	assert.Equal(t, s.GetOperationsScans(), operationsScans)
 }
 
 func TestScanGetOperationsScans(t *testing.T) {

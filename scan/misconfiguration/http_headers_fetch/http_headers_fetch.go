@@ -37,7 +37,7 @@ type FetchResult struct {
 // checks inspect. It does not report a vulnerability itself: it only exists
 // to make the request once and expose the response via ResultStore.
 var Check = hxcheckdef.NewResourceCheck(
-	hxcheckdef.CheckDef{ID: HTTPHeadersFetchScanID, Name: HTTPHeadersFetchScanName},
+	hxcheckdef.CheckDef{ID: HTTPHeadersFetchScanID, Name: HTTPHeadersFetchScanName, Internal: true},
 	func(ctx context.Context, _ harnessx.Target, resource harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 		op, ok := harnessx.ResourceDataAs[*operation.Operation](resource)
 		if !ok {

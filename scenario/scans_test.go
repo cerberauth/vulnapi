@@ -7,9 +7,9 @@ import (
 
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/jwtop/jwt/crack/checkbase"
-	blanksecret "github.com/cerberauth/jwtop/jwt/crack/checks/blank_secret"
 	"github.com/cerberauth/vulnapi/internal/operation"
 	"github.com/cerberauth/vulnapi/scan"
+	x5cinjection "github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/x5c_injection"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -35,14 +35,14 @@ func TestWithAllCommonScans_RegistersChecksNotInLegacyLinkTable(t *testing.T) {
 func TestWithAllCommonScans_LegacyExcludeScansStillExcludesRenamedCheck(t *testing.T) {
 	op := operation.MustNewOperation(http.MethodGet, "http://localhost:8080/", nil, nil)
 	s, err := scan.NewScan(harnessx.New(), operation.Operations{op}, &scan.ScanOptions{
-		ExcludeScans: []string{"blanksecret"},
+		ExcludeScans: []string{"x5cinjection"},
 	})
 	require.NoError(t, err)
 
 	WithAllCommonScans(s)
 
 	for _, os := range s.GetOperationsScans() {
-		assert.NotEqual(t, string(blanksecret.Check.ID), os.CheckID)
+		assert.NotEqual(t, string(x5cinjection.Check.ID), os.CheckID)
 	}
 }
 

@@ -16,11 +16,12 @@ var checkErrors = argvio.NewCounter("scan.check-errors", argvio.Dims("check", "r
 // checkMetricsReporter implements harnessx.Reporter. Only check IDs chosen in
 // code and the class of an error (never its message) are sent.
 type checkMetricsReporter struct {
-	ctx context.Context
+	ctx      context.Context
+	internal map[harnessx.CheckID]bool
 }
 
-func newCheckMetricsReporter(ctx context.Context) *checkMetricsReporter {
-	return &checkMetricsReporter{ctx: ctx}
+func newCheckMetricsReporter(ctx context.Context, internal map[harnessx.CheckID]bool) *checkMetricsReporter {
+	return &checkMetricsReporter{ctx: ctx, internal: internal}
 }
 
 func (r *checkMetricsReporter) OnScanStart(harnessx.Target, int)                                 {}
@@ -28,7 +29,7 @@ func (r *checkMetricsReporter) OnCheckStart(harnessx.Check, harnessx.Target, *ha
 func (r *checkMetricsReporter) OnScanComplete(harnessx.ScanSummary)                              {}
 
 func (r *checkMetricsReporter) OnCheckComplete(result harnessx.Result) {
-	if isInternalCheckID(string(result.CheckID)) {
+	if r.internal[result.CheckID] {
 		return
 	}
 	check := scanmetrics.Identifier(string(result.CheckID))

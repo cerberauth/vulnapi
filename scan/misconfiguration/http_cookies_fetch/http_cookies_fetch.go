@@ -22,7 +22,7 @@ type FetchResult struct {
 }
 
 var Check = hxcheckdef.NewResourceCheck(
-	hxcheckdef.CheckDef{ID: HTTPCookiesFetchScanID, Name: HTTPCookiesFetchScanName},
+	hxcheckdef.CheckDef{ID: HTTPCookiesFetchScanID, Name: HTTPCookiesFetchScanName, Internal: true},
 	func(ctx context.Context, _ harnessx.Target, resource harnessx.Resource, _ harnessx.ResultStore) (harnessx.Result, error) {
 		op, ok := harnessx.ResourceDataAs[*operation.Operation](resource)
 		if !ok {
