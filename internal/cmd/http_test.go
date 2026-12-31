@@ -14,7 +14,7 @@ func TestNewHTTPClientFromCmdAppliesDefaultTimeout(t *testing.T) {
 	client, err := cmd.NewHTTPClientFromCmd(&cobra.Command{})
 
 	require.NoError(t, err)
-	assert.Equal(t, cmd.DefaultHTTPTimeout, client.Timeout)
+	assert.Equal(t, cmd.DefaultHTTPTimeout, client.RequestTimeout())
 }
 
 func TestNewHTTPClientFromCmdMaxTimeOverridesDefaultTimeout(t *testing.T) {
@@ -25,7 +25,7 @@ func TestNewHTTPClientFromCmdMaxTimeOverridesDefaultTimeout(t *testing.T) {
 	client, err := cmd.NewHTTPClientFromCmd(c)
 
 	require.NoError(t, err)
-	assert.Equal(t, 2.0, client.Timeout.Seconds())
+	assert.Equal(t, 2.0, client.RequestTimeout().Seconds())
 }
 
 func TestVersionReadsRootAnnotation(t *testing.T) {

@@ -55,7 +55,7 @@ func TestCheckCSPFrameAncestors(t *testing.T) {
 }
 
 func TestHTTPHeadersCSPFrameAncestorsMissing_Passed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -73,7 +73,7 @@ func TestHTTPHeadersCSPFrameAncestorsMissing_Passed(t *testing.T) {
 }
 
 func TestHTTPHeadersCSPFrameAncestorsMissing_FailedWhenCSPMissing(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -93,7 +93,7 @@ func TestHTTPHeadersCSPFrameAncestorsMissing_FailedWhenCSPMissing(t *testing.T) 
 }
 
 func TestHTTPHeadersCSPFrameAncestorsMissing_FailedWhenDirectiveMissing(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -113,7 +113,7 @@ func TestHTTPHeadersCSPFrameAncestorsMissing_FailedWhenDirectiveMissing(t *testi
 }
 
 func TestHTTPHeadersCSPFrameAncestorsMissing_FailedWhenWildcard(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

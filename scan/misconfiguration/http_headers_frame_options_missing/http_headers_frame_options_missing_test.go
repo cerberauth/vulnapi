@@ -43,7 +43,7 @@ func runCheck(op *operation.Operation, store harnessx.ResultStore) (harnessx.Res
 }
 
 func TestHTTPHeadersFrameOptionsMissing_Passed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -61,7 +61,7 @@ func TestHTTPHeadersFrameOptionsMissing_Passed(t *testing.T) {
 }
 
 func TestHTTPHeadersFrameOptionsMissing_Failed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

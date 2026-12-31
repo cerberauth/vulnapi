@@ -1,6 +1,7 @@
 package scenario_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -21,7 +22,7 @@ func TestNewGraphQLScan(t *testing.T) {
 	defer server.Close()
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewGraphQLScan(harnessx.New(), u, nil, nil)
+	s, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), u, nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, server.URL, s.Operations[0].URL.String())
@@ -37,7 +38,7 @@ func TestNewGraphQLScanWithoutURLProto(t *testing.T) {
 	u, _ := url.Parse(server.URL)
 	u.Scheme = ""
 
-	s, err := scenario.NewGraphQLScan(harnessx.New(), u, nil, nil)
+	s, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), u, nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, "http", s.Operations[0].URL.Scheme)
@@ -48,7 +49,7 @@ func TestNewGraphQLScanWithoutURLProto(t *testing.T) {
 func TestNewGraphQLScanWhenNotReachable(t *testing.T) {
 	u, _ := url.Parse("http://localhost:8009")
 
-	_, err := scenario.NewGraphQLScan(harnessx.New(), u, nil, nil)
+	_, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), u, nil, nil)
 
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), ":8009: connect: connection refused")
@@ -68,7 +69,7 @@ func TestNewGraphQLScanWithUpperCaseAuthorizationHeader(t *testing.T) {
 	})
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewGraphQLScan(harnessx.New(), u, client, nil)
+	s, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), u, client, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
@@ -90,7 +91,7 @@ func TestNewGraphQLScanWithUpperCaseAuthorizationAndLowerCaseBearerHeader(t *tes
 	})
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewGraphQLScan(harnessx.New(), u, client, nil)
+	s, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), u, client, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
@@ -110,7 +111,7 @@ func TestNewGraphQLScanWithLowerCaseAuthorizationHeader(t *testing.T) {
 	})
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewGraphQLScan(harnessx.New(), u, client, nil)
+	s, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), u, client, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
@@ -125,14 +126,14 @@ func TestNewGraphQLScanWithHostPortURL(t *testing.T) {
 	u, err := url.Parse("localhost:" + serverURL.Port())
 	require.NoError(t, err)
 
-	s, err := scenario.NewGraphQLScan(harnessx.New(), u, nil, nil)
+	s, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), u, nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, "http://localhost:"+serverURL.Port(), s.Operations[0].URL.String())
 }
 
 func TestNewGraphQLScanWithMissingHost(t *testing.T) {
-	_, err := scenario.NewGraphQLScan(harnessx.New(), &url.URL{}, nil, nil)
+	_, err := scenario.NewGraphQLScan(context.Background(), harnessx.New(), &url.URL{}, nil, nil)
 
 	assert.Error(t, err)
 }

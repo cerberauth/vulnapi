@@ -52,7 +52,7 @@ func NewAPICmd() (apiCmd *cobra.Command) {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scan"))
 			}
 
-			s, err := scenario.NewDiscoverAPIScan(engine, http.MethodGet, parsedUrl, client, &scan.ScanOptions{
+			s, err := scenario.NewDiscoverAPIScan(ctx, engine, http.MethodGet, parsedUrl, client, &scan.ScanOptions{
 				ToolVersion:        internalCmd.Version(cmd),
 				AllowUnsafeMethods: internalCmd.GetAllowUnsafeMethods(),
 				IncludeScans:       internalCmd.GetIncludeScans(),
@@ -80,6 +80,7 @@ func NewAPICmd() (apiCmd *cobra.Command) {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-executing-scan"))
 			}
 
+			internalCmd.PrintRetries(cmd, client)
 			if err := internalCmd.WriteReport(ctx, cmd, reporter, nil); err != nil {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "error-printing-report"))
 			}

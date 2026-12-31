@@ -12,7 +12,7 @@ import (
 
 func NewOpenAPIScan(ctx context.Context, engine *harnessx.Engine, openapi *openapi.OpenAPI, securitySchemesValues *openapi.SecuritySchemeValues, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
 	if client == nil {
-		client = request.GetDefaultClient()
+		client = request.NewClient(request.NewClientOptions{})
 	}
 
 	securitySchemes, err := openapi.SecuritySchemeMap(ctx, securitySchemesValues)
@@ -31,7 +31,7 @@ func NewOpenAPIScan(ctx context.Context, engine *harnessx.Engine, openapi *opena
 	if len(operations) == 0 {
 		return nil, errors.New("no operations found in the OpenAPI document")
 	}
-	if err := operations[0].IsReachable(); err != nil {
+	if err := operations[0].IsReachable(ctx); err != nil {
 		return nil, err
 	}
 

@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/cerberauth/cobracurl"
@@ -51,5 +52,25 @@ func NewHTTPClientFromCmd(cmd *cobra.Command) (*request.Client, error) {
 		return nil, err
 	}
 
-	return request.NewClientFromHTTPClient(httpClient, limiter).WithUserAgent(UserAgent(cmd)), nil
+	client := request.NewClientFromHTTPClient(httpClient, limiter).WithUserAgent(UserAgent(cmd))
+	if cmd.Flags().Lookup("max-concurrency") != nil {
+		maxConcurrency, err := cmd.Flags().GetInt("max-concurrency")
+		if err != nil {
+			return nil, err
+		}
+		client.SetMaxConcurrency(maxConcurrency)
+	}
+	return client, nil
+}
+
+// RegisterMaxConcurrencyFlag registers --max-concurrency.
+func RegisterMaxConcurrencyFlag(cmd *cobra.Command) {
+	cmd.Flags().Int("max-concurrency", 0, fmt.Sprintf("Maximum number of requests in flight per host (0 derives it from --rate, up to %d)", request.MaxConcurrency))
+}
+
+// PrintRetries tells on stderr how many requests the target throttled.
+func PrintRetries(cmd *cobra.Command, client *request.Client) {
+	if retries := client.Retries(); retries > 0 {
+		cmd.PrintErrf("Info: %d request(s) sent again after the target throttled them\n", retries)
+	}
 }

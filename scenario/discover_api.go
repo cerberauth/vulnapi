@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"context"
 	"errors"
 	"net/url"
 
@@ -30,13 +31,13 @@ func DiscoverAPIChecks() []harnessx.Check {
 	}
 }
 
-func NewDiscoverAPIScan(engine *harnessx.Engine, method string, u *url.URL, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
+func NewDiscoverAPIScan(ctx context.Context, engine *harnessx.Engine, method string, u *url.URL, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
 	if u == nil {
 		return nil, errors.New("url is required")
 	}
 
 	if client == nil {
-		client = request.GetDefaultClient()
+		client = request.NewClient(request.NewClientOptions{})
 	}
 
 	u, err := normalizeURL(u)
@@ -48,7 +49,7 @@ func NewDiscoverAPIScan(engine *harnessx.Engine, method string, u *url.URL, clie
 		return nil, err
 	}
 
-	if err := op.IsReachable(); err != nil {
+	if err := op.IsReachable(ctx); err != nil {
 		return nil, err
 	}
 

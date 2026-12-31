@@ -43,7 +43,7 @@ func runCheck(op *operation.Operation, store harnessx.ResultStore) (harnessx.Res
 }
 
 func TestHTTPHeadersCSPMissing_Passed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -61,7 +61,7 @@ func TestHTTPHeadersCSPMissing_Passed(t *testing.T) {
 }
 
 func TestHTTPHeadersCSPMissing_Failed(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -82,7 +82,7 @@ func TestHTTPHeadersCSPMissing_Failed(t *testing.T) {
 }
 
 func TestHTTPHeadersCSPMissing_PassedWhenCSPSetWithoutFrameAncestors(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

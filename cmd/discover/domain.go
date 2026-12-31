@@ -40,7 +40,7 @@ func NewDomainCmd() (domainCmd *cobra.Command) {
 				telemetryx.Fatal(cmd, telemetryx.Reason(err, "invalid-scan"))
 			}
 
-			scans, err := scenario.NewDiscoverDomainsScan(engine, domain, client, &scan.ScanOptions{
+			scans, err := scenario.NewDiscoverDomainsScan(ctx, engine, domain, client, &scan.ScanOptions{
 				ToolVersion:        internalCmd.Version(cmd),
 				AllowUnsafeMethods: internalCmd.GetAllowUnsafeMethods(),
 				IncludeScans:       internalCmd.GetIncludeScans(),
@@ -78,6 +78,7 @@ func NewDomainCmd() (domainCmd *cobra.Command) {
 				}
 
 			}
+			internalCmd.PrintRetries(cmd, client)
 		},
 	}
 

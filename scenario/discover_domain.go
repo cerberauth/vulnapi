@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"context"
 	"errors"
 	"net"
 	"net/http"
@@ -125,13 +126,13 @@ func getAllFQDNs(domain string) []string {
 	return filterFQDNs(fqdns, domain)
 }
 
-func testFqdnReachable(fqdn string, client *request.Client) (*operation.Operation, error) {
+func testFqdnReachable(ctx context.Context, fqdn string, client *request.Client) (*operation.Operation, error) {
 	op, err := operation.NewOperation(http.MethodGet, "https://"+fqdn, nil, client)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := op.IsReachable(); err == nil {
+	if err := op.IsReachable(ctx); err == nil {
 		return op, nil
 	}
 
@@ -140,16 +141,16 @@ func testFqdnReachable(fqdn string, client *request.Client) (*operation.Operatio
 		return nil, err
 	}
 
-	if err := op.IsReachable(); err == nil {
+	if err := op.IsReachable(ctx); err == nil {
 		return op, nil
 	}
 
 	return nil, nil
 }
 
-func NewDiscoverDomainsScan(engine *harnessx.Engine, rootDomain string, client *request.Client, opts *scan.ScanOptions) ([]*scan.Scan, error) {
+func NewDiscoverDomainsScan(ctx context.Context, engine *harnessx.Engine, rootDomain string, client *request.Client, opts *scan.ScanOptions) ([]*scan.Scan, error) {
 	if client == nil {
-		client = request.GetDefaultClient()
+		client = request.NewClient(request.NewClientOptions{})
 	}
 
 	domains := getAllFQDNs(rootDomain)
@@ -159,7 +160,7 @@ func NewDiscoverDomainsScan(engine *harnessx.Engine, rootDomain string, client *
 
 	domainsScan := []*scan.Scan{}
 	for _, domain := range domains {
-		if op, err := testFqdnReachable(domain, client); op != nil && err == nil {
+		if op, err := testFqdnReachable(ctx, domain, client); op != nil && err == nil {
 			domainScan, err := scan.NewScan(engine, operation.Operations{op}, opts)
 			if err != nil {
 				return nil, err

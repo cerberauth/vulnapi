@@ -84,7 +84,7 @@ func getBody(body io.Reader) ([]byte, error) {
 func NewOperation(method string, operationUrl string, body io.Reader, client *request.Client) (*Operation, error) {
 	operationClient := client
 	if operationClient == nil {
-		operationClient = request.GetDefaultClient()
+		operationClient = request.NewClient(request.NewClientOptions{})
 	}
 
 	parsedUrl, err := url.Parse(operationUrl)
@@ -123,14 +123,14 @@ const ReachabilityTimeout = 10 * time.Second
 // IsReachable sends one HEAD request to the operation URL through the
 // operation's client, so the proxy, TLS settings and timeouts in use for the
 // scan apply. Any HTTP response, whatever its status, means reachable.
-func (operation *Operation) IsReachable() error {
+func (operation *Operation) IsReachable(ctx context.Context) error {
 	switch operation.URL.Scheme {
 	case "http", "https":
 	default:
 		return fmt.Errorf("unsupported scheme: %s", operation.URL.Scheme)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), ReachabilityTimeout)
+	ctx, cancel := context.WithTimeout(ctx, ReachabilityTimeout)
 	defer cancel()
 
 	req, err := operation.newHTTPRequest(ctx, http.MethodHead, nil)
@@ -155,6 +155,8 @@ func NewOperationFromHTTPRequest(r *http.Request) (*Operation, error) {
 	}
 
 	return &Operation{
+		client: request.NewClient(request.NewClientOptions{}),
+
 		ID:      r.URL.String(),
 		Method:  r.Method,
 		URL:     *r.URL,
@@ -235,7 +237,7 @@ func (operation *Operation) newHTTPRequest(ctx context.Context, method string, b
 // built from and sent through.
 func (operation *Operation) requestClient() *request.Client {
 	if operation.client == nil {
-		return request.GetDefaultClient()
+		return request.NewClient(request.NewClientOptions{})
 	}
 	return operation.client
 }
@@ -253,8 +255,15 @@ func (operation *Operation) Transport() http.RoundTripper {
 }
 
 // Timeout returns the request timeout of the operation's client, 0 for none.
+// The client's transport applies it.
 func (operation *Operation) Timeout() time.Duration {
-	return operation.HTTPClient().Timeout
+	return operation.requestClient().RequestTimeout()
+}
+
+// Concurrency returns how many requests to send at once under the limits of
+// the operation's client.
+func (operation *Operation) Concurrency() int {
+	return operation.requestClient().Concurrency()
 }
 
 // UserAgent returns the User-Agent this operation's requests are sent with.

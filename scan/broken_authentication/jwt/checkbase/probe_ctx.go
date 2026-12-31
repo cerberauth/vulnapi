@@ -93,7 +93,7 @@ func buildProbeCtx(resource harnessx.Resource) (*checkbase.ProbeCtx, error) {
 
 	return &checkbase.ProbeCtx{
 		TokenString:      tokenString,
-		Probe:            probe.New(probe.WithTransport(op.Transport()), probe.WithTimeout(op.Timeout()), probe.WithUserAgent(op.UserAgent()), probe.WithNoRedirects()),
+		Probe:            probe.New(probe.WithTransport(op.Transport()), probe.WithTimeout(0), probe.WithMaxRetries(0), probe.WithUserAgent(op.UserAgent()), probe.WithNoRedirects()),
 		Candidates:       exploit.WeakSecrets(),
 		TokenLocation:    tokenLocation(securityScheme),
 		KidSQLTables:     KidSQLTableCandidates,

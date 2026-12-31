@@ -16,7 +16,7 @@ import (
 )
 
 func TestHTTPHeadersFetch_FetchesOnce(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 

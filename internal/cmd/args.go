@@ -23,6 +23,7 @@ func AddCommonArgs(cmd *cobra.Command) {
 	cobracurl.RegisterHeaderFlags(cmd.Flags())
 	cobracurl.RegisterAuthFlags(cmd.Flags())
 	cobracurl.RegisterRateFlag(cmd.Flags())
+	RegisterMaxConcurrencyFlag(cmd)
 
 	cmd.Flags().StringP("rate-limit", "r", "", "Rate limit for requests (e.g. 10/s, 1/m)")
 	if err := cmd.Flags().MarkDeprecated("rate-limit", "use --rate instead"); err != nil {

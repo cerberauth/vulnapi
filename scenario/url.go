@@ -13,13 +13,13 @@ import (
 	"github.com/cerberauth/vulnapi/scan"
 )
 
-func NewURLScan(engine *harnessx.Engine, method string, u *url.URL, data string, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
+func NewURLScan(ctx context.Context, engine *harnessx.Engine, method string, u *url.URL, data string, client *request.Client, opts *scan.ScanOptions) (*scan.Scan, error) {
 	if u == nil {
 		return nil, errors.New("url is required")
 	}
 
 	if client == nil {
-		client = request.GetDefaultClient()
+		client = request.NewClient(request.NewClientOptions{})
 	}
 
 	securityScheme, err := clientSecurityScheme(context.Background(), client)
@@ -47,7 +47,7 @@ func NewURLScan(engine *harnessx.Engine, method string, u *url.URL, data string,
 	op.GenerateID()
 	op.SetSecuritySchemes(securitySchemes)
 
-	if err := op.IsReachable(); err != nil {
+	if err := op.IsReachable(ctx); err != nil {
 		return nil, err
 	}
 

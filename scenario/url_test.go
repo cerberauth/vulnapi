@@ -1,6 +1,7 @@
 package scenario_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -23,7 +24,7 @@ func TestNewURLScan(t *testing.T) {
 	defer server.Close()
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", nil, nil)
+	s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, server.URL, s.Operations[0].URL.String())
@@ -45,7 +46,7 @@ func TestNewURLScanWithUpperCaseAuthorizationHeader(t *testing.T) {
 	})
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
+	s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
@@ -67,7 +68,7 @@ func TestNewURLScanWithUpperCaseAuthorizationAndLowerCaseBearerHeader(t *testing
 	})
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
+	s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
@@ -87,7 +88,7 @@ func TestNewURLScanWithLowerCaseAuthorizationHeader(t *testing.T) {
 	})
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
+	s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBearerSecurityScheme("default", &token)}, s.Operations[0].Schemes)
@@ -129,7 +130,7 @@ func TestNewURLScanWithAPIKeyInHeader(t *testing.T) {
 			})
 			u, _ := url.Parse(server.URL)
 
-			s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
+			s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", client, nil)
 
 			require.NoError(t, err)
 			assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAPIKeySecurityScheme(tt.name, auth.InHeader, &apiKey)}, s.Operations[0].Schemes)
@@ -153,7 +154,7 @@ func TestNewURLScanWithHTTPBasic(t *testing.T) {
 	})
 	u, _ := url.Parse(server.URL)
 
-	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, nil)
+	s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", client, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, []*auth.SecurityScheme{auth.MustNewAuthorizationBasicSecurityScheme("default", credentials)}, s.Operations[0].Schemes)
@@ -171,14 +172,14 @@ func TestNewURLScanWithHostPortURL(t *testing.T) {
 	u, err := url.Parse("localhost:" + serverURL.Port())
 	require.NoError(t, err)
 
-	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", nil, nil)
+	s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", nil, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, "http://localhost:"+serverURL.Port(), s.Operations[0].URL.String())
 }
 
 func TestNewURLScanWithMissingHost(t *testing.T) {
-	_, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, &url.URL{}, "", nil, nil)
+	_, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, &url.URL{}, "", nil, nil)
 
 	assert.Error(t, err)
 }
@@ -202,7 +203,7 @@ func TestNewURLScanSendsClientHeadersAndCookies(t *testing.T) {
 		Cookies: []*http.Cookie{{Name: "theme", Value: "dark"}},
 	})
 	u, _ := url.Parse(server.URL)
-	s, err := scenario.NewURLScan(harnessx.New(), http.MethodGet, u, "", client, &scan.ScanOptions{
+	s, err := scenario.NewURLScan(context.Background(), harnessx.New(), http.MethodGet, u, "", client, &scan.ScanOptions{
 		IncludeScans: []string{"misconfiguration.http_headers"},
 	})
 	require.NoError(t, err)

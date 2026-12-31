@@ -14,10 +14,10 @@ func TestNewClient_DefaultOptions(t *testing.T) {
 	client := request.NewClient(request.NewClientOptions{})
 
 	assert.NotNil(t, client)
-	assert.Nil(t, client.Transport.(*http.Transport).TLSClientConfig)
-	assert.Equal(t, 10*time.Second, client.Timeout)
-	assert.Equal(t, 100, client.Transport.(*http.Transport).MaxIdleConns)
-	assert.Equal(t, 100, client.Transport.(*http.Transport).MaxIdleConnsPerHost)
+	assert.Nil(t, request.BaseTransport(client).(*http.Transport).TLSClientConfig)
+	assert.Equal(t, 10*time.Second, client.RequestTimeout())
+	assert.Equal(t, 100, request.BaseTransport(client).(*http.Transport).MaxIdleConns)
+	assert.Equal(t, 100, request.BaseTransport(client).(*http.Transport).MaxIdleConnsPerHost)
 	assert.Empty(t, client.Header)
 	assert.Empty(t, client.Cookies)
 }
@@ -35,22 +35,16 @@ func TestNewClient_CustomOptions(t *testing.T) {
 	})
 
 	assert.NotNil(t, client)
-	assert.Equal(t, 5*time.Second, client.Timeout)
-	assert.NotNil(t, client.Transport.(*http.Transport).TLSClientConfig)
-	assert.True(t, client.Transport.(*http.Transport).TLSClientConfig.InsecureSkipVerify)
+	assert.Equal(t, 5*time.Second, client.RequestTimeout())
+	assert.NotNil(t, request.BaseTransport(client).(*http.Transport).TLSClientConfig)
+	assert.True(t, request.BaseTransport(client).(*http.Transport).TLSClientConfig.InsecureSkipVerify)
 	assert.Equal(t, header, client.Header)
 	assert.Equal(t, cookies, client.Cookies)
 }
 
 func TestGetClient(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	assert.NotNil(t, client)
-}
-
-func TestSetClient(t *testing.T) {
-	newClient := request.NewClient(request.NewClientOptions{})
-	request.SetDefaultClient(newClient)
-	assert.Equal(t, newClient, request.GetDefaultClient())
 }
 
 func TestClient_WithHeader(t *testing.T) {

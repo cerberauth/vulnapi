@@ -15,7 +15,6 @@ import (
 	"github.com/cerberauth/vulnapi/internal/auth"
 	"github.com/cerberauth/vulnapi/internal/finding"
 	"github.com/cerberauth/vulnapi/internal/operation"
-	"github.com/cerberauth/vulnapi/internal/request"
 	"github.com/cerberauth/vulnapi/scan/internal/proxypack"
 	"github.com/cerberauth/vulnapi/seclist"
 )
@@ -45,7 +44,8 @@ func basePath(op *operation.Operation) string {
 // transport tells proxyaudit how many requests to send at once, and records
 // whether the target answered any of them.
 type transport struct {
-	base http.RoundTripper
+	base        http.RoundTripper
+	concurrency int
 
 	mu       sync.Mutex
 	answered bool
@@ -53,7 +53,7 @@ type transport struct {
 }
 
 func (t *transport) RateLimit() int {
-	return request.Concurrency()
+	return t.concurrency
 }
 
 func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -87,7 +87,7 @@ func Probe(ctx context.Context, signatures []probebase.PathSignature, op *operat
 	}
 
 	client := *sctx.HTTPClient
-	tracked := &transport{base: client.Transport}
+	tracked := &transport{base: client.Transport, concurrency: op.Concurrency()}
 	if tracked.base == nil {
 		tracked.base = http.DefaultTransport
 	}

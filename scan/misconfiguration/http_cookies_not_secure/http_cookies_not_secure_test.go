@@ -34,7 +34,7 @@ func runCheck(op *operation.Operation, store harnessx.ResultStore) (harnessx.Res
 }
 
 func TestHTTPCookiesNotSecure_Skipped_WhenNoCookies(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -50,7 +50,7 @@ func TestHTTPCookiesNotSecure_Skipped_WhenNoCookies(t *testing.T) {
 }
 
 func TestHTTPCookiesNotSecure_Passed_WhenNoUnsecurePractices(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -79,7 +79,7 @@ func TestHTTPCookiesNotSecure_Passed_WhenNoUnsecurePractices(t *testing.T) {
 }
 
 func TestHTTPCookiesNotSecure_Failed_WhenNotSecure(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
@@ -109,7 +109,7 @@ func TestHTTPCookiesNotSecure_Failed_WhenNotSecure(t *testing.T) {
 }
 
 func TestHTTPCookiesNotSecure_Failed_WhenAnyCookieIsNotSecure(t *testing.T) {
-	client := request.GetDefaultClient()
+	client := request.NewClient(request.NewClientOptions{})
 	httpmock.ActivateNonDefault(client.Client)
 	defer httpmock.DeactivateAndReset()
 
