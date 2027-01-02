@@ -21,7 +21,7 @@ func withObservations(check harnessx.Check) harnessx.Check {
 		}
 		r.Observations = slices.Clone(r.Observations)
 		for _, f := range findings {
-			r.Observations = append(r.Observations, harnessx.Observation{FindingID: f.FindingID, Title: check.Name, Evidence: f.Parameter})
+			r.Observations = append(r.Observations, harnessx.Observation{FindingID: f.FindingID, Title: check.Name, Evidence: f.Parameter, Confidence: harnessx.Confidence(f.Confidence), Exchange: f.Exchange, Baseline: f.BaselineExchange})
 		}
 		return r
 	}

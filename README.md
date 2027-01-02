@@ -147,11 +147,25 @@ In this example, each line represents a detected vulnerability, severity level (
 
 | Status | Meaning |
 |--------|---------|
-| `0` | No finding at or above the `--fail-on` level |
+| `0` | No finding at or above the `--fail-on` level with at least the `--min-confidence` confidence |
 | `1` | Findings at or above the `--fail-on` level (by default CVSS 1; any finding when checks are selected with `--scans` or `--only-scans-above-threshold`) |
 | `2` | The scan could not run, or checks errored and `--fail-on-error` is set |
 
+A finding resting on a comparison has its decisive request sent a second time, so a transient response is not reported; when it cannot be repeated, it is at most `firm`. Unsafe methods are only repeated with `--allow-unsafe-methods`. Findings carry the request and response proving them, and the one they were compared to, as evidence, with credentials masked.
+
 `--min-severity` narrows what the terminal shows, without changing the exit status nor the report files.
+
+## Confidence
+
+Every finding says how sure the scanner is:
+
+| Level | Meaning |
+|-------|---------|
+| `confirmed` | Observed and verified (against a baseline or a callback, with a cracked secret), or a plain fact of the response, such as a missing header |
+| `firm` | Strong signal from one response, not verified |
+| `tentative` | Heuristic, or a legitimate API could answer the same |
+
+`--min-confidence` (or `report.minConfidence` in the configuration file) is `firm` by default: `tentative` findings are reported, but do not change the exit status and are left out of the terminal view, which says how many. Report files and `--report-url` always get every finding. When `--scans` selects the checks and `--min-confidence` is not set, any confidence fails. `vulnapi checks` lists the default confidence of each check.
 
 ## Scan Server
 
@@ -219,7 +233,7 @@ identities:
 
 Make the most privileged identity the `default` one: `function_replay` does not replay requests with an identity whose role is an administrator one (such as `admin` or `owner`) when the scanned identity has another role.
 
-Findings have tentative confidence, since both identities may legitimately get the same answer. Only an object named with `--object-id` gives firm confidence, as the scanner then knows who owns it. Only `GET`, `HEAD` and `OPTIONS` requests are replayed unless `--allow-unsafe-methods` is set.
+Findings have tentative confidence, since both identities may legitimately get the same answer, so they only fail the scan with `--min-confidence tentative` or when `--scans` selects the check. Only an object named with `--object-id` gives firm confidence, as the scanner then knows who owns it. Only `GET`, `HEAD` and `OPTIONS` requests are replayed unless `--allow-unsafe-methods` is set.
 
 ## Injection Checks
 

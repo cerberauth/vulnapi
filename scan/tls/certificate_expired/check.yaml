@@ -5,6 +5,7 @@ tags:
   - tls
 depends_on: ["tls.fetch"]
 findings: ["tls-certificate-expired"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

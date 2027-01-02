@@ -4,6 +4,7 @@ description: "A cookie is set without Secure, so it can be sent over plain HTTP.
 tags: []
 depends_on: ["misconfiguration.http_cookies_fetch"]
 findings: ["cookie-missing-secure"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

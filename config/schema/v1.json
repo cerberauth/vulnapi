@@ -347,6 +347,15 @@
             }
           ]
         },
+        "minConfidence": {
+          "description": "Least confidence of the findings shown in the terminal and failing the scan, firm by default.",
+          "type": "string",
+          "enum": [
+            "tentative",
+            "firm",
+            "confirmed"
+          ]
+        },
         "outputs": {
           "type": "array",
           "items": {

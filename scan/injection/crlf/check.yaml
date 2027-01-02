@@ -4,7 +4,8 @@ description: "A value is written into the response headers without removing line
 tags: ["injection"]
 depends_on: []
 findings: ["crlf-injection"]
+confidence: confirmed
 intrusive: true
 cost:
-  requests: 1
+  requests: 2
   weight: medium

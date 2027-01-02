@@ -60,9 +60,10 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 			evidence[i] = observation.Evidence
 		}
 		return harnessx.Result{Data: &finding.Finding{
-			Parameter: p.parameter,
-			Attempt:   attempt,
-			Extra:     map[string]string{"evidence": strings.Join(evidence, "; ")},
+			Parameter:  p.parameter,
+			Attempt:    attempt,
+			Extra:      map[string]string{"evidence": strings.Join(evidence, "; ")},
+			Confidence: finding.ConfidenceOf(observations, Def.Confidence),
 		}}, nil
 	}
 

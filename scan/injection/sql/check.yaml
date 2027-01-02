@@ -4,7 +4,8 @@ description: "A value changes the SQL statement: the database reports a syntax e
 tags: ["injection"]
 depends_on: []
 findings: ["sql-injection"]
+confidence: confirmed
 intrusive: true
 cost:
-  requests: 7
+  requests: 8
   weight: medium

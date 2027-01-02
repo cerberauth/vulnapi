@@ -4,6 +4,7 @@ description: "The operation declares an authentication requirement but returns t
 tags: []
 depends_on: []
 findings: ["authentication-bypass"]
+confidence: confirmed
 cost:
-  requests: 2
+  requests: 3
   weight: light

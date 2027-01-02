@@ -4,6 +4,7 @@ description: "The response does not restrict browser features with a Permissions
 tags: []
 depends_on: ["proxy.headers.permissions_policy", "misconfiguration.http_headers_fetch"]
 findings: ["missing-permissions-policy"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

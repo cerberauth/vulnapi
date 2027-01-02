@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/openapi"
@@ -35,6 +36,9 @@ type condition struct {
 func probe(ctx context.Context, session *injection.Session, point openapi.InjectionPoint) (*finding.Attempt, string, error) {
 	attempt, payload, err := errorProbe(ctx, session, point)
 	if err != nil || attempt != nil {
+		// a database error shows the quote reached the query, not that it
+		// can be exploited
+		session.SetConfidence(reportx.ConfidenceFirm)
 		return attempt, payload, err
 	}
 
@@ -66,6 +70,9 @@ func probe(ctx context.Context, session *injection.Session, point openapi.Inject
 			return nil, "", err
 		}
 		if same(altered, again) {
+			// the pair is the proof: the neutral condition answers like the
+			// unmodified request, the altering one does not
+			session.SetConfidence("")
 			return altered, value, nil
 		}
 	}

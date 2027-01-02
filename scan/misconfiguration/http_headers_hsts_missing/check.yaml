@@ -4,6 +4,7 @@ description: "Responses lack Strict-Transport-Security, so clients may connect o
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["missing-hsts"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

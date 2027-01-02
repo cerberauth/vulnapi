@@ -320,6 +320,30 @@ func (securityScheme *SecurityScheme) GetQueryParams() url.Values {
 	return query
 }
 
+// Secrets returns the credentials the scheme puts in a request, to mask them in
+// what is reported.
+func (securityScheme *SecurityScheme) Secrets() []string {
+	if securityScheme == nil {
+		return nil
+	}
+	var secrets []string
+	for _, values := range securityScheme.GetHeaders() {
+		for _, value := range values {
+			secrets = append(secrets, value)
+			if _, token, ok := strings.Cut(value, " "); ok {
+				secrets = append(secrets, token)
+			}
+		}
+	}
+	for _, cookie := range securityScheme.GetCookies() {
+		secrets = append(secrets, cookie.Value)
+	}
+	for _, values := range securityScheme.GetQueryParams() {
+		secrets = append(secrets, values...)
+	}
+	return secrets
+}
+
 // WithValue returns a copy of the security scheme sending value: a token, an
 // API key, or user:password for HTTP Basic. The scheme itself, shared between
 // operations, is not modified.

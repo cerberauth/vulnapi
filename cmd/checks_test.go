@@ -92,3 +92,14 @@ func TestEveryCheckAndFindingIsDescribed(t *testing.T) {
 		}
 	}
 }
+
+func TestChecksTableShowsConfidence(t *testing.T) {
+	var out bytes.Buffer
+	cmd := newChecksCmd(checks.NewRegistry())
+	cmd.SetOut(&out)
+	cmd.SetArgs(nil)
+	require.NoError(t, cmd.Execute())
+
+	assert.Regexp(t, `ID\s+NAME\s+SEVERITY\s+CVSS\s+CONFIDENCE`, out.String())
+	assert.Regexp(t, `broken_authorization\.object_replay\s.*\stentative\s`, out.String())
+}
