@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/x/telemetryx/skipreason"
 
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
@@ -103,7 +104,7 @@ var Check = hxcheckdef.NewCheck(Def, func(ctx context.Context, _ harnessx.Target
 		return harnessx.Result{}, err
 	}
 	if attempt.Err != nil {
-		return harnessx.Result{Skipped: true, SkipReason: attempt.Err.Error()}, nil
+		return harnessx.Result{Skipped: true, SkipReason: skipreason.New(skipreason.DependencyFailed, attempt.Err.Error())}, nil
 	}
 
 	wappalyzerClient, err := newWappalyzer()

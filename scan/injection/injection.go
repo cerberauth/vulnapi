@@ -19,6 +19,7 @@ import (
 	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/seclist"
+	"github.com/cerberauth/x/telemetryx/skipreason"
 )
 
 // BaselineCheckID is the internal check sending each operation unmodified.
@@ -34,9 +35,9 @@ func skipReason(target harnessx.Target, resource harnessx.Resource) string {
 	options := scan.GetTargetOptions(target)
 	switch {
 	case !options.AllowIntrusive:
-		return "intrusive checks need --allow-intrusive"
+		return skipreason.New(skipreason.NeedsOptIn, "intrusive checks need --allow-intrusive")
 	case !options.AllowUnsafeMethods && op.Method != http.MethodGet && op.Method != http.MethodHead && op.Method != http.MethodOptions:
-		return "injecting into " + op.Method + " requests needs --allow-unsafe-methods"
+		return skipreason.New(skipreason.NeedsOptIn, "injecting into "+op.Method+" requests needs --allow-unsafe-methods")
 	case len(openapi.InjectionPoints(op)) == 0:
 		return "the operation has no injection point"
 	}
@@ -118,7 +119,7 @@ func NewCheck(def hxcheckdef.CheckDef, technique Technique) harnessx.Check {
 		}
 		baseline, ok := checkutil.Dependency[*finding.Attempt](store, BaselineCheckID, resource.ID)
 		if !ok {
-			return harnessx.Result{Skipped: true, SkipReason: "no baseline response"}, nil
+			return harnessx.Result{Skipped: true, SkipReason: skipreason.New(skipreason.DependencyFailed, "no baseline response")}, nil
 		}
 		session := &Session{Operation: op, Baseline: baseline, budget: scan.GetTargetOptions(target).IntrusiveBudget, resourceID: resource.ID}
 
