@@ -16,6 +16,8 @@ github.com/bits-and-blooms/bitset v1.30.3 h1:Z/DKdLNfpY0etoaHysQhZsjuRrW9htpxtXM
 github.com/bits-and-blooms/bitset v1.30.3/go.mod h1:7hO7Gc7Pp1vODcmWvKMRA9BNmbv6a/7QIWpPxHddWR8=
 github.com/brianvoe/gofakeit/v7 v7.20.8 h1:8C+CpPrHBT4i7qWDUhOwPn/B5bDo/Cf7zF++knwib9s=
 github.com/brianvoe/gofakeit/v7 v7.20.8/go.mod h1:QXuPeBw164PJCzCUZVmgpgHJ3Llj49jSLVkKPMtxtxA=
+github.com/brianvoe/gofakeit/v7 v7.20.11 h1:8l1ZYsXteqS/OkJOirRc9P+/6BhKEE3EMQ9mLtm0U2c=
+github.com/brianvoe/gofakeit/v7 v7.20.11/go.mod h1:QXuPeBw164PJCzCUZVmgpgHJ3Llj49jSLVkKPMtxtxA=
 github.com/cenkalti/backoff/v7 v7.1.5 h1:hAo3Gz+YMtklWHFpMR8onWM60gobDU0k4IhSyrXiFf8=
 github.com/cenkalti/backoff/v7 v7.1.5/go.mod h1:qcKBGwsu4hpxHtQ8tWYsQ+ifzx2+sS+Xx/3jfe30lI8=
 github.com/cerberauth/cache-detective v0.3.1 h1:23TSTHEYa8+N3vlWUkPScTJb48EYsbTVGt9alnLfkvE=
@@ -24,12 +26,16 @@ github.com/cerberauth/cobracurl v0.5.0 h1:XUHQwGvp78uuIJ8PKkE6nu25w+y1Uk4lj7bbgY
 github.com/cerberauth/cobracurl v0.5.0/go.mod h1:V8j8czS0bPD9QIlbMsaPqaKvs9bQaDL6r5HdCbl1AYY=
 github.com/cerberauth/harnessx v0.7.1 h1:kyTjUTQQ6ZdOXhynxroQpgOwTrCmPDGdD87kcE0C5jA=
 github.com/cerberauth/harnessx v0.7.1/go.mod h1:7ggFPLbc6MgMU2Dw8AwdB3obI86r6qftkUOh5auuxhc=
+github.com/cerberauth/harnessx v0.7.2 h1:dXrAu4TBlpjWDzNJlPLZucT2+umS2YpdSKG2xGiILKw=
+github.com/cerberauth/harnessx v0.7.2/go.mod h1:7ggFPLbc6MgMU2Dw8AwdB3obI86r6qftkUOh5auuxhc=
 github.com/cerberauth/jwtop v0.11.0 h1:0iJpN7VZ52XWL+0YqDQisQEMbpBlIr+/DO8p3BCNpcw=
 github.com/cerberauth/jwtop v0.11.0/go.mod h1:qfCNF+l0eELLYE/sw2L7RJjPIp9heZ8qjxyZitTUSkE=
 github.com/cerberauth/proxyaudit v0.5.0 h1:ezcJGqz42sqD274kOzdAtmw3GXb8GGnzdh43VHgewEE=
 github.com/cerberauth/proxyaudit v0.5.0/go.mod h1:fIB05Hute2ahmYRDTAWXNXu0nXuMKNbva24TVuYT1LM=
 github.com/cerberauth/reportx v0.5.0 h1:1a/h3+eOpl4ADwLhRRWgqnaNEIacEoUNCkwiLWp0Iy0=
 github.com/cerberauth/reportx v0.5.0/go.mod h1:aK4+Z96yCjTqZ8QjJsfsaoWbAvG7ix7bwQVwvGQkFEc=
+github.com/cerberauth/reportx v0.6.0 h1:X0fyG4zCb0H5jbM9TXqzEJ5nZEHweZWnBDe3YVB2gNA=
+github.com/cerberauth/reportx v0.6.0/go.mod h1:EJm2c6EXEwPsgAVgGmWReH/wMZ6OtycaD1GvhNRuHOo=
 github.com/cerberauth/x v0.0.0-20261219231924-a188a8b0cb32 h1:zXZT+Dn30salN/kkpkV68VhmzirxfAFFRfAlcxFw7vs=
 github.com/cerberauth/x v0.0.0-20261219231924-a188a8b0cb32/go.mod h1:54+VIy2NNAE03lWEViG7yt8+FVYYOoxK4qJRBHGnv2I=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
@@ -63,6 +69,8 @@ github.com/dlclark/regexp2 v1.11.0 h1:G/nrcoOa7ZXlpoa/91N3X7mM3r8eIlMBBJZvsz/mxK
 github.com/dlclark/regexp2 v1.11.0/go.mod h1:DHkYz0B9wPfa6wondMfaivmHpzrQ3v9q8cnmRbL6yW8=
 github.com/getargvio/argvio-go v0.7.0 h1:ggEedQb0ZBPpqNSKpYauX3dgjfEHIcDb2m3/uv0vcbg=
 github.com/getargvio/argvio-go v0.7.0/go.mod h1:Zfy82Ul4Uz5zkjxvfQOfBcQLsBeS48t54dZ6nl5PSFo=
+github.com/getargvio/argvio-go v0.8.1 h1:hDxSTU/MVzOYgImhoRkW/45l8A9jBuKM9zJcjdvvKxA=
+github.com/getargvio/argvio-go v0.8.1/go.mod h1:Zfy82Ul4Uz5zkjxvfQOfBcQLsBeS48t54dZ6nl5PSFo=
 github.com/getkin/kin-openapi v0.154.0 h1:hO4Dp5xrMktSYxqHuXNcG0DDiRvYD/yjDa7v4vtxviE=
 github.com/getkin/kin-openapi v0.154.0/go.mod h1:gsgcqzr7KS9yu2SGRe3RAN/GILJGckDIpqZ8LZsCOzY=
 github.com/go-logr/logr v1.2.2/go.mod h1:jdQByPbusPIv2/zmleS9BjJVeZ6kBagPoEUsqbVz/1A=
