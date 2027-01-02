@@ -24,6 +24,7 @@ var update = flag.Bool("update", false, "update the golden files")
 
 var (
 	hostPattern = regexp.MustCompile(`127\.0\.0\.1:\d+`)
+	missingPattern = regexp.MustCompile(`proxyaudit-[0-9a-f]{16}`)
 	datePattern = regexp.MustCompile(`\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2}| UTC)?)?`)
 	// volatileFields change from a run to another
 	volatileFields = []string{"scan_date", "first_seen", "last_seen", "fingerprint_hash", "attempt_id", "evidence", "version"}
@@ -97,7 +98,7 @@ func normalize(value interface{}) {
 
 func golden(t *testing.T, name string, output string) {
 	t.Helper()
-	output = datePattern.ReplaceAllString(hostPattern.ReplaceAllString(output, "stub"), "DATE")
+	output = missingPattern.ReplaceAllString(datePattern.ReplaceAllString(hostPattern.ReplaceAllString(output, "stub"), "DATE"), "proxyaudit-MISSING")
 	if strings.HasSuffix(name, ".json") {
 		var report interface{}
 		require.NoError(t, json.Unmarshal([]byte(output[strings.Index(output, "{"):]), &report), output)

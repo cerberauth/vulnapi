@@ -55,6 +55,7 @@ func RegisterFlags(cmd *cobra.Command) *Options {
 	flags.BoolVar(&o.AllowUnsafeMethods, "allow-unsafe-methods", false, "Allow checks to send unsafe HTTP methods (POST, PUT, PATCH, DELETE) with valid credentials")
 	flags.StringVar((*string)(&o.ShortCircuit), "short-circuit", "off", "Skip checks whose findings are already found on the operation: off, shadow (run every check and record what would be skipped) or on")
 	flags.IntVar(&o.Budget, "budget", 0, "Maximum number of requests the scan may send, cheapest and most useful checks first (0 = unlimited)")
+	cobrareportx.RegisterConfidenceFlag(cmd)
 
 	return o
 }

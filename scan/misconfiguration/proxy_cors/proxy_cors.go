@@ -84,6 +84,7 @@ func NewCheck(def hxcheckdef.CheckDef, codes ...string) harnessx.Check {
 		}
 
 		var evidence []string
+		var reported []harnessx.Observation
 		var findingID harnessx.FindingID
 		missing, configured := false, false
 		for _, observation := range observed.Observations {
@@ -97,6 +98,7 @@ func NewCheck(def hxcheckdef.CheckDef, codes ...string) harnessx.Check {
 				continue
 			}
 			evidence = append(evidence, observation.Evidence)
+			reported = append(reported, observation)
 			// a check declaring one finding reports it whatever proxyaudit's is
 			if len(def.Findings) > 1 && findingID != misconfiguration {
 				findingID = observation.FindingID
@@ -112,9 +114,13 @@ func NewCheck(def hxcheckdef.CheckDef, codes ...string) harnessx.Check {
 		}
 
 		return harnessx.Result{Data: &finding.Finding{
-			Parameter: originHeader,
-			Extra:     map[string]string{"evidence": strings.Join(evidence, "; ")},
-			FindingID: findingID,
+			Parameter:        originHeader,
+			Exchange:         reported[0].Exchange,
+			BaselineExchange: reported[0].Baseline,
+			Extra:            map[string]string{"evidence": strings.Join(evidence, "; ")},
+			FindingID:        findingID,
+			// reporting CORS as missing is built from the absence of the others
+			Confidence: finding.ConfidenceOf(reported, def.Confidence),
 		}}, nil
 	})
 }

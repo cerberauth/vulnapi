@@ -35,8 +35,12 @@ func probe(ctx context.Context, session *injection.Session, point openapi.Inject
 		value = point.Value + encodedPayload
 	}
 	attempt, err := session.Send(ctx, point, value)
-	if err != nil || attempt.Response.GetHeader().Get(injectedHeader) == "" {
+	if err != nil {
 		return nil, "", err
+	}
+	injected := func(a *finding.Attempt) bool { return a.Response.GetHeader().Get(injectedHeader) != "" }
+	if !injected(attempt) || !session.Confirm(ctx, attempt, injected) {
+		return nil, "", nil
 	}
 	return attempt, value, nil
 }

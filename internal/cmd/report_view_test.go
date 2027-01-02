@@ -38,3 +38,14 @@ func TestMinSeverityViewAndCheckErrors(t *testing.T) {
 
 	require.NoError(t, WriteReport(t.Context(), c, &reportx.Report{Errors: []reportx.ScanError{{CheckID: "a"}}}, options))
 }
+
+func TestWriteReportHidesFindingsBelowMinConfidence(t *testing.T) {
+	c := &cobra.Command{}
+	options := RegisterFlags(c)
+	require.NoError(t, c.ParseFlags([]string{"--no-color"}))
+	require.NoError(t, options.Resolve(c))
+
+	r := &reportx.Report{Findings: []reportx.Finding{{ID: "a", Confidence: reportx.ConfidenceTentative, Status: reportx.StatusActive}}}
+	require.NoError(t, WriteReport(t.Context(), c, r, options))
+	assert.Len(t, r.Findings, 1)
+}

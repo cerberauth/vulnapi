@@ -127,13 +127,21 @@ func run(ctx context.Context, target scan.TargetOptions, op *operation.Operation
 		}
 		// both identities may be allowed to get this answer, unless the user
 		// says the first one owns the object
-		parameter, confidence := "authorization", reportx.ConfidenceTentative
+		parameter, level := "authorization", reportx.ConfidenceTentative
 		if len(objects) > 0 {
-			parameter, confidence = strings.Join(objects, ", "), reportx.ConfidenceFirm
+			parameter, level = strings.Join(objects, ", "), reportx.ConfidenceFirm
+		}
+		// a second replay rules out a transient answer
+		confidence, confirmed := attempt.Confirm(ctx, level, target.AllowUnsafeMethods, func(again *finding.Attempt) bool {
+			return sameObject(baseline.Response, again.Response)
+		})
+		if !confirmed {
+			continue
 		}
 		return harnessx.Result{Data: &finding.Finding{
 			Parameter:  parameter,
 			Attempt:    attempt,
+			Baseline:   baseline,
 			Extra:      extra,
 			Confidence: confidence,
 		}}, nil

@@ -4,6 +4,7 @@ description: "Responses lack X-Frame-Options, so they can be framed by other sit
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["clickjacking-protection-missing"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

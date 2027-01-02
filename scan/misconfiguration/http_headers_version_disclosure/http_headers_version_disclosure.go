@@ -39,19 +39,22 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 	}
 
 	var headers, evidence []string
+	var disclosed []harnessx.Observation
 	for _, observation := range result.Observations {
 		if observation.Metadata[probebase.MetadataCode] == serverbanner.CodeVersionDisclosed {
 			headers = append(headers, observation.Metadata["header"])
 			evidence = append(evidence, observation.Evidence)
+			disclosed = append(disclosed, observation)
 		}
 	}
 	if len(headers) == 0 {
 		return harnessx.Result{}, nil
 	}
 	return harnessx.Result{Data: &finding.Finding{
-		Parameter: strings.Join(headers, ", "),
-		Attempt:   data.Attempt,
-		Extra:     map[string]string{"evidence": strings.Join(evidence, "; ")},
+		Parameter:  strings.Join(headers, ", "),
+		Attempt:    data.Attempt,
+		Extra:      map[string]string{"evidence": strings.Join(evidence, "; ")},
+		Confidence: finding.ConfidenceOf(disclosed, Def.Confidence),
 	}}, nil
 })
 

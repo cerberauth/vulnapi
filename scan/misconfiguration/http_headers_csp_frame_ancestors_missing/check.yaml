@@ -4,6 +4,7 @@ description: "The Content-Security-Policy does not restrict who can frame respon
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["clickjacking-protection-missing"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

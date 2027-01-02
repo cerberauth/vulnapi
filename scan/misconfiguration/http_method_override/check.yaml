@@ -4,6 +4,7 @@ description: "A method override header or parameter changes the method the serve
 tags: []
 depends_on: []
 findings: ["http-method-override-accepted"]
+confidence: firm
 cost:
-  requests: 17
+  requests: 18
   weight: light

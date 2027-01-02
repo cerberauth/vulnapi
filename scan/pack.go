@@ -44,6 +44,8 @@ type PackCheck struct {
 	Link string
 	// Aliases are the former vulnapi IDs of the check.
 	Aliases []string
+	// Confidence replaces the default confidence of the check.
+	Confidence harnessx.Confidence
 }
 
 // Registrations returns the registrations of the exposed checks and of what
@@ -103,6 +105,7 @@ func (p Pack) Registrations() ([]Registration, error) {
 		}
 		if declared, ok := exposed[check.ID]; ok {
 			registration.Aliases = declared.Aliases
+			check.Confidence = cmp.Or(declared.Confidence, check.Confidence)
 			if declared.Link != "" {
 				check.Findings = slices.Clone(check.Findings)
 				for j := range check.Findings {

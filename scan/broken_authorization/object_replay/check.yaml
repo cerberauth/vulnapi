@@ -4,6 +4,7 @@ description: "Replays the request of an identity on an object with the credentia
 tags: []
 depends_on: []
 findings: ["broken-object-level-authorization"]
+confidence: tentative
 cost:
-  requests: 3
+  requests: 4
   weight: medium

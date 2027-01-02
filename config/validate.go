@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/cerberauth/reportx/format"
+	cobrareportx "github.com/cerberauth/x/cobrax/reportx"
 )
 
 var severityNames = map[string]float64{
@@ -213,6 +214,11 @@ func (r *Report) validate(field string, errs *validationErrors) {
 	if r.FailOn != "" {
 		_, err := ParseFailOn(r.FailOn)
 		errs.add(field+".failOn", err)
+	}
+	if r.MinConfidence != "" {
+		if _, err := cobrareportx.ParseMinConfidence(r.MinConfidence); err != nil {
+			errs.add(field+".minConfidence", fmt.Errorf("unknown confidence %q: want tentative, firm or confirmed", r.MinConfidence))
+		}
 	}
 	for i, output := range r.Outputs {
 		outputField := fmt.Sprintf("%s.outputs[%d]", field, i)

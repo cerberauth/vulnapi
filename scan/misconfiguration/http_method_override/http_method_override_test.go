@@ -132,7 +132,7 @@ func TestHTTPMethodOverrideScanHandler_Failed_With_Header(t *testing.T) {
 	result, err := runHTTPMethodOverrideCheck(op)
 
 	require.NoError(t, err)
-	assert.Equal(t, 4, httpmock.GetTotalCallCount())
+	assert.Equal(t, 5, httpmock.GetTotalCallCount())
 	f, ok := harnessx.DataAs[*finding.Finding](result)
 	require.True(t, ok)
 	winningOp, ok := f.Data.(*operation.Operation)
@@ -160,7 +160,7 @@ func TestHTTPMethodOverrideScanHandler_Failed_With_Query_Parameter(t *testing.T)
 	result, err := runHTTPMethodOverrideCheck(op)
 
 	require.NoError(t, err)
-	assert.Equal(t, 7, httpmock.GetTotalCallCount())
+	assert.Equal(t, 8, httpmock.GetTotalCallCount())
 	f, ok := harnessx.DataAs[*finding.Finding](result)
 	require.True(t, ok)
 	winningOp, ok := f.Data.(*operation.Operation)
@@ -240,7 +240,7 @@ func TestHTTPMethodOverrideScanHandler_Failed_When_Wire_Method_Answers_Different
 	result, err := runHTTPMethodOverrideCheck(op)
 
 	require.NoError(t, err)
-	assert.Equal(t, 4, httpmock.GetTotalCallCount())
+	assert.Equal(t, 5, httpmock.GetTotalCallCount())
 	_, ok := harnessx.DataAs[*finding.Finding](result)
 	assert.True(t, ok)
 }

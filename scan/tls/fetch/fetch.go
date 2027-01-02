@@ -121,9 +121,10 @@ var Check = checkdef.NewCheck(
 	},
 )
 
-func (h *Host) findingFor(codes []string) *finding.Finding {
+func (h *Host) findingFor(codes []string, fallback string) *finding.Finding {
 	var matched []string
 	var evidence []string
+	var reported []harnessx.Observation
 	for _, observation := range h.Observations {
 		code := observation.Metadata[probebase.MetadataCode]
 		if !slices.Contains(codes, code) {
@@ -131,13 +132,15 @@ func (h *Host) findingFor(codes []string) *finding.Finding {
 		}
 		matched = append(matched, code)
 		evidence = append(evidence, observation.Title+": "+observation.Evidence)
+		reported = append(reported, observation)
 	}
 	if len(matched) == 0 {
 		return nil
 	}
 	return &finding.Finding{
-		Parameter: h.Address,
-		Operation: h.Operation,
+		Confidence: finding.ConfidenceOf(reported, fallback),
+		Parameter:  h.Address,
+		Operation:  h.Operation,
 		Extra: map[string]string{
 			"host":     h.Address,
 			"codes":    strings.Join(matched, ", "),
@@ -155,7 +158,7 @@ func NewCodeCheck(def checkdef.CheckDef, source harnessx.CheckID, codes ...strin
 			}
 			var findings []*finding.Finding
 			for _, host := range result.Hosts {
-				if f := host.findingFor(codes); f != nil {
+				if f := host.findingFor(codes, def.Confidence); f != nil {
 					findings = append(findings, f)
 				}
 			}

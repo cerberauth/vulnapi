@@ -4,6 +4,7 @@
     "name": "Authentication is expected but can be bypassed",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-306"
     ],
@@ -19,6 +20,7 @@
     "name": "Broken Function Level Authorization",
     "severity": "high",
     "cvss_score": 8.6,
+    "confidence": "tentative",
     "cwe": [
       "CWE-862"
     ],
@@ -32,6 +34,7 @@
     "name": "Broken Object Level Authorization",
     "severity": "high",
     "cvss_score": 7.1,
+    "confidence": "tentative",
     "cwe": [
       "CWE-639"
     ],
@@ -45,6 +48,7 @@
     "name": "Operation May Accept Unauthenticated Requests",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-306"
     ],
@@ -60,6 +64,7 @@
     "name": "Discoverable OpenAPI Path",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "firm",
     "cwe": [
       "CWE-200"
     ],
@@ -76,6 +81,7 @@
     "name": "Discoverable exposed files",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "firm",
     "cwe": [
       "CWE-538"
     ],
@@ -91,6 +97,7 @@
     "name": "Exposed management endpoints",
     "severity": "high",
     "cvss_score": 8.8,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-284"
     ],
@@ -106,6 +113,7 @@
     "name": "Discoverable GraphQL Path",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "firm",
     "cwe": [
       "CWE-200"
     ],
@@ -122,6 +130,7 @@
     "name": "Discoverable healthcheck endpoint",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "firm",
     "cwe": [
       "CWE-200"
     ],
@@ -137,6 +146,7 @@
     "name": "Service Fingerprinting",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "firm",
     "cwe": [
       "CWE-200"
     ],
@@ -153,6 +163,7 @@
     "name": "Discoverable well-known path",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "firm",
     "cwe": [
       "CWE-200"
     ],
@@ -170,6 +181,7 @@
     "name": "GraphQL Introspection enabled",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-200"
     ],
@@ -183,6 +195,7 @@
     "name": "Command Injection",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-78"
     ],
@@ -196,6 +209,7 @@
     "name": "CRLF Injection",
     "severity": "medium",
     "cvss_score": 5.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-113"
     ],
@@ -209,6 +223,7 @@
     "name": "LDAP Injection",
     "severity": "high",
     "cvss_score": 8.8,
+    "confidence": "firm",
     "cwe": [
       "CWE-90"
     ],
@@ -222,6 +237,7 @@
     "name": "Open Redirect",
     "severity": "medium",
     "cvss_score": 5.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-601"
     ],
@@ -235,6 +251,7 @@
     "name": "SQL Injection",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-89"
     ],
@@ -248,6 +265,7 @@
     "name": "XPath Injection",
     "severity": "high",
     "cvss_score": 8.7,
+    "confidence": "firm",
     "cwe": [
       "CWE-643"
     ],
@@ -261,6 +279,7 @@
     "name": "XML External Entity",
     "severity": "high",
     "cvss_score": 8.8,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-611"
     ],
@@ -274,6 +293,7 @@
     "name": "Algorithm None",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -289,6 +309,7 @@
     "name": "Audience Not Validated",
     "severity": "high",
     "cvss_score": 8.6,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-287"
     ],
@@ -302,6 +323,7 @@
     "name": "Blank Secret",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -318,6 +340,7 @@
     "name": "Claim Removal",
     "severity": "high",
     "cvss_score": 8.6,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-287"
     ],
@@ -331,6 +354,7 @@
     "name": "Expired Token Accepted",
     "severity": "high",
     "cvss_score": 8.6,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-613"
     ],
@@ -344,6 +368,7 @@
     "name": "Claim Fuzzing",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "tentative",
     "cwe": [
       "CWE-20"
     ],
@@ -360,6 +385,7 @@
     "name": "HMAC Confusion",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -376,6 +402,7 @@
     "name": "Issuer Not Validated",
     "severity": "high",
     "cvss_score": 8.6,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-287"
     ],
@@ -389,6 +416,7 @@
     "name": "JKU Header Injection",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-346"
     ],
@@ -404,6 +432,7 @@
     "name": "JWK Header Injection",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -419,6 +448,7 @@
     "name": "KID Path Traversal",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -436,6 +466,7 @@
     "name": "KID SQL Injection",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -453,6 +484,7 @@
     "name": "Long Token Lifetime",
     "severity": "medium",
     "cvss_score": 6.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-613"
     ],
@@ -466,6 +498,7 @@
     "name": "Missing Expiry",
     "severity": "medium",
     "cvss_score": 6.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-613"
     ],
@@ -479,6 +512,7 @@
     "name": "No Verification",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -495,6 +529,7 @@
     "name": "Null Signature",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -510,6 +545,7 @@
     "name": "Psychic Signature",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-347"
     ],
@@ -525,6 +561,7 @@
     "name": "Scope Not Validated",
     "severity": "high",
     "cvss_score": 8.6,
+    "confidence": "tentative",
     "cwe": [
       "CWE-287"
     ],
@@ -538,6 +575,7 @@
     "name": "Timestamp Tampering",
     "severity": "high",
     "cvss_score": 8.6,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-613"
     ],
@@ -553,6 +591,7 @@
     "name": "Weak Secret",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-345"
     ],
@@ -569,6 +608,7 @@
     "name": "X5C Header Injection",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-295"
     ],
@@ -584,6 +624,7 @@
     "name": "X5U Header Injection",
     "severity": "critical",
     "cvss_score": 9.3,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-295"
     ],
@@ -599,6 +640,7 @@
     "name": "Cookies not HTTP-Only",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-1004"
     ],
@@ -614,6 +656,7 @@
     "name": "Cookies not Secure",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-614"
     ],
@@ -629,6 +672,7 @@
     "name": "Cookies SameSite set to None",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-1275"
     ],
@@ -644,6 +688,7 @@
     "name": "Cookies Expires not set",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-613"
     ],
@@ -659,6 +704,7 @@
     "name": "Cookies SameSite not set",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-1275"
     ],
@@ -674,6 +720,7 @@
     "name": "Directory listing is enabled",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-548"
     ],
@@ -687,6 +734,7 @@
     "name": "Authenticated response is cacheable",
     "severity": "medium",
     "cvss_score": 6.3,
+    "confidence": "firm",
     "cwe": [
       "CWE-525"
     ],
@@ -700,6 +748,7 @@
     "name": "X-Content-Type-Options Header is missing",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-16"
     ],
@@ -713,6 +762,7 @@
     "name": "CORS Headers are missing",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-942"
     ],
@@ -726,6 +776,7 @@
     "name": "CORS accepts the null origin",
     "severity": "high",
     "cvss_score": 7.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-942"
     ],
@@ -739,6 +790,7 @@
     "name": "CORS reflects arbitrary origins",
     "severity": "high",
     "cvss_score": 7.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-942"
     ],
@@ -752,6 +804,7 @@
     "name": "CORS origin validation is weak",
     "severity": "high",
     "cvss_score": 7.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-942"
     ],
@@ -765,6 +818,7 @@
     "name": "CORS Allow-Origin Header is set to wildcard (*)",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-942"
     ],
@@ -778,6 +832,7 @@
     "name": "CORS allows a wildcard origin with credentials",
     "severity": "high",
     "cvss_score": 7.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-942"
     ],
@@ -791,6 +846,7 @@
     "name": "CSP frame-ancestors policy is not set",
     "severity": "medium",
     "cvss_score": 5.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-1021"
     ],
@@ -804,6 +860,7 @@
     "name": "CSP Header is not set",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-1021"
     ],
@@ -817,6 +874,7 @@
     "name": "CSP allows unsafe-inline",
     "severity": "medium",
     "cvss_score": 5.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-693"
     ],
@@ -830,6 +888,7 @@
     "name": "X-Frame-Options Header is missing",
     "severity": "medium",
     "cvss_score": 5.1,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-1021"
     ],
@@ -843,6 +902,7 @@
     "name": "HSTS max-age is too short",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-16"
     ],
@@ -856,6 +916,7 @@
     "name": "HSTS Header is missing",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-16"
     ],
@@ -869,6 +930,7 @@
     "name": "Permissions-Policy Header is not set",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-1021"
     ],
@@ -882,6 +944,7 @@
     "name": "Referrer-Policy Header is missing or unsafe",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-200"
     ],
@@ -895,6 +958,7 @@
     "name": "Server version is disclosed",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-200"
     ],
@@ -908,6 +972,7 @@
     "name": "Possible HTTP Method Override detected",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "firm",
     "cwe": [
       "CWE-16"
     ],
@@ -921,6 +986,7 @@
     "name": "Possible HTTP Method Override with authentication bypass detected",
     "severity": "high",
     "cvss_score": 8.8,
+    "confidence": "firm",
     "cwe": [
       "CWE-287"
     ],
@@ -934,6 +1000,7 @@
     "name": "HTTP TRACE Method enabled",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-489"
     ],
@@ -947,6 +1014,7 @@
     "name": "HTTP TRACK Method enabled",
     "severity": "info",
     "cvss_score": 0,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-489"
     ],
@@ -960,6 +1028,7 @@
     "name": "Verbose errors disclose internal details",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-209"
     ],
@@ -973,6 +1042,7 @@
     "name": "TLS Certificate Expired",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-298"
     ],
@@ -986,6 +1056,7 @@
     "name": "TLS Certificate Hostname Mismatch",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-297"
     ],
@@ -999,6 +1070,7 @@
     "name": "TLS Certificate Not Trusted",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-295"
     ],
@@ -1012,6 +1084,7 @@
     "name": "Weak TLS Cipher Suite Accepted",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-327"
     ],
@@ -1025,6 +1098,7 @@
     "name": "SSLv2 Enabled (DROWN, CVE-2016-0800)",
     "severity": "high",
     "cvss_score": 8.2,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-327"
     ],
@@ -1038,6 +1112,7 @@
     "name": "TLS Forward Secrecy Missing or Weak",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-326"
     ],
@@ -1051,6 +1126,7 @@
     "name": "Heartbleed (CVE-2014-0160)",
     "severity": "high",
     "cvss_score": 8.7,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-125"
     ],
@@ -1064,6 +1140,7 @@
     "name": "HTTP Accepted Without TLS",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-319"
     ],
@@ -1077,6 +1154,7 @@
     "name": "Deprecated TLS Protocol Version Accepted",
     "severity": "medium",
     "cvss_score": 6.9,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-326"
     ],
@@ -1090,6 +1168,7 @@
     "name": "RSA Padding Oracle (ROBOT)",
     "severity": "high",
     "cvss_score": 8.2,
+    "confidence": "confirmed",
     "cwe": [
       "CWE-203"
     ],

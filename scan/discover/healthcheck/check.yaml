@@ -4,6 +4,7 @@ description: "A healthcheck endpoint answers at a common path."
 tags: []
 depends_on: []
 findings: ["discoverable-healthcheck-endpoint"]
+confidence: firm
 cost:
   requests: 24
   weight: light

@@ -4,6 +4,7 @@ description: "The response to an authenticated request does not forbid shared ca
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["cacheable-authenticated-response"]
+confidence: firm
 cost:
   requests: 0
   weight: light

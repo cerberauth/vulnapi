@@ -28,10 +28,12 @@ INFO FINDINGS (1)
     URL:        http://stub
     Parameter:  http://stub/health
     CWE:        CWE-200 – Exposure of Sensitive Information
+    Confidence:  firm
     OWASP:      API7:2023
     Status:     active
     Tags:       information-disclosure
     Evidence:   GET http://stub/health → 200
+    Baseline:   GET http://stub/proxyaudit-MISSING → 404
 
     Description
       A healthcheck endpoint answers at a common path.

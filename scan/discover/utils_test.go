@@ -93,8 +93,9 @@ func TestScanURLs_Failed_WhenFoundExposedURLs(t *testing.T) {
 	f, err := discover.ScanURLs(context.Background(), []string{"path1", "path2"}, op, securityScheme)
 
 	require.NoError(t, err)
-	// both paths, the missing one and the evidence of the exposed one
-	assert.Equal(t, 4, httpmock.GetTotalCallCount())
+	// both paths, the missing one, the confirmation and the evidence of the
+	// exposed one
+	assert.Equal(t, 5, httpmock.GetTotalCallCount())
 	require.NotNil(t, f)
 	assert.Equal(t, "http://localhost:1234/path2", f.Parameter)
 }
