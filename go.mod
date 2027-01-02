@@ -3,15 +3,15 @@ module github.com/cerberauth/vulnapi
 go 1.27.5
 
 require (
-	github.com/brianvoe/gofakeit/v7 v7.20.8
+	github.com/brianvoe/gofakeit/v7 v7.20.11
 	github.com/cerberauth/cache-detective v0.3.1
 	github.com/cerberauth/cobracurl v0.5.0
-	github.com/cerberauth/harnessx v0.7.1
+	github.com/cerberauth/harnessx v0.7.2
 	github.com/cerberauth/jwtop v0.11.0
 	github.com/cerberauth/proxyaudit v0.5.0
-	github.com/cerberauth/reportx v0.5.0
+	github.com/cerberauth/reportx v0.6.0
 	github.com/cerberauth/x v0.0.0-20261219231924-a188a8b0cb32
-	github.com/getargvio/argvio-go v0.7.0
+	github.com/getargvio/argvio-go v0.8.1
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
