@@ -20,6 +20,8 @@ github.com/cenkalti/backoff/v7 v7.1.5 h1:hAo3Gz+YMtklWHFpMR8onWM60gobDU0k4IhSyrX
 github.com/cenkalti/backoff/v7 v7.1.5/go.mod h1:qcKBGwsu4hpxHtQ8tWYsQ+ifzx2+sS+Xx/3jfe30lI8=
 github.com/cerberauth/cache-detective v0.3.2-0.20270102112510-5b2c4ce87d90 h1:QiMogRzpZq4F0ByWYM2FQdZFe/8ExiOSO1rhIc6+Lws=
 github.com/cerberauth/cache-detective v0.3.2-0.20270102112510-5b2c4ce87d90/go.mod h1:Q7ZezmLuP4IqdzGxuryYR9rFUM01IxZYRkaBpbxlyDE=
+github.com/cerberauth/cache-detective v0.3.2-0.20270102120836-69761bd60ad4 h1:zV7KpB151F+CP2CMTXtf1F+U0+4doze0quyodvbFpoU=
+github.com/cerberauth/cache-detective v0.3.2-0.20270102120836-69761bd60ad4/go.mod h1:Q7ZezmLuP4IqdzGxuryYR9rFUM01IxZYRkaBpbxlyDE=
 github.com/cerberauth/cobracurl v0.5.0 h1:XUHQwGvp78uuIJ8PKkE6nu25w+y1Uk4lj7bbgYafgBY=
 github.com/cerberauth/cobracurl v0.5.0/go.mod h1:V8j8czS0bPD9QIlbMsaPqaKvs9bQaDL6r5HdCbl1AYY=
 github.com/cerberauth/harnessx v0.7.2-0.20270102110237-2b319a01b2c4 h1:uy10FkshVeT+dGGqaeMuyzKyeUmxiZ0bsldac1aonEo=
