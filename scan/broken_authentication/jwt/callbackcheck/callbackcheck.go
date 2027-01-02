@@ -21,6 +21,7 @@ import (
 	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/scan"
 	"github.com/cerberauth/vulnapi/scan/broken_authentication/jwt/checkbase"
+	"github.com/cerberauth/x/telemetryx/skipreason"
 	jwtlib "github.com/golang-jwt/jwt/v5"
 )
 
@@ -78,7 +79,7 @@ func New(base harnessx.Check, injection Injection) harnessx.Check {
 		}
 		baseline, ok := store.GetForResource(jwtopcheckbase.CheckIDBaseline, resource.ID)
 		if !ok || baseline.Err != nil || baseline.Skipped {
-			return harnessx.Result{Skipped: true, SkipReason: "no baseline response"}, nil
+			return harnessx.Result{Skipped: true, SkipReason: skipreason.New(skipreason.DependencyFailed, "no baseline response")}, nil
 		}
 		// the pack reads the baseline of a single target
 		baseline.ResourceID = ""

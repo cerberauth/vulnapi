@@ -1,47 +1,15 @@
 package telemetry_test
 
 import (
-	"context"
-	"crypto/x509"
 	"errors"
-	"fmt"
-	"io"
-	"net"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
-	"syscall"
 	"testing"
 
 	"github.com/cerberauth/vulnapi/internal/telemetry"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
-
-func TestErrorClass(t *testing.T) {
-	tests := []struct {
-		name string
-		err  error
-		want string
-	}{
-		{"nil", nil, ""},
-		{"canceled", context.Canceled, telemetry.ReasonCanceled},
-		{"deadline", context.DeadlineExceeded, telemetry.ReasonTimeout},
-		{"wrapped deadline", &url.Error{Op: "Get", URL: "https://secret.example/path", Err: context.DeadlineExceeded}, telemetry.ReasonTimeout},
-		{"dns", &net.DNSError{Err: "no such host", Name: "secret.example"}, telemetry.ReasonDNS},
-		{"refused", &net.OpError{Op: "dial", Err: syscall.ECONNREFUSED}, telemetry.ReasonRefused},
-		{"reset", fmt.Errorf("read: %w", syscall.ECONNRESET), telemetry.ReasonReset},
-		{"eof", io.EOF, telemetry.ReasonReset},
-		{"unknown authority", x509.UnknownAuthorityError{}, telemetry.ReasonTLS},
-		{"hostname", x509.HostnameError{Host: "secret.example"}, telemetry.ReasonTLS},
-		{"other", errors.New("something about secret.example"), telemetry.ReasonOther},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.want, telemetry.ErrorClass(tt.err))
-		})
-	}
-}
 
 func TestStatusLabel(t *testing.T) {
 	for code, want := range map[int]string{

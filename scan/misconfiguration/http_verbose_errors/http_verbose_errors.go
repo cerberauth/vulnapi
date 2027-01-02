@@ -15,6 +15,7 @@ import (
 	"github.com/cerberauth/vulnapi/findings"
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/x/telemetryx/skipreason"
 )
 
 //go:embed check.yaml
@@ -28,7 +29,7 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 		return harnessx.Result{Err: errors.New("http_verbose_errors: resource missing *operation.Operation")}, nil
 	}
 	if !isSafe(op.Method) && !scan.GetTargetOptions(target).AllowUnsafeMethods {
-		return harnessx.Result{Skipped: true, SkipReason: "sending malformed " + op.Method + " requests needs --allow-unsafe-methods"}, nil
+		return harnessx.Result{Skipped: true, SkipReason: skipreason.New(skipreason.NeedsOptIn, "sending malformed "+op.Method+" requests needs --allow-unsafe-methods")}, nil
 	}
 
 	probes, err := malformedRequests(op)

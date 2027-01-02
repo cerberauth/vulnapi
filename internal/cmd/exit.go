@@ -5,15 +5,16 @@ import (
 	"strings"
 
 	"github.com/cerberauth/reportx"
+	"github.com/cerberauth/x/telemetryx"
 )
 
 const (
 	// ExitFindings is the exit status of a scan with findings at or above the
 	// --fail-on level.
-	ExitFindings = 1
+	ExitFindings = telemetryx.ExitFindings
 	// ExitFailure is the exit status of a scan which could not run, or whose
 	// checks errored when --fail-on-error is set.
-	ExitFailure = 2
+	ExitFailure = telemetryx.ExitFailure
 
 	// maxPrintedErrors bounds the check errors printed after a scan.
 	maxPrintedErrors = 3

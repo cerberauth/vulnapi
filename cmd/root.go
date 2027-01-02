@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 
+	"github.com/getargvio/argvio-go/cobrasdk"
 	"github.com/spf13/cobra"
 
 	configcmd "github.com/cerberauth/vulnapi/cmd/config"
@@ -67,6 +68,8 @@ func NewRootCmd(projectVersion, commit, date string, extensions ...vulnapiscan.R
 	internalCmd.AddConfigFlags(rootCmd.PersistentFlags())
 	rootCmd.PersistentFlags().BoolVarP(&sqaOptOut, "sqa-opt-out", "", false, "Opt out of sending anonymous usage statistics and crash reports to help improve the tool")
 
+	markFindings(rootCmd)
+
 	return rootCmd
 }
 
@@ -74,7 +77,7 @@ func NewRootCmd(projectVersion, commit, date string, extensions ...vulnapiscan.R
 // own, and exits with its status.
 func Execute(projectVersion, commit, date string, extensions ...vulnapiscan.Registration) {
 	c := NewRootCmd(projectVersion, commit, date, extensions...)
-	argvioShutdown := telemetryx.Instrument(c, projectVersion, argvioAPIKey)
+	argvioShutdown := telemetryx.Instrument(c, projectVersion, argvioAPIKey, telemetryx.WithExitCode(commandExitCode))
 	defer func() {
 		_ = argvioShutdown(context.Background())
 		if otelShutdown != nil {
@@ -96,17 +99,41 @@ func Execute(projectVersion, commit, date string, extensions ...vulnapiscan.Regi
 	}
 }
 
-// exitCode returns the exit status of a command which failed: a scan which
-// could not run is told apart from one which found issues.
+// markFindings says that a scan or discovery exiting because it found
+// vulnerabilities did not fail.
+func markFindings(command *cobra.Command) {
+	if isScan(command) {
+		cobrasdk.MarkVerdict(command, internalCmd.ExitFindings)
+	}
+	for _, sub := range command.Commands() {
+		markFindings(sub)
+	}
+}
+
+// isScan says whether command is the scan or discover command, or one of theirs.
+func isScan(command *cobra.Command) bool {
+	for ; command.HasParent(); command = command.Parent() {
+		if parent := command.Parent(); !parent.HasParent() && (command.Name() == "scan" || command.Name() == "discover") {
+			return true
+		}
+	}
+	return false
+}
+
+// exitCode returns the exit status of the command args name, which failed.
 func exitCode(root *cobra.Command, args []string) int {
 	command, _, err := root.Find(args)
 	if err != nil {
 		return 1
 	}
-	for ; command.HasParent(); command = command.Parent() {
-		if parent := command.Parent(); !parent.HasParent() && (command.Name() == "scan" || command.Name() == "discover") {
-			return internalCmd.ExitFailure
-		}
+	return commandExitCode(command, err)
+}
+
+// commandExitCode returns the exit status of a command which failed: a scan
+// which could not run is told apart from one which found issues.
+func commandExitCode(command *cobra.Command, _ error) int {
+	if isScan(command) {
+		return internalCmd.ExitFailure
 	}
 	return 1
 }

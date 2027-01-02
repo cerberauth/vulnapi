@@ -18,6 +18,7 @@ import (
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/operation"
 	"github.com/cerberauth/vulnapi/scan"
+	"github.com/cerberauth/x/telemetryx/skipreason"
 )
 
 // Kind is which operations a check replays.
@@ -49,13 +50,13 @@ func run(ctx context.Context, target scan.TargetOptions, op *operation.Operation
 	scheme := op.PrimarySecurityScheme()
 	switch {
 	case len(target.Identities) == 0:
-		return skipped("no second identity configured")
+		return skipped(skipreason.New(skipreason.MissingCredential, "no second identity configured"))
 	case scheme.GetType() == auth.None || !scheme.HasValidValue():
 		return skipped("the operation is sent without credentials")
 	case op.AcceptsUnauthenticated():
 		return skipped("operation allows anonymous access")
 	case !isSafe(op.Method) && !target.AllowUnsafeMethods:
-		return skipped("replaying " + op.Method + " requests needs --allow-unsafe-methods")
+		return skipped(skipreason.New(skipreason.NeedsOptIn, "replaying "+op.Method+" requests needs --allow-unsafe-methods"))
 	}
 
 	request, err := op.Clone()
@@ -89,7 +90,7 @@ func run(ctx context.Context, target scan.TargetOptions, op *operation.Operation
 		return harnessx.Result{}, err
 	}
 	if status := baseline.Response.GetStatusCode(); status < http.StatusOK || status >= http.StatusMultipleChoices {
-		return skipped("the request of the first identity did not succeed: " + strconv.Itoa(status))
+		return skipped(skipreason.New(skipreason.DependencyFailed, "the request of the first identity did not succeed: "+strconv.Itoa(status)))
 	}
 
 	replayed := false
@@ -140,7 +141,7 @@ func run(ctx context.Context, target scan.TargetOptions, op *operation.Operation
 	}
 
 	if !replayed {
-		return skipped("no other identity has a credential for security scheme " + scheme.GetName())
+		return skipped(skipreason.New(skipreason.MissingCredential, "no other identity has a credential for security scheme "+scheme.GetName()))
 	}
 	return harnessx.Result{}, nil
 }

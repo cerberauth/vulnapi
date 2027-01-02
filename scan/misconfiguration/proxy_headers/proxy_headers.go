@@ -21,6 +21,7 @@ import (
 	"github.com/cerberauth/vulnapi/internal/checkutil"
 	"github.com/cerberauth/vulnapi/scan"
 	httpheadersfetch "github.com/cerberauth/vulnapi/scan/misconfiguration/http_headers_fetch"
+	"github.com/cerberauth/x/telemetryx/skipreason"
 )
 
 // fetchCheck stands in for proxyaudit's shared fetch, so that the embedded
@@ -34,7 +35,7 @@ var fetchCheck = harnessx.Check{
 	RunResource: func(_ context.Context, _ harnessx.Target, resource harnessx.Resource, store harnessx.ResultStore) (harnessx.Result, error) {
 		data, ok := checkutil.Dependency[*httpheadersfetch.FetchResult](store, httpheadersfetch.HTTPHeadersFetchScanID, resource.ID)
 		if !ok || data.Attempt == nil || data.Attempt.Response == nil {
-			return harnessx.Result{Skipped: true, SkipReason: "no response to inspect"}, nil
+			return harnessx.Result{Skipped: true, SkipReason: skipreason.New(skipreason.DependencyFailed, "no response to inspect")}, nil
 		}
 		response := data.Attempt.Response
 		return harnessx.DataResult(&probebase.FetchResult{

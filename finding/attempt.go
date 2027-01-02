@@ -9,6 +9,7 @@ import (
 	"github.com/cerberauth/harnessx/probe"
 	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/operation"
+	"github.com/cerberauth/x/httpx"
 	"github.com/google/uuid"
 )
 
@@ -73,7 +74,10 @@ func fetch(ctx context.Context, client *http.Client, op *operation.Operation, se
 		RequestBody: op.Body,
 	}
 
-	resp, doErr := probe.DoResponse(ctx, client, req)
+	// the operation's client is not the harnessx probe, which counts its own
+	counted := *client
+	counted.Transport = httpx.CountRequests(client.Transport)
+	resp, doErr := probe.DoResponse(ctx, &counted, req)
 	if doErr != nil {
 		attempt.Err = doErr
 		return attempt, doErr

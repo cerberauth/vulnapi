@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/cerberauth/harnessx"
-	"github.com/cerberauth/vulnapi/internal/telemetry"
+	"github.com/cerberauth/x/telemetryx/errclass"
 	"github.com/cerberauth/x/telemetryx/scanmetrics"
 	"github.com/getargvio/argvio-go"
 )
@@ -34,6 +34,6 @@ func (r *checkMetricsReporter) OnCheckComplete(result harnessx.Result) {
 	}
 	check := scanmetrics.Identifier(string(result.CheckID))
 	if result.Err != nil {
-		checkErrors.Add(r.ctx, 1, check, telemetry.ErrorClass(result.Err))
+		checkErrors.Add(r.ctx, 1, check, errclass.Of(result.Err))
 	}
 }
