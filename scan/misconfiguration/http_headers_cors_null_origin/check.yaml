@@ -4,6 +4,7 @@ description: "The API allows Origin: null, which sandboxed iframes and local fil
 tags: []
 depends_on: ["proxy.headers.cors"]
 findings: ["cors-misconfiguration"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

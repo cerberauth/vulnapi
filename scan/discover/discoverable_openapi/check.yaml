@@ -4,6 +4,7 @@ description: "An OpenAPI document is served at a common path, describing the API
 tags: []
 depends_on: []
 findings: ["discoverable-openapi"]
+confidence: firm
 cost:
   requests: 106
   weight: light

@@ -4,6 +4,7 @@ description: "A GraphQL endpoint answers at a common path, so anyone can find it
 tags: []
 depends_on: []
 findings: ["discoverable-graphql-endpoint"]
+confidence: firm
 cost:
   requests: 90
   weight: light

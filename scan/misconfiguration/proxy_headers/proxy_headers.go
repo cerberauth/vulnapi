@@ -102,12 +102,14 @@ func NewCheck(def hxcheckdef.CheckDef, source harnessx.CheckID, header string, c
 		}
 
 		var evidence []string
+		var reported []harnessx.Observation
 		informational := true
 		for _, observation := range observed.Observations {
 			if !slices.Contains(codes, observation.Metadata[probebase.MetadataCode]) {
 				continue
 			}
 			evidence = append(evidence, observation.Evidence)
+			reported = append(reported, observation)
 			informational = informational && observation.Informational
 		}
 		if len(evidence) == 0 {
@@ -123,6 +125,7 @@ func NewCheck(def hxcheckdef.CheckDef, source harnessx.CheckID, header string, c
 			Attempt:       data.Attempt,
 			Extra:         map[string]string{"evidence": strings.Join(evidence, "; ")},
 			Informational: informational,
+			Confidence:    finding.ConfidenceOf(reported, def.Confidence),
 		}}, nil
 	})
 }

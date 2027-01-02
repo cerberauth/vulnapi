@@ -4,6 +4,7 @@ description: "The allow-list compares a prefix or a suffix of the Origin, so dom
 tags: []
 depends_on: ["proxy.headers.cors"]
 findings: ["cors-misconfiguration", "cors-origin-reflection"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

@@ -37,7 +37,7 @@ func probe(ctx context.Context, session *injection.Session, point openapi.Inject
 		if err != nil {
 			return nil, "", err
 		}
-		if redirectsToPayload(attempt) {
+		if redirectsToPayload(attempt) && session.Confirm(ctx, attempt, redirectsToPayload) {
 			return attempt, payload, nil
 		}
 	}

@@ -10,6 +10,7 @@ import (
 	"github.com/cerberauth/cache-detective/cache/checks/cacheability"
 	"github.com/cerberauth/harnessx"
 	hxcheckdef "github.com/cerberauth/harnessx/checkdef"
+	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/findings"
@@ -62,11 +63,20 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(_ context.Context, _ harnessx.
 		Parameter: httpheadersfetch.CacheControlHTTPHeader,
 		Attempt:   data.Attempt,
 		Extra:     extra,
+		// a response marked public is cacheable as a plain fact
+		Confidence: publicConfidence(cacheControl),
 	}}, nil
 })
 
 // sharedCacheable reports whether a Cache-Control value lets a shared cache
 // reuse the response.
+func publicConfidence(value string) reportx.Confidence {
+	if cacheability.ParseCacheControl(value).Public {
+		return reportx.ConfidenceConfirmed
+	}
+	return ""
+}
+
 func sharedCacheable(value string) bool {
 	cc := cacheability.ParseCacheControl(value)
 	return cc.Public || (!cc.NoStore && !cc.Private && !cc.NoCache)

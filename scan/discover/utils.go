@@ -1,10 +1,12 @@
 package discover
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -12,6 +14,7 @@ import (
 	"github.com/cerberauth/harnessx"
 	"github.com/cerberauth/proxyaudit/proxy/probebase"
 	"github.com/cerberauth/proxyaudit/proxy/scanctx"
+	"github.com/cerberauth/reportx"
 	"github.com/cerberauth/vulnapi/auth"
 	"github.com/cerberauth/vulnapi/finding"
 	"github.com/cerberauth/vulnapi/operation"
@@ -153,11 +156,32 @@ func scan(ctx context.Context, signatures []probebase.PathSignature, op *operati
 	return &finding.Finding{
 		Parameter: exposed[0],
 		Attempt:   attempt,
+		Baseline:  baselineAttempt(observations[0]),
+		// without a confidence of their own, matches take the check's
+		Confidence: explicitConfidence(observations),
 		Extra: map[string]string{
 			"discovered_urls":  strings.Join(exposed, ", "),
 			"discovered_count": strconv.Itoa(len(exposed)),
 		},
 	}, nil
+}
+
+// baselineAttempt is the answer to the missing path observation was compared
+// to.
+func baselineAttempt(observation harnessx.Observation) *finding.Attempt {
+	if observation.Baseline == nil {
+		return nil
+	}
+	req, err := http.NewRequest(observation.Baseline.Method, observation.Baseline.URL, nil)
+	if err != nil {
+		return nil
+	}
+	req.Header = observation.Baseline.RequestHeader
+	return &finding.Attempt{Request: req, Response: &finding.Response{
+		StatusCode: observation.Baseline.StatusCode,
+		Header:     observation.Baseline.ResponseHeader,
+		Body:       bytes.NewBuffer(observation.Baseline.ResponseBody),
+	}}
 }
 
 func pathSignatures(paths []string, match func(string) contentSignature) []probebase.PathSignature {
@@ -194,4 +218,11 @@ func ScanSecList(ctx context.Context, name string, listName string, op *operatio
 	}
 
 	return scan(ctx, signatures, op, securityScheme)
+}
+
+// explicitConfidence is the highest confidence the signatures of observations
+// set, empty when none does.
+func explicitConfidence(observations []harnessx.Observation) reportx.Confidence {
+	explicit := slices.DeleteFunc(slices.Clone(observations), func(o harnessx.Observation) bool { return o.Confidence == "" })
+	return finding.ConfidenceOf(explicit, "")
 }

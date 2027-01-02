@@ -40,7 +40,8 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, _ harness
 		return harnessx.Result{}, nil
 	}
 	return harnessx.Result{Data: &finding.Finding{
-		Attempt: attempt,
+		Attempt:    attempt,
+		Confidence: finding.EchoConfidence(attempt, http.MethodTrace),
 	}}, nil
 })
 

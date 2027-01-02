@@ -28,6 +28,7 @@ INFO FINDINGS (1)
     URL:        http://stub/users
     Parameter:  X-Content-Type-Options
     CWE:        CWE-16 – Configuration
+    Confidence:  confirmed
     OWASP:      API8:2023
     Status:     active
     Tags:       security-headers, input-validation

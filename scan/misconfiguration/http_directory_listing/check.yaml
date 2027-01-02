@@ -4,6 +4,7 @@ description: "An index page lists the files of a directory under the root, the b
 tags: []
 depends_on: []
 findings: ["directory-listing"]
+confidence: confirmed
 cost:
   requests: 24
   weight: medium

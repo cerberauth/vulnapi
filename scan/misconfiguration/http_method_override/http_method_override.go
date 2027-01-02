@@ -180,9 +180,19 @@ var Check = hxcheckdef.NewResourceCheck(Def, func(ctx context.Context, target ha
 		return harnessx.Result{}, nil
 	}
 
+	// a second overridden request rules out a transient answer
+	confidence, confirmed := attempt.Confirm(ctx, "", scan.GetTargetOptions(target).AllowUnsafeMethods, func(again *finding.Attempt) bool {
+		return sameAnswer(again.Response, initialAttempt.Response)
+	})
+	if !confirmed {
+		return harnessx.Result{}, nil
+	}
+
 	return harnessx.Result{Data: &finding.Finding{
-		Attempt: attempt,
-		Data:    winningOperation,
+		Attempt:    attempt,
+		Baseline:   initialAttempt,
+		Confidence: confidence,
+		Data:       winningOperation,
 	}}, nil
 })
 

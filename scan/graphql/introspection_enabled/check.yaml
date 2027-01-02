@@ -4,6 +4,7 @@ description: "The GraphQL endpoint answers introspection queries, disclosing its
 tags: []
 depends_on: []
 findings: ["graphql-introspection"]
+confidence: confirmed
 cost:
   requests: 2
   weight: light

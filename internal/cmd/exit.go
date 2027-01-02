@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/cerberauth/reportx"
+	"github.com/cerberauth/x/reportx/harnessreport"
 )
 
 const (
@@ -46,9 +47,11 @@ func ParseMinSeverity(level string) (float64, error) {
 
 // ExitCode returns the exit status of the scan r reports: ExitFindings when a
 // finding reaches the threshold, or any finding when the user selected the
-// checks, ExitFailure when checks errored and options.FailOnError is set.
+// checks, ExitFailure when checks errored and options.FailOnError is set. The
+// findings below --min-confidence do not count.
 func ExitCode(r *reportx.Report, options *Options, scansFiltered bool) int {
 	threshold := options.SeverityThreshold
+	r, _ = harnessreport.TerminalView(r, options.minConfidence)
 	if threshold < failOnNothing {
 		if (scansFiltered && activeFindings(r) > 0) || (activeFindings(r) > 0 && highestCVSSScore(r) >= threshold) {
 			return ExitFindings

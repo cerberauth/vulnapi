@@ -4,7 +4,8 @@ description: "A value changes the XPath expression."
 tags: ["injection"]
 depends_on: []
 findings: ["xpath-injection"]
+confidence: firm
 intrusive: true
 cost:
-  requests: 2
+  requests: 3
   weight: medium

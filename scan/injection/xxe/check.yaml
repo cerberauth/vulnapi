@@ -4,7 +4,8 @@ description: "The XML parser resolves external entities declared by the request,
 tags: ["injection"]
 depends_on: []
 findings: ["xxe"]
+confidence: confirmed
 intrusive: true
 cost:
-  requests: 1
+  requests: 2
   weight: medium

@@ -4,6 +4,7 @@ description: "Responses lack X-Content-Type-Options: nosniff, so clients may gue
 tags: []
 depends_on: ["misconfiguration.http_headers_fetch"]
 findings: ["missing-x-content-type-options"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

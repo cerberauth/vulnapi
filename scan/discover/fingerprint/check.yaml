@@ -4,6 +4,7 @@ description: "The server, framework and services behind the API can be identifie
 tags: []
 depends_on: []
 findings: ["server-banner-disclosure"]
+confidence: firm
 cost:
   requests: 1
   weight: light

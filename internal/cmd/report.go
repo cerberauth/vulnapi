@@ -90,16 +90,19 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, opt
 		applySuppressions(cmd, r, cfg.Suppressions, options.Registry)
 	}
 
+	// the message is about the findings which can fail the scan
+	certain, hidden := harnessreport.TerminalView(r, options.minConfidence)
+
 	outputStream := os.Stdout
-	if highestCVSSScore(r) >= options.SeverityThreshold {
+	if highestCVSSScore(certain) >= options.SeverityThreshold {
 		outputStream = os.Stderr
 	}
 
 	var outputMessage string
 	switch {
-	case highestCVSSScore(r) == 0:
+	case highestCVSSScore(certain) == 0:
 		outputMessage = "Success: No issue detected!"
-	case highestCVSSScore(r) >= 7.0:
+	case highestCVSSScore(certain) >= 7.0:
 		outputMessage = "Error: There are some high-risk issues. It's advised to take immediate action."
 	default:
 		outputMessage = "Warning: There are some issues. It's advised to take action."
@@ -114,10 +117,10 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, opt
 	}
 	defer cleanup()
 
-	// --min-severity narrows the terminal view only: files and endpoints
-	// always get every finding
+	// --min-severity and --min-confidence narrow the terminal view only: files
+	// and endpoints always get every finding
 	var terminal []harnessreport.Sink
-	if quiet, _ := cmd.Flags().GetBool("quiet"); !quiet && options.minSeverityScore > 0 && isTerminalFormat(cmd) {
+	if quiet, _ := cmd.Flags().GetBool("quiet"); !quiet && isTerminalFormat(cmd) {
 		terminal, sinks = sinks[:1], sinks[1:]
 	}
 
@@ -134,8 +137,18 @@ func WriteReport(ctx context.Context, cmd *cobra.Command, r *reportx.Report, opt
 		}
 	}
 
-	if err := atLeast(r, options.minSeverityScore).DeliverAll(ctx, terminal); err != nil {
+	view := r
+	if options.minSeverityScore > 0 {
+		view = atLeast(r, options.minSeverityScore)
+	}
+	view, _ = harnessreport.TerminalView(view, options.minConfidence)
+	if err := view.DeliverAll(ctx, terminal); err != nil {
 		return err
+	}
+	if len(terminal) > 0 && hidden > 0 {
+		if _, err := fmt.Fprintln(terminal[0].Writer, harnessreport.HiddenNotice(hidden, options.minConfidence)); err != nil {
+			return err
+		}
 	}
 	if err := r.DeliverAll(ctx, sinks); err != nil {
 		return err

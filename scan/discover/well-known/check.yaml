@@ -4,6 +4,7 @@ description: "The API answers at a path under /.well-known/, which can describe 
 tags: []
 depends_on: []
 findings: ["discoverable-well-known-path"]
+confidence: firm
 cost:
   requests: 12
   weight: light

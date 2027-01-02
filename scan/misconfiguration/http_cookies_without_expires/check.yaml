@@ -4,6 +4,7 @@ description: "A cookie is set without Expires or Max-Age."
 tags: []
 depends_on: ["misconfiguration.http_cookies_fetch"]
 findings: ["cookie-without-expiration"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

@@ -48,8 +48,10 @@ func New(base harnessx.Check, injection Injection) harnessx.Check {
 		Tags:        base.Tags,
 		Findings:    base.Findings,
 		Cost:        base.Cost,
-		Scope:       harnessx.ScopePerResource,
-		DependsOn:   []harnessx.CheckID{checkbase.ProbeCtxCheckID, jwtopcheckbase.CheckIDBaseline},
+		// the callback is the proof
+		Confidence: harnessx.ConfidenceConfirmed,
+		Scope:      harnessx.ScopePerResource,
+		DependsOn:  []harnessx.CheckID{checkbase.ProbeCtxCheckID, jwtopcheckbase.CheckIDBaseline},
 	}
 
 	skipUnlessJWT := scan.AuthJWT.Skip()
@@ -100,8 +102,12 @@ func New(base harnessx.Check, injection Injection) harnessx.Check {
 		}
 
 		probed, _ := harnessx.DataAs[jwtopcheckbase.ProbeResult](sent)
+		snapshot, _ := harnessx.DataAs[harnessx.Snapshot](baseline)
+		rejected, _ := snapshot.Data.(*harnessx.Exchange)
 		return harnessx.DataResult(&finding.Finding{
-			Parameter: injection.Header,
+			Parameter:        injection.Header,
+			Exchange:         probed.Exchange,
+			BaselineExchange: rejected,
 			Extra: map[string]string{
 				"callback_time":    hit.Time.UTC().Format(time.RFC3339),
 				"callback_source":  hit.RemoteAddr,

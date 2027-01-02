@@ -4,6 +4,7 @@ description: "Replays the request of an identity on a function with the credenti
 tags: []
 depends_on: []
 findings: ["broken-function-level-authorization"]
+confidence: tentative
 cost:
-  requests: 3
+  requests: 4
   weight: medium

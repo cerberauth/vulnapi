@@ -4,6 +4,7 @@ description: "The Content-Security-Policy lets inline scripts or styles run, so 
 tags: []
 depends_on: ["proxy.headers.csp", "misconfiguration.http_headers_fetch"]
 findings: ["unsafe-content-security-policy"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light

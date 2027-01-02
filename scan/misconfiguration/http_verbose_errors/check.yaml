@@ -4,6 +4,7 @@ description: "A malformed request (invalid JSON body or wrongly typed parameter)
 tags: []
 depends_on: []
 findings: ["verbose-error-pages"]
+confidence: confirmed
 cost:
   requests: 2
   weight: light

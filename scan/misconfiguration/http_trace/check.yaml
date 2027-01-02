@@ -4,6 +4,7 @@ description: "The server answers TRACE requests, echoing them back."
 tags: []
 depends_on: []
 findings: ["http-trace-track"]
+confidence: confirmed
 cost:
   requests: 1
   weight: light

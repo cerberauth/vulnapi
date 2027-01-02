@@ -140,7 +140,7 @@ func TestObjectReplay(t *testing.T) {
 			assert.NotContains(t, found, functionReplay)
 			f, ok := found[objectReplay]
 			require.Equal(t, tt.confidence != "", ok)
-			assert.LessOrEqual(t, len(*requests), 3)
+			assert.LessOrEqual(t, len(*requests), 4)
 			if ok {
 				assert.Equal(t, tt.confidence, f.Confidence)
 				assert.Equal(t, "bob", f.Extra["identity"])

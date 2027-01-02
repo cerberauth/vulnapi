@@ -4,6 +4,7 @@ description: "Any website can read the responses the API returns to anonymous re
 tags: []
 depends_on: ["proxy.headers.cors"]
 findings: ["cors-wildcard-origin"]
+confidence: confirmed
 cost:
   requests: 0
   weight: light
